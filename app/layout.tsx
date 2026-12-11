@@ -1,8 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
-import { GoogleAnalytics } from "@next/third-parties/google";
-import { Analytics } from "@vercel/analytics/next";
+import {
+  APP_NAME,
+  AUTHOR_DISPLAY_NAME,
+  AUTHOR_FULL_NAME,
+  UPSTREAM_AUTHOR,
+  UPSTREAM_URL,
+  LINKEDIN_URL,
+} from "@/lib/brand";
 import { buildLocaleBootScript } from "@/lib/i18n";
 import "./globals.css";
 
@@ -16,33 +22,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Vercel Web Analytics for both the web app and the desktop shell is collected
-// by the deployment at getrescript.com, so the two show up in one dashboard.
-// The Electron app:// shell cannot serve the default /_vercel/insights paths at
-// all, so the SDK is pointed at absolute URLs through that project's CORS
-// proxy. Left unset in development so the SDK loads its debug script and logs
-// to the console instead of reporting local traffic.
-const analyticsHost =
-  process.env.NEXT_PUBLIC_VERCEL_ANALYTICS_HOST ?? "https://www.getrescript.com";
-const analyticsProps =
-  process.env.NODE_ENV === "production"
-    ? {
-      scriptSrc: `${analyticsHost}/api/va/script.js`,
-      endpoint: `${analyticsHost}/api/va`,
-    }
-    : {};
-
-const title = "Rescript — edit videos like you edit text";
+const title = `${APP_NAME} — edit videos like you edit text`;
 const description =
-  "A fully offline, open-source transcript-based video editor. Transcribe with Whisper, cut by deleting words, export with ffmpeg — on your device.";
+  "A local-first, AI-powered transcript-based video editor built for Indian languages and Hinglish code-switching. Transcribe locally with WhisperX, cut by deleting words, export with FFmpeg.";
+const authorLabel = `${AUTHOR_DISPLAY_NAME} (${AUTHOR_FULL_NAME})`;
+
+export const viewport: Viewport = {
+  themeColor: "#111111",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://app.getrescript.com"),
+  applicationName: APP_NAME,
   title,
   description,
+  // Rescript's original author first: HotScript is an adaptation of it.
+  authors: [
+    { name: `${UPSTREAM_AUTHOR} and Rescript contributors`, url: UPSTREAM_URL },
+    { name: authorLabel, url: LINKEDIN_URL },
+  ],
+  creator: authorLabel,
   openGraph: {
     type: "website",
-    siteName: "Rescript",
+    siteName: APP_NAME,
     url: "/",
     title,
     description,
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Rescript — a transcript-based video editor running in the browser",
+        alt: `${APP_NAME} — local-first transcript-based video editor`,
       },
     ],
   },
@@ -92,9 +93,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full">
         {children}
-        <Analytics {...analyticsProps} />
       </body>
-      <GoogleAnalytics gaId="G-WZ055S858C" />
     </html>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { en } from "@/lib/i18n/messages/en";
-import { hasWasmSimd } from "@/lib/wasmFeatures";
+import { canUseSharedArrayBuffer, hasWasmSimd } from "@/lib/wasmFeatures";
 import type { TimeRange } from "./types";
 import {
   AUDIO_STREAM_RE,
@@ -97,18 +97,41 @@ export function exportCoreKind(): FFmpegCoreKind {
   return "st";
 }
 
+/**
+ * Core preferred for audio extraction and initial warm-up.
+ *
+ * When `window.crossOriginIsolated` is true and `SharedArrayBuffer` is available,
+ * uses `@ffmpeg/core-mt` for faster multi-threaded decoding. Otherwise falls back
+ * directly to the single-threaded `@ffmpeg/core` (`"st"`) so audio extraction
+ * works without COOP/COEP headers or `SharedArrayBuffer`.
+ */
+export function preferredExtractCoreKind(): FFmpegCoreKind {
+  return canUseSharedArrayBuffer() ? "mt" : "st";
+}
+
+/**
+ * Resolve the effective core to load for a requested kind, downgrading `"mt"`
+ * to `"st"` whenever `SharedArrayBuffer` / cross-origin isolation is unavailable.
+ */
+export function resolveFFmpegCoreKind(requested: FFmpegCoreKind): FFmpegCoreKind {
+  if (requested === "mt" && !canUseSharedArrayBuffer()) {
+    return "st";
+  }
+  return requested;
+}
+
+let warnedSingleThreadFFmpeg = false;
+
 async function loadFFmpegInstance(kind: FFmpegCoreKind): Promise<FFmpeg> {
   const [{ FFmpeg }, { toBlobURL }] = await Promise.all([
     import("@ffmpeg/ffmpeg"),
     import("@ffmpeg/util"),
   ]);
-  // Multi-threaded ffmpeg.wasm needs SharedArrayBuffer, i.e. a
-  // cross-origin-isolated page (COOP/COEP from vercel.json on the web, from
-  // the app:// handler in Electron). Without it the core throws a bare
-  // "SharedArrayBuffer is not defined" from deep inside the worker. The
-  // single-threaded core does not need SAB for pthreads, but the rest of the
-  // editor (ORT) still does, and UploadScreen already gates on isolation.
-  if (!self.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
+  // Only the multi-threaded core (`@ffmpeg/core-mt`) needs SharedArrayBuffer
+  // and cross-origin isolation for Emscripten pthreads. The single-threaded
+  // `@ffmpeg/core` ("st") uses a standard non-shared WebAssembly.Memory backed
+  // by ArrayBuffer and works in any modern browser without COOP/COEP headers.
+  if (kind === "mt" && !canUseSharedArrayBuffer()) {
     throw new Error(en["error.mediaEngineNotReady"]);
   }
   // Both cores are SIMD builds, so on an engine without it they fail to
@@ -183,17 +206,27 @@ async function loadFFmpegInstance(kind: FFmpegCoreKind): Promise<FFmpeg> {
  * shared heap cannot be allocated — the failure mode Discord reported as
  * "ffmpeg not starting" in the desktop app after transcription.
  */
-export async function getFFmpeg(kind: FFmpegCoreKind = "mt"): Promise<FFmpeg> {
+export async function getFFmpeg(
+  kind: FFmpegCoreKind = preferredExtractCoreKind()
+): Promise<FFmpeg> {
+  const effective = resolveFFmpegCoreKind(kind);
+  if (kind === "mt" && effective === "st" && !warnedSingleThreadFFmpeg) {
+    warnedSingleThreadFFmpeg = true;
+    console.warn(
+      "[HotScript] SharedArrayBuffer unavailable (crossOriginIsolated is false); " +
+        "using single-threaded ffmpeg.wasm core."
+    );
+  }
   // A growable ST instance already satisfies any MT request, and swapping back
   // to MT would re-introduce the 1 GiB allocation that may have just failed.
-  if (ffmpegPromise && (loadedKind === kind || loadedKind === "st")) {
+  if (ffmpegPromise && (loadedKind === effective || loadedKind === "st")) {
     return ffmpegPromise;
   }
   if (ffmpegPromise) {
     await releaseFFmpeg();
   }
 
-  const requested = kind;
+  const requested = effective;
   loadedKind = requested;
   ffmpegPromise = (async () => {
     try {
@@ -387,9 +420,10 @@ async function ensureInput(ffmpeg: FFmpeg, file: File): Promise<string> {
  * has no audio track — those still open for editing with an empty transcript.
  */
 export async function extractAudio(file: File): Promise<Float32Array | null> {
-  // Prefer the multi-threaded core for decode speed; getFFmpeg falls back to
-  // the growable single-threaded build if the 1 GiB shared heap won't allocate.
-  const ffmpeg = await getFFmpeg("mt");
+  // Prefer the multi-threaded core for decode speed when cross-origin isolated;
+  // automatically uses single-threaded `@ffmpeg/core` when SharedArrayBuffer is
+  // unavailable (or if the 1 GiB shared heap fails to allocate).
+  const ffmpeg = await getFFmpeg(preferredExtractCoreKind());
   const input = await ensureInput(ffmpeg, file);
   const out = "audio.pcm";
   let sawAudioStream = false;
@@ -413,9 +447,11 @@ export async function extractAudio(file: File): Promise<Float32Array | null> {
   const data = (await ffmpeg.readFile(out)) as Uint8Array;
   await ffmpeg.deleteFile(out);
   if (data.byteLength < 4) return null;
-  // Copy into a fresh buffer so byteOffset/alignment is clean.
-  const buf = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
-  return new Float32Array(buf as ArrayBuffer);
+  // Copy via Uint8Array#slice() so byteOffset/alignment is clean and the backing
+  // store is guaranteed to be a plain ArrayBuffer (transferable to workers even
+  // if a core ever exposed a SharedArrayBuffer view).
+  const copy = data.slice();
+  return new Float32Array(copy.buffer);
 }
 
 /**
@@ -433,6 +469,7 @@ export async function exportVideo(
     withAudio = true,
     format = "mp4",
     resolution = "original",
+    maintainPitch = true,
   }: VideoExportOptions = {}
 ): Promise<Blob> {
   if (keepRanges.length === 0) {
@@ -442,7 +479,7 @@ export async function exportVideo(
   // exports (Discord: "ffmpeg not starting" in the desktop app; browser OK).
   const ffmpeg = await getFFmpeg(exportCoreKind());
   const input = await ensureInput(ffmpeg, file);
-  const plan = buildVideoExport(keepRanges, { withAudio, format, resolution });
+  const plan = buildVideoExport(keepRanges, { withAudio, format, resolution, maintainPitch });
   return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.videoExport");
 }
 
@@ -455,14 +492,14 @@ export async function exportAudio(
   keepRanges: TimeRange[],
   editedDuration: number,
   onProgress: (ratio: number) => void,
-  { format = "m4a" }: AudioExportOptions = {}
+  { format = "m4a", maintainPitch = true }: AudioExportOptions = {}
 ): Promise<Blob> {
   if (keepRanges.length === 0) {
     throw new Error(en["error.nothingToExport"]);
   }
   const ffmpeg = await getFFmpeg(exportCoreKind());
   const input = await ensureInput(ffmpeg, file);
-  const plan = buildAudioExport(keepRanges, { format });
+  const plan = buildAudioExport(keepRanges, { format, maintainPitch });
   return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.audioExport");
 }
 
@@ -492,8 +529,8 @@ async function renderPlan(
     if (code !== 0) throw new Error(en[failureKey]);
     const data = (await ffmpeg.readFile(out)) as Uint8Array;
     await ffmpeg.deleteFile(out);
-    const buf = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
-    return new Blob([buf as ArrayBuffer], { type: plan.mime });
+    const copy = data.slice();
+    return new Blob([copy.buffer], { type: plan.mime });
   } finally {
     ffmpeg.off("progress", progressHandler);
   }

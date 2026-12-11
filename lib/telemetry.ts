@@ -21,9 +21,7 @@ import { isElectron } from "./platform";
  * Opt-out lives in Settings and is honoured before any of this runs.
  */
 
-const ENDPOINT =
-  process.env.NEXT_PUBLIC_TELEMETRY_ENDPOINT ??
-  "https://www.getrescript.com/api/telemetry";
+const ENDPOINT = process.env.NEXT_PUBLIC_TELEMETRY_ENDPOINT ?? "";
 
 const INSTALL_ID_KEY = "rescript.installId";
 const ENABLED_KEY = "rescript.telemetry";
@@ -115,8 +113,10 @@ export function trackEvent(event: TelemetryEvent, props?: Props) {
     props: props ?? null,
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    console.debug("[telemetry]", event, props ?? {});
+  if (process.env.NODE_ENV !== "production" || !ENDPOINT) {
+    if (process.env.NODE_ENV !== "production") {
+      console.debug("[telemetry]", event, props ?? {});
+    }
     return;
   }
 

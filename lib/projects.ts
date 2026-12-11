@@ -6,6 +6,7 @@
  * (oldest by updatedAt are pruned).
  */
 
+import type { SpeedSettings } from "./speed";
 import { isTranscriptSource, type TranscriptSource } from "./source";
 import type { TranscriptLanguage } from "./languages";
 import {
@@ -13,7 +14,17 @@ import {
   isTranscriptLanguage,
 } from "./languages";
 import type { MediaKind } from "./media";
-import type { ManualCut, SceneBoundary, SpeakerInfo, Word } from "./types";
+import type { UntranscribedSpeechCandidate } from "./disfluencies";
+import type { CustomFillerEntry } from "./customFillers";
+import type { ScriptNote } from "./notes";
+import type { ProlongationCandidate } from "./prolongations";
+import type {
+  ManualCut,
+  RemovedFillerRecord,
+  SceneBoundary,
+  SpeakerInfo,
+  Word,
+} from "./types";
 
 const DB_NAME = "rescript-projects";
 const DB_VERSION = 1;
@@ -49,6 +60,24 @@ export interface ProjectRecord extends ProjectMeta {
   sceneBoundaries?: SceneBoundary[];
   /** Named speakers (optional for older saves — derived from words when missing). */
   speakers?: SpeakerInfo[];
+  /** Category-owned removed filler records for safe one-click restore. */
+  removedFillerRecords?: RemovedFillerRecord[];
+  /** Project-only learned filler rules. */
+  projectFillerRules?: CustomFillerEntry[];
+  /** Project-only personal script notes (including word/timestamp attachments). */
+  scriptNotes?: ScriptNote[];
+  /** Uncovered WhisperX speech intervals flagged for review. */
+  untranscribedCandidates?: UntranscribedSpeechCandidate[];
+  /** Acoustic prolongation candidates flagged for review. */
+  prolongationCandidates?: ProlongationCandidate[];
+  /** Candidate IDs explicitly kept / dismissed by the user in this project. */
+  dismissedReviewKeys?: string[];
+  /** Duplicate take group IDs explicitly ignored by the user in this project. */
+  ignoredDuplicateGroupIds?: string[];
+  /** Word IDs removed by Duplicate Takes, so "Restore duplicates" survives reopening. */
+  removedDuplicateWordIds?: number[];
+  /** Per-clip / whole-video speed (optional for older saves: 1×). */
+  speed?: SpeedSettings;
   /** Original media bytes. */
   media: Blob;
   /** MIME type used when reconstructing a File. */
@@ -197,6 +226,15 @@ export async function putProject(input: ProjectWrite): Promise<string> {
     manualCuts: input.manualCuts ?? [],
     sceneBoundaries: input.sceneBoundaries ?? [],
     speakers: input.speakers ?? [],
+    removedFillerRecords: input.removedFillerRecords ?? [],
+    projectFillerRules: input.projectFillerRules ?? [],
+    scriptNotes: input.scriptNotes ?? [],
+    untranscribedCandidates: input.untranscribedCandidates ?? [],
+    prolongationCandidates: input.prolongationCandidates ?? [],
+    dismissedReviewKeys: input.dismissedReviewKeys ?? [],
+    ignoredDuplicateGroupIds: input.ignoredDuplicateGroupIds ?? [],
+    removedDuplicateWordIds: input.removedDuplicateWordIds ?? [],
+    ...(input.speed ? { speed: input.speed } : {}),
     media: input.media,
     mediaType: input.mediaType,
     ...(input.sourcePath

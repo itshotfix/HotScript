@@ -1,20 +1,47 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { hasWasmSimd } from "@/lib/wasmFeatures";
+import { detectRuntimeCapabilities } from "@/lib/wasmFeatures";
 
 /**
- * `"no-isolation"` — no SharedArrayBuffer, so the multi-threaded cores can't
- * start. `"no-simd"` — the engine can't compile SIMD wasm, so no core can be
- * compiled at all. Both are dead ends, but they need different advice.
+ * - `"ready"` — Wasm SIMD + cross-origin isolation (`SharedArrayBuffer`
+ *   available): multi-threaded WASM acceleration is enabled.
+ * - `"single-threaded"` — Wasm SIMD is available, but cross-origin isolation
+ *   or multi-threading is unavailable. The editor runs in compatibility mode
+ *   using single-threaded `@ffmpeg/core` and `onnxruntime-web` (`numThreads = 1`).
+ * - `"no-simd"` — the CPU/engine cannot compile SIMD wasm, so none of the
+ *   shipped WASM binaries can decode.
  */
-export type MediaEngineSupport = "checking" | "ready" | "no-isolation" | "no-simd";
+export type MediaEngineSupport =
+  | "checking"
+  | "ready"
+  | "single-threaded"
+  | "no-simd";
 
-function detect(): Exclude<MediaEngineSupport, "checking"> {
-  if (!self.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
-    return "no-isolation";
+/** Whether the editor can initialize and edit/export media in this browser. */
+export function isMediaEngineReady(support: MediaEngineSupport): boolean {
+  return support === "ready" || support === "single-threaded";
+}
+
+let warnedCompatibilityMode = false;
+
+/** Pure capability probe (exported for unit tests). */
+export function detectMediaEngineSupport(): Exclude<
+  MediaEngineSupport,
+  "checking"
+> {
+  const caps = detectRuntimeCapabilities();
+  if (!caps.wasmSimd || caps.mode === "unsupported") return "no-simd";
+  if (caps.mode !== "max-performance") {
+    if (!warnedCompatibilityMode) {
+      warnedCompatibilityMode = true;
+      console.warn(
+        `[HotScript] Compatibility mode (${caps.reason}): running with single-threaded processing. ` +
+          "Editing and exports remain available, though some operations may take longer."
+      );
+    }
+    return "single-threaded";
   }
-  if (!hasWasmSimd()) return "no-simd";
   return "ready";
 }
 
@@ -37,22 +64,18 @@ function subscribe(listener: () => void) {
     // Isolation is decided by the response headers of the document itself and
     // SIMD by the engine, so both are already settled by the time any component
     // mounts — there is nothing to poll for or wait on.
-    emit(detect());
+    emit(detectMediaEngineSupport());
   }
   return () => listeners.delete(listener);
 }
 
 /**
- * Reports whether this browser can run the media pipeline at all.
+ * Reports the browser's media engine capability mode.
  *
- * ffmpeg.wasm and onnxruntime both need SharedArrayBuffer for threading, and
- * every wasm binary the app ships is a SIMD build (see `lib/wasmFeatures.ts`).
- *
- * Isolation comes from real COOP/COEP headers on every target: vercel.json for
- * the web app, the app:// protocol handler for Electron, and next.config.ts
- * headers() for `next dev`. So a settled value other than "ready" means the
- * browser or the CPU genuinely can't do it, not that we're still setting up —
- * the UI can say so immediately instead of showing a spinner.
+ * When COOP/COEP headers are present (`window.crossOriginIsolated === true` and
+ * `SharedArrayBuffer` is defined), returns `"ready"` for full multi-threaded
+ * performance. Without them, returns `"single-threaded"` rather than blocking
+ * the editor so HotScript works in any modern browser with Wasm SIMD.
  */
 export function useMediaEngineSupport(): MediaEngineSupport {
   return useSyncExternalStore(

@@ -21,7 +21,7 @@ const HALLUCINATION_PHRASES = [
 ].map((p) => p.split(/\s+/));
 
 function normalizeToken(text: string): string {
-  return text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'-]+$/gu, "");
+  return text.toLowerCase().replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}'-]+$/gu, "");
 }
 
 function wordKey(w: Word): string {

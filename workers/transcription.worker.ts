@@ -72,7 +72,11 @@ import {
   type CtcTokenizerLike,
   type CtcVocab,
 } from "@/lib/forcedAlign";
-import type { TranscriptLanguage } from "@/lib/languages";
+import {
+  DEFAULT_TRANSCRIPT_LANGUAGE,
+  resolveWhisperLanguage,
+  type TranscriptLanguage,
+} from "@/lib/languages";
 import {
   VAD_FRAME_SIZE,
   VAD_SAMPLE_RATE,
@@ -81,6 +85,7 @@ import {
   type SpeechSegment,
 } from "@/lib/vad";
 import { isNetworkError, installFetchRetry } from "@/lib/network";
+import { canUseSharedArrayBuffer } from "@/lib/wasmFeatures";
 import { isWebGpuDeviceLostError } from "@/lib/webgpu";
 
 /**
@@ -108,8 +113,20 @@ const ORT_WASM_PATHS = "/vendor/ort/";
 /** Parakeet.js pins onnxruntime-web@1.24.1 — keep its WASM on a separate path. */
 const PARAKEET_ORT_WASM_PATHS = "/vendor/ort-parakeet/";
 // Serve onnxruntime-web WASM from our own origin (offline friendly).
+// When cross-origin isolation (SharedArrayBuffer) is unavailable, restrict ORT
+// to a single thread so it never attempts to spawn pthread workers or transfer
+// SharedArrayBuffer across worker boundaries.
+const canThreadWasm = canUseSharedArrayBuffer();
+if (!canThreadWasm) {
+  console.warn(
+    "[HotScript] Worker running without cross-origin isolation; using single-threaded ONNX Runtime Web (numThreads = 1)."
+  );
+}
 if (env.backends?.onnx?.wasm) {
   env.backends.onnx.wasm.wasmPaths = ORT_WASM_PATHS;
+  if (!canThreadWasm) {
+    env.backends.onnx.wasm.numThreads = 1;
+  }
 }
 
 /**
@@ -341,6 +358,10 @@ function parakeetModel(): ModelDefinition<ParakeetInstance> {
         preprocessorBackend: "onnx" as const,
         progress: onProgress,
         wasmPaths: PARAKEET_ORT_WASM_PATHS,
+        // Parakeet's initOrt checks `typeof SharedArrayBuffer !== "undefined"`
+        // without checking `self.crossOriginIsolated`. Explicitly pin to 1 thread
+        // whenever cross-origin isolation is unavailable.
+        ...(canUseSharedArrayBuffer() ? {} : { cpuThreads: 1 }),
       };
 
       /**
@@ -1281,10 +1302,12 @@ async function runWhisper(
     }
   };
 
+  const whisperLanguage = resolveWhisperLanguage(transcriptLanguage);
   const asrOptions = {
     chunk_length_s: chunkLength,
     stride_length_s: stride,
     return_timestamps: "word" as const,
+    task: "transcribe" as const,
     // Anti-repetition: Whisper-base on multi-minute audio often falls into
     // loops like "little bit of a little bit of a…" near chunk boundaries
     // or silence. Keep penalty mild — 1.15 truncates multi-speaker clips
@@ -1295,7 +1318,7 @@ async function runWhisper(
     // short VAD segments on every model here, whether with Whisper's
     // <|startofprev|> filler prompt or CrisperWhisper's mode tags. See the note
     // above MODELS in lib/models.ts; vad-regression-test.ts guards it.
-    language: transcriptLanguage,
+    ...(whisperLanguage ? { language: whisperLanguage } : {}),
   };
 
   const rawWords: Word[] = [];
@@ -1410,7 +1433,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const { audio, duration, model, language } = event.data;
   try {
     const choice: ModelId = model ?? "base";
-    const transcriptLanguage: TranscriptLanguage = language ?? "en";
+    const transcriptLanguage: TranscriptLanguage =
+      language ?? DEFAULT_TRANSCRIPT_LANGUAGE;
 
     let words: Word[];
     if (isParakeetModel(choice)) {

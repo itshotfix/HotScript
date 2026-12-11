@@ -244,7 +244,7 @@ export default function SpeakerLabel({
           title={t("speaker.moveStart")}
           aria-label={t("speaker.moveLabel")}
           onPointerDown={onGripPointerDown}
-          className="flex h-6 w-5 cursor-grab items-center justify-center rounded text-zinc-300 transition hover:bg-zinc-100 hover:text-zinc-500 active:cursor-grabbing dark:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+          className="flex h-6 w-5 cursor-grab items-center justify-center rounded text-neutral-300 transition hover:bg-neutral-100 hover:text-neutral-500 active:cursor-grabbing dark:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-300"
         >
           <GripVertical size={13} />
         </button>
@@ -256,7 +256,7 @@ export default function SpeakerLabel({
             <button
               type="button"
               onClick={() => openPicker("change")}
-              className="group flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 text-[13px] font-semibold transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="group flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-[13px] font-semibold transition hover:bg-neutral-100 dark:hover:bg-neutral-800"
               style={{ color }}
               aria-haspopup="listbox"
               aria-expanded={pickerOpen}
@@ -276,8 +276,8 @@ export default function SpeakerLabel({
             aria-label={title}
             className="z-40 w-64 overflow-hidden p-0"
           >
-            <div className="border-b border-zinc-100 px-2.5 py-2 dark:border-zinc-800">
-              <p className="mb-1.5 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+            <div className="border-b border-neutral-100 px-2.5 py-2 dark:border-neutral-800">
+              <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
                 {title}
               </p>
               <input
@@ -297,7 +297,7 @@ export default function SpeakerLabel({
                       ? t("speaker.find")
                       : t("speaker.search")
                 }
-                className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-[13px] text-zinc-800 outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
+                className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[13px] text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-500"
               />
             </div>
 
@@ -311,9 +311,9 @@ export default function SpeakerLabel({
                       trimmedQuery
                     )
                   }
-                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
                 >
-                  <UserRoundPen size={13} className="shrink-0 text-zinc-400" />
+                  <UserRoundPen size={13} className="shrink-0 text-neutral-400" />
                   <span>
                     {t("speaker.renameTo", {
                       current: displayLabel,
@@ -326,16 +326,16 @@ export default function SpeakerLabel({
                 <button
                   type="button"
                   onClick={() => applySpeaker("new", trimmedQuery)}
-                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+                  className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
                 >
-                  <Plus size={13} className="shrink-0 text-zinc-400" />
+                  <Plus size={13} className="shrink-0 text-neutral-400" />
                   <span>
                     {t("speaker.create", { name: trimmedQuery })}
                   </span>
                 </button>
               )}
               {filtered.length === 0 && !canCreate && !canRenameTo && (
-                <p className="px-2.5 py-2 text-[12px] text-zinc-400">
+                <p className="px-2.5 py-2 text-[12px] text-neutral-400">
                   {t("speaker.noMatches")}
                 </p>
               )}
@@ -363,7 +363,7 @@ export default function SpeakerLabel({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <MoreHorizontal size={14} />
             </button>
@@ -409,7 +409,7 @@ export function SelectionSpeakerButton({ onClick }: { onClick: () => void }) {
       type="button"
       data-speaker-toolbar
       onClick={onClick}
-      className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-700"
+      className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
     >
       <UserRoundPen size={13} />
       {t("speaker.button")}
@@ -495,12 +495,12 @@ export function SelectionSpeakerPopover({
           setFloating(node);
         }}
         data-speaker-toolbar
-        className="z-40 w-60 max-w-[calc(100vw-16px)] overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-800 dark:shadow-black/40"
+        className="z-40 w-60 max-w-[calc(100vw-16px)] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl shadow-neutral-900/10 dark:border-neutral-700 dark:bg-neutral-800 dark:shadow-black/40"
         style={floatingStyles}
         role="dialog"
         aria-label={t("speaker.change")}
       >
-        <div className="border-b border-zinc-100 px-2.5 py-2 dark:border-zinc-700">
+        <div className="border-b border-neutral-100 px-2.5 py-2 dark:border-neutral-700">
           <input
             ref={inputRef}
             value={query}
@@ -512,7 +512,7 @@ export function SelectionSpeakerPopover({
               else if (canCreate) apply("new", trimmedQuery);
             }}
             placeholder={t("speaker.search")}
-            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-[13px] text-zinc-800 outline-none focus:border-zinc-400 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[13px] text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:bg-neutral-900 dark:focus:border-neutral-400"
           />
         </div>
         <div className="max-h-56 overflow-y-auto py-1">
@@ -520,9 +520,9 @@ export function SelectionSpeakerPopover({
             <button
               type="button"
               onClick={() => apply("new", trimmedQuery)}
-              className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+              className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
             >
-              <Plus size={13} className="shrink-0 text-zinc-400" />
+              <Plus size={13} className="shrink-0 text-neutral-400" />
               <span>
                 {t("speaker.create", { name: trimmedQuery })}
               </span>
@@ -559,14 +559,14 @@ function SpeakerOption({
       type="button"
       disabled={disabled}
       onClick={onSelect}
-      className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-default disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+      className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 disabled:cursor-default disabled:opacity-40 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
     >
       <span
         className="h-2 w-2 shrink-0 rounded-full"
         style={{ backgroundColor: speakerColor(speaker.id) }}
       />
       <span className="flex-1 truncate font-medium">{localizedSpeakerName(speaker.name, t)}</span>
-      {active && <Check size={13} className="shrink-0 text-zinc-400" />}
+      {active && <Check size={13} className="shrink-0 text-neutral-400" />}
     </button>
   );
 }
@@ -593,7 +593,7 @@ function MenuItem({
       className={`flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-[13px] transition disabled:cursor-default disabled:opacity-40 ${
         danger
           ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-          : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+          : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
       }`}
     >
       <Icon size={13} className="shrink-0 opacity-70" />

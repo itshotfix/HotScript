@@ -241,7 +241,7 @@ export default function TranscriptTextLayer({
         className="peer sr-only"
       />
       {/* The textarea is invisible; outline the transcript for sighted keyboard users. */}
-      <div className="pointer-events-none absolute inset-0 z-20 hidden ring-2 ring-inset ring-zinc-400 peer-focus-visible:block dark:ring-zinc-500" />
+      <div className="pointer-events-none absolute inset-0 z-20 hidden ring-2 ring-inset ring-neutral-400 peer-focus-visible:block dark:ring-neutral-500" />
       <p id={hintId} hidden>
         {t("transcript.textHint")}
       </p>

@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in HotScript doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! "Report an issue" in HotScript's Settings fills in the version and environment for you.
+        Please don't attach private videos; a short clip or a screenshot is enough.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import a 2-minute Hinglish video
+        2. Click Remove filler words
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Spoken language
+      description: The transcript language you picked (Hinglish, Hindi, Marathi, Urdu, English, …).
+  - type: input
+    id: version
+    attributes:
+      label: HotScript version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Desktop or web app, operating system and browser.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: Anything else that helps, such as a screenshot or the error message.

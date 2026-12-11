@@ -8,6 +8,8 @@ import { ja } from "./ja";
 import { ko } from "./ko";
 import { pt } from "./pt";
 import { it } from "./it";
+import { hi } from "./hi";
+import { mr } from "./mr";
 import { zhCN } from "./zh-CN";
 import { zhTW } from "./zh-TW";
 
@@ -25,4 +27,6 @@ export const desktopCatalogs: Record<UiLocale, DesktopMessageCatalog> = {
   de,
   pt,
   it,
+  hi,
+  mr,
 };

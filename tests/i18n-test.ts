@@ -38,6 +38,11 @@ assert(resolveUiLocale("system", ["xx-YY", "en-US"]) === "en", "unsupported then
 assert(resolveUiLocale("system", []) === "en", "empty fallback");
 assert(resolveUiLocale("ja", ["en-US"]) === "ja", "manual override");
 assert(matchUiLocale("zh_TW") === "zh-TW", "underscore normalized");
+assert(resolveUiLocale("system", ["hi-IN"]) === "hi", "hindi detection");
+assert(resolveUiLocale("system", ["mr-IN"]) === "mr", "marathi detection");
+assert(resolveUiLocale("system", ["en-IN", "hi-IN"]) === "en", "indian english stays english");
+assert(translate("hi", "common.settings") === "सेटिंग्स", "Hindi settings");
+assert(translate("mr", "common.settings") === "सेटिंग्ज", "Marathi settings");
 
 assert(translate("zh-CN", "common.settings") === "设置", "Chinese settings");
 assert(translate("ja", "common.settings") === "設定", "Japanese settings");
@@ -102,6 +107,7 @@ assert(boot.includes("zh-TW"), "boot script knows Traditional Chinese");
 assert(boot.includes("ja"), "boot script knows Japanese");
 assert(boot.includes("sv"), "boot script knows Swedish");
 assert(boot.includes("pt"), "boot script knows Portuguese");
+assert(boot.includes('"hi"') && boot.includes('"mr"'), "boot script knows Hindi and Marathi");
 assert(boot.includes("navigator.languages"), "boot script reads system languages");
 const now = Date.UTC(2026, 7, 9, 12, 0, 0);
 assert(formatRelativeTime("ja", now - 5 * 60_000, now).includes("5"), "ja relative");

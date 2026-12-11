@@ -2,11 +2,8 @@ export const isElectron =
   typeof navigator !== "undefined" && /electron/i.test(navigator.userAgent);
 
 /**
- * Desktop platforms the app ships builds for. Ported from the marketing site
- * (getrescript.com `src/lib/platform.ts`) so the two agree on what `/download`
- * expects in its `platform` query param. "mobile" is local to this app: the
- * site never needs it, but the in-app banner must not pitch a desktop build to
- * a phone.
+ * Desktop platforms the app ships builds for. "mobile" is local to this app:
+ * the in-app banner must not pitch a desktop build to a phone.
  */
 export type Platform =
   | "mac-arm"
@@ -43,12 +40,25 @@ export function detectPlatform(): Platform {
   return "unknown";
 }
 
-export const DOWNLOAD_PAGE_URL = "https://www.getrescript.com/#download";
+export const DOWNLOAD_PAGE_URL =
+  "https://github.com/itshotfix/HotScript/releases/latest";
 
-/** The site's `/download` route reads this param (see its parsePlatformParam). */
+/**
+ * Installer file names come from `artifactName` in package.json `build`
+ * (mac: HotScript-mac-<arch>.dmg, win: HotScript-Setup.exe, linux:
+ * HotScript-linux.<ext>). GitHub serves the newest release's copy at
+ * `releases/latest/download/<name>`.
+ */
+const INSTALLER_FILE: Partial<Record<Platform, string>> = {
+  "mac-arm": "HotScript-mac-arm64.dmg",
+  "mac-intel": "HotScript-mac-x64.dmg",
+  windows: "HotScript-Setup.exe",
+  linux: "HotScript-linux.AppImage",
+};
+
 export function downloadUrlFor(platform: Platform): string {
-  if (platform === "mobile" || platform === "unknown") return DOWNLOAD_PAGE_URL;
-  return `https://www.getrescript.com/download?platform=${platform}`;
+  const file = INSTALLER_FILE[platform];
+  return file ? `${DOWNLOAD_PAGE_URL}/download/${file}` : DOWNLOAD_PAGE_URL;
 }
 
 export const PLATFORM_LABEL: Record<Platform, string> = {

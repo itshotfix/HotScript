@@ -220,6 +220,88 @@ export function isWordCutOut(word: Word, cuts: TimeRange[]): boolean {
   return false;
 }
 
+/**
+ * Removed pauses between kept words, for the transcript's silence markers.
+ * Maps a word id to the seconds of cut time in the gap just before it (or
+ * after the last word, keyed by -1). Gaps next to a removed word are skipped:
+ * that time already reads as part of the word's own strike-through.
+ */
+export function silenceCutsBeforeWords(
+  words: Word[],
+  cuts: TimeRange[],
+  duration: number,
+  minSeconds = 0.15
+): Map<number, number> {
+  const out = new Map<number, number>();
+  if (cuts.length === 0) return out;
+  const overlap = (a: number, b: number) => {
+    let total = 0;
+    for (const c of cuts) {
+      const lo = Math.max(a, c.start);
+      const hi = Math.min(b, c.end);
+      if (hi > lo) total += hi - lo;
+    }
+    return total;
+  };
+  for (let i = 0; i <= words.length; i++) {
+    const prev = i > 0 ? words[i - 1] : null;
+    const next = i < words.length ? words[i] : null;
+    if (prev && isWordCutOut(prev, cuts)) continue;
+    if (next && isWordCutOut(next, cuts)) continue;
+    const from = prev ? prev.end : 0;
+    const to = next ? next.start : duration;
+    if (to - from < minSeconds) continue;
+    const removed = overlap(from, to);
+    if (removed >= minSeconds) out.set(next ? next.id : -1, removed);
+  }
+  return out;
+}
+
+/**
+ * Time spans of removed duplicate takes: each run of consecutive words cut by
+ * Duplicate Takes becomes one span, so the pauses inside a take colour with it.
+ */
+export function duplicateCutRanges(
+  words: Word[],
+  duplicateIds: ReadonlySet<number>
+): TimeRange[] {
+  const out: TimeRange[] = [];
+  let run: TimeRange | null = null;
+  for (const w of words) {
+    if (duplicateIds.has(w.id) && w.deleted) {
+      if (run) run.end = Math.max(run.end, w.end);
+      else run = { start: w.start, end: w.end };
+    } else if (run) {
+      out.push(run);
+      run = null;
+    }
+  }
+  if (run) out.push(run);
+  return out;
+}
+
+/**
+ * Split a cut into its duplicate-take parts and its other parts (fillers,
+ * silences, manual deletions), in time order, for the timeline's two colours.
+ */
+export function splitCutByDuplicates(
+  cut: TimeRange,
+  duplicates: TimeRange[]
+): Array<TimeRange & { duplicate: boolean }> {
+  const parts: Array<TimeRange & { duplicate: boolean }> = [];
+  let cursor = cut.start;
+  for (const d of duplicates) {
+    const lo = Math.max(cut.start, d.start);
+    const hi = Math.min(cut.end, d.end);
+    if (hi <= lo) continue;
+    if (lo > cursor + 1e-4) parts.push({ start: cursor, end: lo, duplicate: false });
+    parts.push({ start: lo, end: hi, duplicate: true });
+    cursor = hi;
+  }
+  if (cut.end > cursor + 1e-4) parts.push({ start: cursor, end: cut.end, duplicate: false });
+  return parts;
+}
+
 /** Mark words whose full span lies inside [from, to) as deleted. */
 export function deleteWordsCoveredBy(
   words: Word[],

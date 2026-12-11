@@ -119,10 +119,9 @@ export default function ImportTranscriptOption() {
         tabIndex={-1}
         className="sr-only"
         onChange={(e) => {
-          const files = e.target.files;
+          const file = e.target.files?.[0];
           e.target.value = "";
           void (async () => {
-            const file = files?.[0];
             const menu = menuRef.current;
             const gen = ++pickGenRef.current; // invalidate focus-cancel timer
             if (!file) {
@@ -221,10 +220,10 @@ function ImportTrigger({
       label,
       icon: busy ? Loader2 : FileText,
       iconClassName: busy
-        ? "animate-spin text-zinc-500"
+        ? "animate-spin text-neutral-500"
         : error
           ? "text-red-500"
-          : "text-zinc-500",
+          : "text-neutral-500",
       busy,
     },
     enabled
@@ -245,7 +244,7 @@ function ImportStatus({
   const { t } = useI18n();
   if (reading) {
     return (
-      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
         {t("import.readingFile")}
       </p>
     );
@@ -257,7 +256,7 @@ function ImportStatus({
   }
   if (picking && !selected) {
     return (
-      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
         {t("import.chooseFileShort")}
       </p>
     );

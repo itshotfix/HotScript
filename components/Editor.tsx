@@ -11,18 +11,21 @@ import { isNetworkError } from "@/lib/network";
 import { isElectron } from "@/lib/platform";
 import { reportError } from "@/lib/sentry";
 import { startSessionReporting } from "@/lib/telemetry";
-import { useMediaEngineSupport } from "@/hooks/useMediaEngineSupport";
+import {
+  isMediaEngineReady,
+  useMediaEngineSupport,
+} from "@/hooks/useMediaEngineSupport";
 import { useDesktopMenu } from "@/hooks/useDesktopMenu";
 import { useIsDesktopLayout } from "@/hooks/useIsDesktopLayout";
-import { useTranscriber } from "@/hooks/useTranscriber";
+import { cancelTranscription, useTranscriber } from "@/hooks/useTranscriber";
 import { detectMediaKind, MEDIA_ACCEPT } from "@/lib/media";
 import TopBar from "./TopBar";
-import DesktopAppBanner from "./DesktopAppBanner";
 import UploadScreen from "./UploadScreen";
 import TranscriptPanel from "./TranscriptPanel";
 import MediaPreview from "./MediaPreview";
 import Timeline from "./Timeline";
 import ExportDialog from "./ExportDialog";
+import EditorToolDrawer from "./EditorToolDrawer";
 import { Download, Redo2, Undo2 } from "lucide-react";
 import LogoLoader from "./LogoLoader";
 import SettingsMenu from "./SettingsMenu";
@@ -35,6 +38,14 @@ import ImportTranscriptOption from "./ImportTranscriptOption";
 import { MODEL_ORDER } from "@/lib/models";
 import { isTypingTarget } from "@/lib/keyboard";
 import { en } from "@/lib/i18n/messages/en";
+import {
+  mapExtractionStageProgress,
+  USER_TRANSCRIPTION_FAILED_TITLE,
+} from "@/lib/transcriptionProgress";
+import {
+  createErrorId,
+  sanitizeDiagnosticText,
+} from "@/lib/transcription/diagnostics";
 import { useI18n } from "./I18nProvider";
 
 /** How long the desktop mode-change overlay stays up. Matches the macOS
@@ -42,21 +53,23 @@ import { useI18n } from "./I18nProvider";
  *  underneath isn't revealed mid-resize. */
 const WINDOW_MODE_OVERLAY_MS = 380;
 
-/** Transcript and preview split, resizable in both orientations. Wide screens
- *  put the transcript first (left of the preview); stacked screens lead with
- *  the preview on top. Each orientation remembers its own sizes. */
+/** Preview and transcript split, resizable in both orientations. The preview
+ *  leads (left on wide screens, on top when stacked) and the transcript sits
+ *  in its own card beside it. Each orientation remembers its own sizes. */
 function SplitWorkspace({ orientation }: { orientation: "horizontal" | "vertical" }) {
   const horizontal = orientation === "horizontal";
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
-    id: `editor-workspace-${orientation}`,
+    // v2: the Paper layout swapped the panel order and sizes, so older saved
+    // sizes would put a half-width preview back.
+    id: `editor-workspace-v2-${orientation}`,
     storage: typeof window !== "undefined" ? localStorage : undefined,
   });
 
   const preview = (
     <Panel
       id="media"
-      defaultSize={horizontal ? "44%" : "34vh"}
-      minSize={horizontal ? 320 : 140}
+      defaultSize={horizontal ? "28%" : "34vh"}
+      minSize={horizontal ? 240 : 140}
       className="flex min-h-0 min-w-0 flex-col"
     >
       <MediaPreview />
@@ -65,7 +78,7 @@ function SplitWorkspace({ orientation }: { orientation: "horizontal" | "vertical
   const transcript = (
     <Panel
       id="transcript"
-      defaultSize={horizontal ? "56%" : "66%"}
+      defaultSize={horizontal ? "72%" : "66%"}
       minSize={horizontal ? "20%" : 160}
       className="flex min-h-0 min-w-0 flex-col"
     >
@@ -74,33 +87,28 @@ function SplitWorkspace({ orientation }: { orientation: "horizontal" | "vertical
   );
   const separator = (
     <Separator
-      className={`${horizontal ? "w-px" : "h-px"} bg-zinc-200 outline-none transition-colors hover:bg-zinc-300 data-[separator=active]:bg-zinc-300 data-[separator=focus]:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:data-[separator=active]:bg-zinc-700 dark:data-[separator=focus]:bg-zinc-700`}
-    />
+      // A gutter between the two cards; the hairline only shows on hover / drag.
+      className={`group/sep relative flex shrink-0 items-center justify-center outline-none ${horizontal ? "w-3" : "h-3"}`}
+    >
+      <span
+        className={`${horizontal ? "h-10 w-1" : "h-1 w-10"} rounded-full bg-transparent transition-colors group-hover/sep:bg-neutral-300 group-data-[separator=active]/sep:bg-neutral-400 group-data-[separator=focus]/sep:bg-neutral-400 dark:group-hover/sep:bg-neutral-700 dark:group-data-[separator=active]/sep:bg-neutral-600`}
+      />
+    </Separator>
   );
 
   return (
     <Group
       orientation={orientation}
-      className="min-h-0 flex-1"
+      className="min-h-0 flex-1 p-3 sm:p-4"
       defaultLayout={defaultLayout}
       onLayoutChanged={onLayoutChanged}
       // The hairline divider is too small to hit with a finger; widen the
       // touch target well past its visual size.
       resizeTargetMinimumSize={{ coarse: 32, fine: 10 }}
     >
-      {horizontal ? (
-        <>
-          {transcript}
-          {separator}
-          {preview}
-        </>
-      ) : (
-        <>
-          {preview}
-          {separator}
-          {transcript}
-        </>
-      )}
+      {preview}
+      {separator}
+      {transcript}
     </Group>
   );
 }
@@ -114,7 +122,7 @@ function EditorWorkspace() {
   if (mediaKind === "audio") {
     return (
       <>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col p-3 sm:p-4">
           <TranscriptPanel />
         </div>
         <MediaPreview />
@@ -136,7 +144,9 @@ export default function Editor() {
   const videoFile = useEditorStore((s) => s.videoFile);
   const skipTranscription = useEditorStore((s) => s.skipTranscription);
   const loadVideo = useEditorStore((s) => s.loadVideo);
-  const { transcribe } = useTranscriber();
+  const { transcribe, transcribeWithWhisperX } = useTranscriber({
+    cancelOnUnmount: true,
+  });
 
   const canUndo = useEditorStore((s) => s.past.length > 0);
   const canRedo = useEditorStore((s) => s.future.length > 0);
@@ -150,7 +160,7 @@ export default function Editor() {
   // File › Open Project… reaches the same picker the upload screen uses, from
   // anywhere in the app.
   const menuInputRef = useRef<HTMLInputElement>(null);
-  const engineReady = useMediaEngineSupport() === "ready";
+  const engineReady = isMediaEngineReady(useMediaEngineSupport());
   const openFilePicker = useCallback(() => menuInputRef.current?.click(), []);
   useDesktopMenu(openFilePicker, engineReady);
 
@@ -211,40 +221,61 @@ export default function Editor() {
   // Restored projects already have words; they only need PCM for the waveform.
   const startedFor = useRef<File | null>(null);
   useEffect(() => {
-    if (!videoFile || startedFor.current === videoFile) return;
+    if (startedFor.current === videoFile) return;
+    // The open file changed (new upload, restored project, or closed project):
+    // any transcription still running belongs to the previous file.
+    if (startedFor.current) cancelTranscription();
     startedFor.current = videoFile;
+    if (!videoFile) return;
     const restoreOnly = useEditorStore.getState().skipTranscription;
+    // Every await below can outlive the file it started for (the user can close
+    // or open another project mid-load). Once a different file is open, stop:
+    // its audio, waveform and transcript must not land in that project.
+    const stillCurrent = () => useEditorStore.getState().videoFile === videoFile;
     (async () => {
       const s = useEditorStore.getState();
       try {
         // The desktop app extracts with native ffmpeg in the main process, so
         // there is no wasm core to load (or to release afterwards).
         if ((await activeMediaEngine()) === "wasm") {
-          s.setProgress({ message: en["progress.loadingMediaEngine"], value: null });
+          if (!stillCurrent()) return;
+          s.setProgress({ message: "", value: mapExtractionStageProgress(false) });
           await getFFmpeg();
         }
-        s.setProgress({ message: en["progress.extractingAudio"], value: null });
+        if (!stillCurrent()) return;
+        s.setProgress({ message: "", value: mapExtractionStageProgress(false) });
         const audio = await extractAudio(videoFile, (staging) => {
-          // A restored project whose original moved: its saved bytes are
-          // copied out for ffmpeg first, which takes a moment on big files.
+          if (!stillCurrent()) return;
           s.setProgress({
-            message: en[staging ? "progress.preparingMedia" : "progress.extractingAudio"],
-            value: null,
+            message: "",
+            value: mapExtractionStageProgress(staging),
           });
         });
+        if (!stillCurrent()) {
+          // Closed with nothing else open: still hand back ffmpeg's memory.
+          // (If another file is open, its own pipeline releases it.)
+          if (!useEditorStore.getState().videoFile) await releaseFFmpeg();
+          return;
+        }
         s.setAudio(audio);
         // ffmpeg's gigabyte is pure overhead from here until the user exports,
         // and holding it through model instantiation is what makes WebKit kill
         // the tab. Export re-initialises it lazily from the HTTP cache. A no-op
         // when nothing was loaded.
         await releaseFFmpeg();
+        if (!stillCurrent()) return;
         if (restoreOnly || !audio) {
           s.setStatus("ready");
           s.setProgress({ message: "", value: null });
+        } else if (useEditorStore.getState().source === "whisperx") {
+          await transcribeWithWhisperX(audio);
         } else {
           transcribe(audio, audio.length / VAD_SAMPLE_RATE);
         }
       } catch (err) {
+        // A failure for a file that is no longer open (e.g. its native job was
+        // cancelled by closing it) must not show up as an error on the new one.
+        if (!stillCurrent()) return;
         console.error("Processing pipeline failed:", err);
         // Same reasoning as the worker's error path: a dropped connection while
         // pulling the media engine is the user's network, not a bug, and
@@ -254,12 +285,22 @@ export default function Editor() {
           return;
         }
         reportError(err, "media-pipeline");
-        s.setError(
-          err instanceof Error ? err.message : en["error.processFile"]
-        );
+        s.setTranscriptionFailure({
+          errorId: createErrorId(),
+          timestamp: new Date().toISOString(),
+          failedStage: "audio_preparation",
+          lastSuccessfulStage: null,
+          message: sanitizeDiagnosticText(
+            err instanceof Error ? err.message : String(err)
+          ),
+          httpStatus: null,
+          pythonExitCode: null,
+          engine: "media-engine",
+        });
+        s.setError(USER_TRANSCRIPTION_FAILED_TITLE);
       }
     })();
-  }, [videoFile, skipTranscription, transcribe]);
+  }, [videoFile, skipTranscription, transcribe, transcribeWithWhisperX]);
 
   // The desktop shell opens as a small upload window and grows once the
   // three-pane editor takes over (and shrinks back on "start over").
@@ -358,8 +399,7 @@ export default function Editor() {
   }, []);
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <DesktopAppBanner />
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-neutral-50 text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
       {status === "idle" ? (
         <>
           {isElectron && <TopBar>
@@ -372,7 +412,7 @@ export default function Editor() {
               <ModelOptionSeparator />
               <ImportTranscriptOption />
             </ModelSelector>
-            <div className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
+            <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
             <SettingsMenu />
           </TopBar>}
           <UploadScreen onFile={loadVideo} />
@@ -384,7 +424,7 @@ export default function Editor() {
               onClick={undo}
               disabled={!canUndo}
               title={t("editor.undo")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <Undo2 size={16} />
             </button>
@@ -392,29 +432,34 @@ export default function Editor() {
               onClick={redo}
               disabled={!canRedo}
               title={t("editor.redo")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <Redo2 size={16} />
             </button>
-            <div className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
+            <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-800" />
+            <SettingsMenu />
+            {/* Primary action last and rightmost, as in macOS toolbars. */}
             <button
               onClick={() => setExportOpen(true)}
               disabled={status !== "ready" && status !== "exporting"}
-              className="flex ml-1 h-8 items-center gap-1.5 rounded-full bg-zinc-900 px-4 text-[13px] font-medium text-white transition hover:bg-zinc-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="ml-1.5 flex h-8 items-center gap-1.5 rounded-full bg-neutral-950 px-4 text-[13px] font-medium text-white transition hover:bg-neutral-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
               <Download size={14} />
               {t("editor.export")}
             </button>
-            <div className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
-            <SettingsMenu />
           </TopBar>
-          <EditorWorkspace />
+          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <EditorWorkspace />
+            </div>
+            <EditorToolDrawer />
+          </div>
           <Timeline />
         </>
       )}
       {modeTransitioning && (
         <div
-          className="absolute inset-0 z-50 flex items-center justify-center bg-zinc-50 dark:bg-zinc-950"
+          className="absolute inset-0 z-50 flex items-center justify-center bg-neutral-50 dark:bg-neutral-950"
           aria-busy="true"
           aria-live="polite"
         >

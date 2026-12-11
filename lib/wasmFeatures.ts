@@ -1,11 +1,17 @@
 /**
- * WebAssembly capabilities the media pipeline hard-depends on.
+ * WebAssembly capabilities used by the media and transcription pipeline.
  *
- * Every wasm binary the app ships is built with `-msimd128` — both ffmpeg cores
- * (`@ffmpeg/core-mt` and the single-threaded `@ffmpeg/core`, whose
- * `target_features` sections both list `+simd128`) and onnxruntime, which is
- * only distributed as `ort-wasm-simd-threaded`. So there is no non-SIMD path to
- * fall back to: without it, nothing works.
+ * - **Wasm SIMD (`hasWasmSimd`) — required:** Every wasm binary the app ships is
+ *   built with `-msimd128` — both ffmpeg cores (`@ffmpeg/core-mt` and the
+ *   single-threaded `@ffmpeg/core`, whose `target_features` sections both list
+ *   `+simd128`) and `onnxruntime-web`. All modern browsers (Chrome 91+, Edge 91+,
+ *   Firefox 89+, Safari 16.4+) support Wasm SIMD without special headers.
+ * - **Cross-origin isolation + `SharedArrayBuffer` (`canUseSharedArrayBuffer`) —
+ *   optional (performance acceleration only):** Multi-threaded `@ffmpeg/core-mt`
+ *   and multi-threaded `onnxruntime-web` pthreads require a cross-origin-isolated
+ *   context (`crossOriginIsolated === true` via COOP/COEP headers). When absent,
+ *   HotScript falls back to single-threaded `@ffmpeg/core` (non-shared growable
+ *   memory) and single-threaded `onnxruntime-web` (`numThreads = 1`).
  */
 
 /**
@@ -44,4 +50,121 @@ export function hasWasmSimd(): boolean {
     cached = false;
   }
   return cached;
+}
+
+/**
+ * Whether the current execution context is a Secure Context (HTTPS, localhost,
+ * or Electron `app://`). Browsers only expose `crossOriginIsolated` and
+ * `SharedArrayBuffer` inside secure contexts.
+ */
+export function isSecureContextEnv(): boolean {
+  if (typeof window !== "undefined" && typeof window.isSecureContext === "boolean") {
+    return window.isSecureContext;
+  }
+  const globalSecure = (globalThis as { isSecureContext?: unknown }).isSecureContext;
+  if (typeof globalSecure === "boolean") {
+    return globalSecure;
+  }
+  return isCrossOriginIsolated();
+}
+
+/**
+ * Whether the current execution context is cross-origin isolated.
+ *
+ * Uses `window.crossOriginIsolated` on the main thread and
+ * `globalThis.crossOriginIsolated` in Web Workers / test runtimes.
+ */
+export function isCrossOriginIsolated(): boolean {
+  if (typeof window !== "undefined") {
+    return Boolean(window.crossOriginIsolated);
+  }
+  return Boolean(globalThis.crossOriginIsolated);
+}
+
+/** Whether `SharedArrayBuffer` is exposed in the current global scope. */
+export function hasSharedArrayBuffer(): boolean {
+  return typeof SharedArrayBuffer !== "undefined";
+}
+
+/** Whether Web Workers (`Worker`) are supported in the current environment. */
+export function hasWorkerSupport(): boolean {
+  return typeof Worker !== "undefined";
+}
+
+/**
+ * Whether multi-threaded WebAssembly (Emscripten pthreads over
+ * `SharedArrayBuffer`) can run in the current context.
+ *
+ * Never assumes `SharedArrayBuffer` exists or that its presence alone proves
+ * isolation: checks secure context, `crossOriginIsolated` (`COOP: same-origin`
+ * + `COEP: require-corp`), and `typeof SharedArrayBuffer`. When false, callers
+ * fall back to single-threaded WASM (`@ffmpeg/core` and `onnxruntime-web`
+ * with `numThreads = 1`).
+ */
+export function canUseSharedArrayBuffer(): boolean {
+  return (
+    isSecureContextEnv() && isCrossOriginIsolated() && hasSharedArrayBuffer()
+  );
+}
+
+export type RuntimeMode = "max-performance" | "compatibility" | "unsupported";
+
+export type RuntimeCapabilityReason =
+  | "ok"
+  | "no-wasm-simd"
+  | "not-secure-context"
+  | "not-cross-origin-isolated"
+  | "no-shared-array-buffer"
+  | "no-worker";
+
+export interface RuntimeCapabilities {
+  secureContext: boolean;
+  crossOriginIsolated: boolean;
+  sharedArrayBuffer: boolean;
+  wasmSimd: boolean;
+  worker: boolean;
+  mode: RuntimeMode;
+  reason: RuntimeCapabilityReason;
+}
+
+/**
+ * Inspect all runtime capabilities needed to choose between multi-threaded
+ * maximum-performance mode and single-threaded compatibility mode.
+ */
+export function detectRuntimeCapabilities(): RuntimeCapabilities {
+  const secureContext = isSecureContextEnv();
+  const crossOriginIsolated = isCrossOriginIsolated();
+  const sharedArrayBuffer = hasSharedArrayBuffer();
+  const wasmSimd = hasWasmSimd();
+  const worker = hasWorkerSupport();
+
+  let mode: RuntimeMode = "max-performance";
+  let reason: RuntimeCapabilityReason = "ok";
+
+  if (!wasmSimd) {
+    mode = "unsupported";
+    reason = "no-wasm-simd";
+  } else if (!secureContext) {
+    mode = "compatibility";
+    reason = "not-secure-context";
+  } else if (!crossOriginIsolated) {
+    mode = "compatibility";
+    reason = "not-cross-origin-isolated";
+  } else if (!sharedArrayBuffer) {
+    mode = "compatibility";
+    reason = "no-shared-array-buffer";
+  } else if (!worker) {
+    mode = "compatibility";
+    reason = "no-worker";
+  }
+
+  return {
+    secureContext,
+    crossOriginIsolated,
+    sharedArrayBuffer,
+    wasmSimd,
+    worker,
+    mode,
+    reason,
+  };
 }

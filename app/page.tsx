@@ -8,7 +8,7 @@ import I18nProvider from "@/components/I18nProvider";
 const Editor = dynamic(() => import("@/components/Editor"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-dvh items-center justify-center bg-zinc-50 dark:bg-zinc-950">
+    <div className="flex h-dvh items-center justify-center bg-neutral-50 dark:bg-neutral-950">
       <div className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-500 border-t-transparent dark:border-neutral-400" />
     </div>
   ),

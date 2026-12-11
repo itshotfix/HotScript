@@ -1,4 +1,4 @@
-# Releasing Rescript
+# Releasing HotScript
 
 Releases are built and published automatically by GitHub Actions
 (`.github/workflows/release.yml`) whenever you push a `v*.*.*` tag. Each platform
@@ -26,7 +26,7 @@ npm run cut:major   # 0.1.0 -> 1.0.0
 > These wrap `npm version <type> && git push --follow-tags`. `npm version`
 > refuses to run with uncommitted changes, so commit your work first.
 
-Then watch the build at <https://github.com/wassgha/rescript/actions>.
+Then watch the build at <https://github.com/itshotfix/HotScript/actions>.
 electron-builder uploads installers to a **draft** GitHub Release while the
 three platform jobs run. Once they all succeed, the `publish` job writes
 AI-generated release notes (from the diff since the previous tag) and flips
@@ -38,25 +38,43 @@ To preview notes for unreleased commits on your machine:
 npm run notes:preview   # needs AI_GATEWAY_API_KEY in .env
 ```
 
-## Required GitHub secrets
+## Signing (none paid)
 
-Set these under **Settings → Secrets and variables → Actions**.
-A single Developer ID cert + App Store Connect API key works across app IDs.
+HotScript ships without an Apple Developer ID or a Windows code-signing
+certificate, so the workflow needs no signing secrets:
+
+- **macOS:** `build.mac.identity` is `"-"`, which gives the app an *ad-hoc*
+  signature, and `notarize` is `false`. An ad-hoc signature is what lets Apple
+  Silicon Macs run the app at all (an unsigned app is reported as "damaged").
+  The first launch is still blocked by Gatekeeper; users allow it once under
+  **System Settings → Privacy & Security → Open Anyway** (`docs/INSTALL.md`).
+- **Mac updates:** Squirrel.Mac only installs updates signed with a real
+  Developer ID, so `electron/updater.ts` only *checks* on macOS and offers a
+  **Download** button that opens the latest release. Windows and Linux keep
+  downloading and installing updates in the background.
+- **Windows / Linux:** unsigned. Windows SmartScreen shows "Windows protected
+  your PC"; users click **More info → Run anyway**.
+
+To sign later, set `mac.identity` back to a Developer ID (or remove it), turn
+`notarize` on, and pass `CSC_LINK`, `CSC_KEY_PASSWORD` and the
+`APPLE_API_KEY*` variables to the build step; then the Mac auto-update can be
+re-enabled by making `CAN_SELF_INSTALL` true on every platform.
+
+## Optional GitHub secrets
+
+Set these under **Settings → Secrets and variables → Actions**. Releases work
+without any of them.
 
 | Secret | What it is |
 | --- | --- |
-| `CSC_LINK` | base64-encoded Developer ID Application `.p12` certificate |
-| `CSC_KEY_PASSWORD` | password for that `.p12` |
-| `APPLE_API_KEY` | base64-encoded App Store Connect API key (`.p8`) — used for notarization |
-| `APPLE_API_KEY_ID` | the API key's 10-character Key ID |
-| `APPLE_API_ISSUER` | the API key's Issuer ID (UUID) |
-| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key — generates release notes in the publish job (optional; skipped if unset) |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key — appends an AI-written changelog to the release notes |
+| `SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | crash reporting and source-map upload |
 
 `GITHUB_TOKEN` is provided automatically by Actions — no setup needed.
 
-> Windows and Linux builds are currently **unsigned**. To sign Windows later,
-> add a code-signing cert and pass `CSC_LINK`/`CSC_KEY_PASSWORD` to the
-> Windows job (electron-builder picks them up the same way).
+Every release's notes start with `.github/release-notes-header.md` (beta
+notice, which file to download, first-launch steps). Edit that file to change
+the text.
 
 ## Windows arm64
 
@@ -64,7 +82,7 @@ A single Developer ID cert + App Store Connect API key works across app IDs.
 runner — the app has no native modules (`--config.npmRebuild=false`), so
 electron-builder just fetches the arm64 Electron and packs it.
 
-Both architectures ship inside **one** `Rescript-Setup.exe`, which is
+Both architectures ship inside **one** `HotScript-Setup.exe`, which is
 electron-builder's default for NSIS with more than one arch: `NsisTarget`
 combines them unless `nsis.buildUniversalInstaller` is `false`. That keeps the
 download URL, the artifact name and the update manifests exactly as they were,
@@ -108,17 +126,7 @@ MP4. If a hardware attempt fails, the same job re-runs in software and the
 failure is reported as `stage=native-hw-fallback`. `RESCRIPT_MEDIA_HW=0`
 turns hardware off. Windows and Linux render in software for now.
 
-## How signing & notarization work (macOS)
-
-- `build.mac` in `package.json` sets `hardenedRuntime: true`, points at
-  `build/entitlements.mac.plist`, and `notarize: true`.
-- electron-builder imports `CSC_LINK` to sign the app, then submits the build
-  to Apple for notarization using the `APPLE_API_*` credentials and staples
-  the ticket.
-- The entitlements allow JIT/WASM (Whisper + ffmpeg.wasm), network access
-  (first-run model download from Hugging Face), and user-selected file access.
-
-## Testing the build locally (unsigned)
+## Testing the build locally
 
 ```bash
 npm run dist          # static-export Next, bundle electron main, build installers into dist/

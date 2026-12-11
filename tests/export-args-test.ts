@@ -156,14 +156,23 @@ function main() {
       editedDuration: 3.25,
       options: { withAudio: true, format: "mp4", resolution: "720" },
     };
-    eq(parseExportRequest(video), video, "valid video request round-trips");
+    // maintainPitch defaults to true when the renderer doesn't send it.
+    eq(
+      parseExportRequest(video),
+      { ...video, options: { ...video.options, maintainPitch: true } },
+      "valid video request round-trips"
+    );
     const audio = {
       kind: "audio",
       keepRanges: ranges,
       editedDuration: 3.25,
       options: { format: "wav" },
     };
-    eq(parseExportRequest(audio), audio, "valid audio request round-trips");
+    eq(
+      parseExportRequest(audio),
+      { ...audio, options: { ...audio.options, maintainPitch: true } },
+      "valid audio request round-trips"
+    );
 
     const bad: unknown[] = [
       null,
@@ -190,7 +199,7 @@ function main() {
       ...video,
       options: { ...video.options, args: ["-f", "null"] },
     });
-    eq(extra?.options, video.options, "unknown option keys are dropped");
+    eq(extra?.options, { ...video.options, maintainPitch: true }, "unknown option keys are dropped");
   }
 
   // -progress parsing: split across chunks, N/A and negative values ignored.

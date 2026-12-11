@@ -1,32 +1,40 @@
 {
-  "name": "rescript",
-  "version": "1.2.5",
-  "description": "Rescript — edit video and audio like you edit text, fully offline.",
+  "name": "hotscript",
+  "version": "0.1.0",
+  "description": "HotScript — local-first, transcript-based video and audio editor.",
   "private": true,
-  "author": {
-    "name": "Wassim Gharbi",
-    "email": "wassgha@gmail.com",
-    "url": "https://github.com/wassgha"
-  },
+  "author": "HotFix (Harish Thakur)",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wassgha/rescript.git"
+    "url": "git+https://github.com/itshotfix/HotScript.git"
   },
   "main": "./electron-dist/main.js",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "lint": "eslint",
     "test:i18n": "tsx tests/i18n-test.ts",
+    "test:report-issue": "tsx tests/report-issue-test.ts",
+    "test:notes": "tsx tests/notes-dictionary-test.ts",
+    "test:duplicates": "tsx tests/duplicate-takes-test.ts && tsx tests/duplicate-takes-multilingual-test.ts",
+    "test:local-request": "tsx tests/local-request-test.ts",
+    "test:hinglish": "tsx tests/languages-test.ts && tsx tests/models-test.ts && tsx tests/hinglish-transcription-test.ts && tsx tests/hinglish-fillers-test.ts && tsx tests/unicode-test.ts && tsx tests/notes-dictionary-test.ts && tsx tests/duplicate-takes-test.ts",
     "test:timeline": "tsx tests/serialize-timeline-test.ts && tsx tests/blend-test.ts",
-    "test:ffmpeg": "tsx tests/ffmpeg-watchdog-test.ts && tsx tests/ffmpeg-core-test.ts && tsx tests/export-args-test.ts && tsx tests/native-ffmpeg-test.ts",
+    "test:speed": "tsx tests/speed-test.ts",
+    "test:audio-gaps": "tsx tests/audio-gaps-test.ts",
+    "test:loanwords": "tsx tests/loanwords-test.ts",
+    "test:ffmpeg": "tsx tests/ffmpeg-watchdog-test.ts && tsx tests/ffmpeg-core-test.ts && tsx tests/sab-fallback-test.ts && tsx tests/export-args-test.ts && tsx tests/native-ffmpeg-test.ts",
+    "test:isolation": "tsx tests/sab-fallback-test.ts && tsx tests/browser-isolation-e2e-test.ts",
+    "test:transcription-runtime": "tsx tests/transcription-runtime-test.ts",
+    "test:rescue": "python3 tests/whisperx_rescue_test.py",
+    "setup:transcription": "node scripts/setup-transcription.mjs",
     "postinstall": "patch-package && node scripts/copy-assets.mjs",
     "build:electron": "node scripts/build-electron.mjs",
     "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",
     "typecheck:electron": "tsc -p electron/tsconfig.json --noEmit",
-    "electron:dev": "npm run fetch:ffmpeg -- --host && npm run build:electron && concurrently -k -n next,electron -c cyan,magenta \"next dev\" \"node scripts/electron-dev.mjs\"",
+    "electron:dev": "npm run fetch:ffmpeg -- --host && npm run build:electron && concurrently -k -n next,electron -c cyan,magenta \"next dev -H 127.0.0.1\" \"node scripts/electron-dev.mjs\"",
     "export:web": "cross-env STATIC_EXPORT=1 next build",
     "export:desktop": "cross-env STATIC_EXPORT=1 NEXT_PUBLIC_ELECTRON=1 next build",
     "dist": "npm run export:desktop && npm run build:electron && npm run fetch:ffmpeg && electron-builder --config.npmRebuild=false",
@@ -81,8 +89,8 @@
     "typescript": "^5"
   },
   "build": {
-    "appId": "io.rescript.app",
-    "productName": "Rescript",
+    "appId": "io.hotscript.app",
+    "productName": "HotScript",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -90,8 +98,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "wassgha",
-        "repo": "rescript"
+        "owner": "itshotfix",
+        "repo": "HotScript"
       }
     ],
     "files": [
@@ -106,6 +114,15 @@
       {
         "from": "build/ffmpeg/${os}-${arch}",
         "to": "ffmpeg"
+      },
+      {
+        "from": "scripts",
+        "to": "transcription",
+        "filter": [
+          "whisperx_transcribe.py",
+          "requirements-transcription.txt",
+          "setup-transcription.mjs"
+        ]
       }
     ],
     "afterPack": "scripts/after-pack.cjs",
@@ -132,11 +149,12 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "notarize": true,
+      "notarize": false,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Rescript can use the microphone for on-device speech transcription features.",
-        "NSDocumentsFolderUsageDescription": "Rescript opens and exports video and audio files you select."
-      }
+        "NSMicrophoneUsageDescription": "HotScript can use the microphone for on-device speech transcription features.",
+        "NSDocumentsFolderUsageDescription": "HotScript opens and exports video and audio files you select."
+      },
+      "identity": "-"
     },
     "win": {
       "target": [
@@ -174,7 +192,8 @@
         "deb"
       ],
       "category": "AudioVideo",
-      "artifactName": "${productName}-linux.${ext}"
+      "artifactName": "${productName}-linux.${ext}",
+      "maintainer": "HotFix (Harish Thakur) <25654723+itshotfix@users.noreply.github.com>"
     }
   }
 }

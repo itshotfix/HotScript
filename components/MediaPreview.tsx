@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useEditorStore } from "@/lib/store";
 import { cutRangeAt, PLAYHEAD_EPSILON_S } from "@/lib/edits";
 import { useCutRanges } from "@/hooks/useCutRanges";
+import { speedAt } from "@/lib/speed";
 
 /**
  * Owns the <video>/<audio> element and the cut-skipping playback loop.
@@ -25,6 +26,11 @@ export default function MediaPreview() {
   useEffect(() => {
     cutsRef.current = cuts;
   }, [cuts]);
+  const speed = useEditorStore((s) => s.speed);
+  const speedRef = useRef(speed);
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
 
   const refCb = useCallback(
     (el: HTMLMediaElement | null) => {
@@ -54,6 +60,13 @@ export default function MediaPreview() {
               t = target;
             }
           }
+        }
+        // Each clip plays at its own speed. preservesPitch is the browser's
+        // own pitch-keeping time-stretch (on by default in Chromium).
+        const rate = speedAt(t, speedRef.current);
+        if (Math.abs(media.playbackRate - rate) > 1e-3) media.playbackRate = rate;
+        if (media.preservesPitch !== speedRef.current.maintainPitch) {
+          media.preservesPitch = speedRef.current.maintainPitch;
         }
         const prev = useEditorStore.getState().currentTime;
         if (Math.abs(prev - t) > 0.005) setCurrentTime(t);
@@ -85,7 +98,7 @@ export default function MediaPreview() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-zinc-50/70 p-3 sm:p-4 dark:bg-zinc-950/70">
+    <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-neutral-200/80 bg-white p-3 shadow-sm shadow-neutral-950/[0.03] dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
       <div className="flex min-h-0 flex-1 items-center justify-center">
         <video
           ref={refCb}
@@ -95,7 +108,7 @@ export default function MediaPreview() {
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          className="max-h-full max-w-full cursor-pointer rounded-sm bg-black shadow-lg shadow-zinc-900/10 dark:shadow-black/40"
+          className="max-h-full max-w-full cursor-pointer rounded-xl bg-black shadow-lg shadow-neutral-900/10 dark:shadow-black/40"
         />
       </div>
     </div>

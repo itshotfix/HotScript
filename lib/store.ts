@@ -6,6 +6,7 @@ import type {
   EditorStatus,
   ManualCut,
   ProgressInfo,
+  RemovedFillerRecord,
   SceneBoundary,
   SpeakerInfo,
   TimeRange,
@@ -26,8 +27,43 @@ import {
   shrinkManualCuts,
   trimEdgeResult,
 } from "./edits";
-import { isModelId, loadModelPreference, saveModelPreference } from "./models";
-import { isTranscriptSource, type TranscriptSource } from "./source";
+import type { UntranscribedSpeechCandidate } from "./disfluencies";
+import {
+  applySpeedToAll,
+  DEFAULT_SPEED_SETTINGS,
+  sanitizeSpeedSettings,
+  setRangeSpeed,
+  type SpeedSettings,
+} from "./speed";
+import {
+  addCustomFillerWithStatus,
+  createCustomFillerEntry,
+  customFillerLanguageForTranscript,
+  detectExpressionScript,
+  normalizeCustomExpression,
+  removeCustomFiller,
+  restoreCustomFillerEntry,
+  type CustomFillerEntry,
+  type CustomFillerLanguage,
+  type FillerMatchScope,
+} from "./customFillers";
+import type { ScriptNote } from "./notes";
+import type { TranscriptionFailureReport } from "./transcription/diagnostics";
+import {
+  detectFillerCandidates,
+  type FillerCandidate,
+  type FillerCategory,
+} from "./fillers";
+import type { LocalAiProposal } from "./localAiFillers";
+import type { ProlongationCandidate } from "./prolongations";
+import { isModelId } from "./models";
+import {
+  defaultTranscriptSource,
+  isTranscriptSource,
+  loadSourcePreference,
+  saveSourcePreference,
+  type TranscriptSource,
+} from "./source";
 import { trackEvent } from "./telemetry";
 import {
   DEFAULT_TRANSCRIPT_LANGUAGE,
@@ -39,6 +75,9 @@ import {
 import { en } from "@/lib/i18n/messages/en";
 import { detectMediaKind, type MediaKind } from "./media";
 import { buildWaveformPeaks, type WaveformPeaks } from "./waveform";
+import { buildAudioFrames, withAcousticFillers, type AudioFrames } from "./audioGaps";
+import { VAD_SAMPLE_RATE } from "./vad";
+import { isDevanagariWord, otherScriptText } from "./loanwords";
 import {
   deleteProject,
   fileFromProject,
@@ -60,6 +99,8 @@ import {
   replaceSpeaker as replaceSpeakerEntry,
   speakersFromWords,
 } from "./speakers";
+
+export type EditorToolPanel = "duplicates";
 
 /**
  * A finished media export. The web build holds it as a Blob URL; the desktop
@@ -114,6 +155,12 @@ interface EditorState {
    * useTranscriber). Null when the file has no audio track.
    */
   waveform: WaveformPeaks | null;
+  /**
+   * 10 ms level / zero-crossing summary of the audio (see lib/audioGaps), for
+   * audio-aware silence, breath and short-filler detection. Not persisted:
+   * rebuilt whenever the audio is decoded (also on reopening a project).
+   */
+  audioFrames: AudioFrames | null;
   /** Whether the media has an audio track at all. */
   hasAudio: boolean;
   /** Transcript source selected on the upload screen (speech model or import). */
@@ -139,13 +186,41 @@ interface EditorState {
   /** Streaming partial transcript text while transcribing. */
   partialText: string;
   error: string | null;
+  /** Developer-readable sanitized diagnostic report for the most recent transcription failure. */
+  lastTranscriptionFailure: TranscriptionFailureReport | null;
 
   // Transcript / edits
   words: Word[];
   /** Named speakers in the project (ids match Word.speaker). */
   speakers: SpeakerInfo[];
+  /** Uncovered speech regions detected on WhisperX runs for user review. */
+  untranscribedCandidates: UntranscribedSpeechCandidate[];
+  /** Acoustic prolongation / intra-word hesitation candidates. */
+  prolongationCandidates: ProlongationCandidate[];
+  /** Optional local AI contextual proposals. */
+  aiFillerProposals: LocalAiProposal[];
+  /** Project-only learned filler rules. */
+  projectFillerRules: CustomFillerEntry[];
+  /** Preserved backward-compatible project notes (loaded & autosaved without data loss). */
+  scriptNotes: ScriptNote[];
+  /** Ownership metadata for removed confirmed/possible filler batches. */
+  removedFillerRecords: RemovedFillerRecord[];
+  /** Word IDs removed by the latest Duplicate Takes bulk removal (for one-click restore). */
+  removedDuplicateWordIds: number[];
+  /** Incremented when personal or project filler preferences change. */
+  fillerPrefsVersion: number;
+  /** Review candidate keys the user explicitly rejected. */
+  dismissedReviewKeys: string[];
+  /** Duplicate take group IDs explicitly ignored in this project. */
+  ignoredDuplicateGroupIds: string[];
+  /** Currently open contextual tool panel in the unified workspace drawer. */
+  activeToolPanel: EditorToolPanel | null;
+  /** Whether the Duplicate Takes review drawer/panel is open. */
+  duplicatePanelOpen: boolean;
   manualCuts: ManualCut[];
   sceneBoundaries: SceneBoundary[];
+  /** Per-clip and whole-video playback speed (original-media time regions). */
+  speed: SpeedSettings;
   showDeleted: boolean;
   past: EditSnapshot[];
   future: EditSnapshot[];
@@ -202,7 +277,50 @@ interface EditorState {
   setProgress: (p: ProgressInfo) => void;
   setPartialText: (t: string) => void;
   setError: (message: string) => void;
+  setTranscriptionFailure: (report: TranscriptionFailureReport | null) => void;
   setWords: (words: Word[], speakers?: SpeakerInfo[]) => void;
+  setUntranscribedCandidates: (candidates: UntranscribedSpeechCandidate[]) => void;
+  setProlongationCandidates: (candidates: ProlongationCandidate[]) => void;
+  setAiFillerProposals: (proposals: LocalAiProposal[]) => void;
+  addProjectFillerRule: (entry: CustomFillerEntry) => void;
+  updateProjectFillerRule: (
+    id: string,
+    patch: Partial<
+      Pick<
+        CustomFillerEntry,
+        "expression" | "language" | "scope" | "note" | "enabled"
+      >
+    >
+  ) => CustomFillerEntry | null;
+  removeProjectFillerRule: (id: string) => void;
+  bumpFillerPrefsVersion: () => void;
+  dismissReviewCandidates: (keys: string[]) => void;
+  setActiveToolPanel: (panel: EditorToolPanel | null) => void;
+  setDuplicatePanelOpen: (open: boolean) => void;
+  ignoreDuplicateGroup: (groupId: string) => void;
+  restoreDuplicateGroup: (groupId: string) => void;
+  /** Batch-remove user-confirmed duplicate take wordIds in a single atomic undo step. */
+  removeDuplicateTakeBatch: (wordIds: number[]) => number;
+  /** Restore wordIds removed by the latest Duplicate Takes bulk removal in one undo step. */
+  restoreDuplicateTakeBatch: () => number;
+  removeFillerCandidates: (candidates: FillerCandidate[]) => {
+    removedWords: number;
+    removedGaps: number;
+  };
+  restoreFillerCategory: (category: FillerCategory) => {
+    restoredWords: number;
+    restoredGaps: number;
+  };
+  teachFillerCandidate: (input: {
+    expression: string;
+    scope: FillerMatchScope;
+    language?: CustomFillerLanguage;
+    note?: string;
+  }) => CustomFillerEntry;
+  addTranscriptCustomFiller: (input: {
+    expression: string;
+    language?: CustomFillerLanguage;
+  }) => { entry: CustomFillerEntry; created: boolean };
   /**
    * Replace the current transcript with an imported one (keeps media).
    * Used when the user brings their own SRT/VTT/JSON instead of Whisper.
@@ -231,6 +349,12 @@ interface EditorState {
   removeSpeakerFromProject: (id: number) => void;
   deleteWords: (ids: number[]) => void;
   restoreWords: (ids: number[]) => void;
+  /**
+   * Switch words between Devanagari and Latin script (Alt+click). With one id
+   * the word flips. With several, every word goes to the script the clicked
+   * word (`anchorId`) flips to, so a whole selection reads one way. Undoable.
+   */
+  toggleWordScript: (ids: number[], anchorId?: number) => void;
   /** Cut arbitrary time ranges (e.g. detected silences) as manual cuts. */
   cutRanges: (ranges: TimeRange[]) => void;
   /** Restore arbitrary cut ranges (manual cuts + covered deleted words). */
@@ -275,6 +399,12 @@ interface EditorState {
   setExportResult: (result: ExportResult | null) => void;
   setExportOpen: (open: boolean) => void;
   reset: () => void;
+  /** Set the speed of original-media range [start, end) (one clip). One undo step. */
+  setRangeSpeed: (start: number, end: number, speed: number) => void;
+  /** "Apply to all clips": one speed for the whole video. One undo step. */
+  setSpeedForAll: (speed: number) => void;
+  /** Keep the voice's pitch when playing faster or slower. One undo step. */
+  setMaintainPitch: (on: boolean) => void;
 }
 
 function bumpAutosave() {
@@ -304,12 +434,18 @@ function snapshotOf(s: {
   speakers: SpeakerInfo[];
   manualCuts: ManualCut[];
   sceneBoundaries: SceneBoundary[];
+  removedFillerRecords: RemovedFillerRecord[];
+  removedDuplicateWordIds?: number[];
+  speed?: SpeedSettings;
 }): EditSnapshot {
   return {
     words: s.words,
     speakers: s.speakers,
     manualCuts: s.manualCuts,
     sceneBoundaries: s.sceneBoundaries,
+    removedFillerRecords: s.removedFillerRecords,
+    removedDuplicateWordIds: s.removedDuplicateWordIds ?? [],
+    speed: s.speed ?? DEFAULT_SPEED_SETTINGS,
   };
 }
 
@@ -318,7 +454,9 @@ function snapshotsEqual(a: EditSnapshot, b: EditSnapshot): boolean {
     a.words === b.words &&
     a.speakers === b.speakers &&
     a.manualCuts === b.manualCuts &&
-    a.sceneBoundaries === b.sceneBoundaries
+    a.sceneBoundaries === b.sceneBoundaries &&
+    a.removedFillerRecords === b.removedFillerRecords &&
+    a.speed === b.speed
   );
 }
 
@@ -340,6 +478,9 @@ function pushEdit(
       | "speakers"
       | "manualCuts"
       | "sceneBoundaries"
+      | "removedFillerRecords"
+      | "removedDuplicateWordIds"
+      | "speed"
       | "selectedClipIndex"
       | "selectedCutIndex"
       | "selectedWordIds"
@@ -368,8 +509,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   mediaKind: null,
   duration: 0,
   waveform: null,
+  audioFrames: null,
   hasAudio: false,
-  source: "base",
+  source: defaultTranscriptSource(),
   transcriptLanguage: DEFAULT_TRANSCRIPT_LANGUAGE,
   pendingTranscript: null,
   projectId: null,
@@ -379,11 +521,25 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   progress: { message: "", value: null },
   partialText: "",
   error: null,
+  lastTranscriptionFailure: null,
 
   words: [],
   speakers: [],
+  untranscribedCandidates: [],
+  prolongationCandidates: [],
+  aiFillerProposals: [],
+  projectFillerRules: [],
+  scriptNotes: [],
+  removedFillerRecords: [],
+  removedDuplicateWordIds: [],
+  fillerPrefsVersion: 0,
+  dismissedReviewKeys: [],
+  ignoredDuplicateGroupIds: [],
+  activeToolPanel: null,
+  duplicatePanelOpen: false,
   manualCuts: [],
   sceneBoundaries: [],
+  speed: DEFAULT_SPEED_SETTINGS,
   showDeleted: true,
   past: [],
   future: [],
@@ -420,7 +576,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       mediaKind: kind,
       projectId: null,
       skipTranscription: Boolean(imported),
-      source: imported ? "import" : isModelId(current) ? current : "base",
+      source: imported ? "import" : current === "whisperx" ? "whisperx" : isModelId(current) ? current : "base",
       pendingTranscript: null,
       status: "preparing",
       progress: {
@@ -431,8 +587,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       },
       words: imported ? imported : [],
       speakers,
+      untranscribedCandidates: [],
+      prolongationCandidates: [],
+      aiFillerProposals: [],
+      projectFillerRules: [],
+      scriptNotes: [],
+      removedFillerRecords: [],
+      removedDuplicateWordIds: [],
+      dismissedReviewKeys: [],
+      ignoredDuplicateGroupIds: [],
+      activeToolPanel: null,
+      duplicatePanelOpen: false,
       manualCuts: [],
       sceneBoundaries: [],
+      speed: DEFAULT_SPEED_SETTINGS,
       past: [],
       future: [],
       selectedClipIndex: null,
@@ -446,6 +614,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       currentTime: 0,
       exportResult: null,
       waveform: null,
+      audioFrames: null,
       hasAudio: false,
       duration: 0,
     });
@@ -492,8 +661,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       progress: { message: en["progress.loadingMediaEngine"], value: null },
       words: record.words,
       speakers,
+      untranscribedCandidates: record.untranscribedCandidates ?? [],
+      prolongationCandidates: record.prolongationCandidates ?? [],
+      aiFillerProposals: [],
+      projectFillerRules: record.projectFillerRules ?? [],
+      scriptNotes: record.scriptNotes ?? [],
+      removedFillerRecords: record.removedFillerRecords ?? [],
+      dismissedReviewKeys: record.dismissedReviewKeys ?? [],
+      ignoredDuplicateGroupIds: record.ignoredDuplicateGroupIds ?? [],
+      removedDuplicateWordIds: record.removedDuplicateWordIds ?? [],
+      activeToolPanel: null,
+      duplicatePanelOpen: false,
       manualCuts,
       sceneBoundaries,
+      speed: sanitizeSpeedSettings(record.speed),
       showDeleted: record.showDeleted,
       past: [],
       future: [],
@@ -509,6 +690,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       exportResult: null,
       exportOpen: false,
       waveform: null,
+      audioFrames: null,
       hasAudio: false,
     });
   },
@@ -521,11 +703,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setSource: (source) => {
-    if (isModelId(source)) {
-      saveModelPreference(source);
-      set({ source, pendingTranscript: null });
-    } else {
+    if (source === "import") {
       set({ source });
+    } else {
+      saveSourcePreference(source);
+      set({ source, pendingTranscript: null });
     }
   },
   setTranscriptLanguage: (transcriptLanguage) => {
@@ -540,6 +722,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setAudio: (audio) =>
     set({
       waveform: audio && audio.length > 0 ? buildWaveformPeaks(audio) : null,
+      audioFrames: audio && audio.length > 0 ? buildAudioFrames(audio, VAD_SAMPLE_RATE) : null,
       hasAudio: audio !== null,
     }),
   setStatus: (status) => {
@@ -549,10 +732,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setProgress: (progress) => set({ progress }),
   setPartialText: (partialText) => set({ partialText }),
   setError: (message) => set({ status: "error", error: message }),
+  setTranscriptionFailure: (lastTranscriptionFailure) =>
+    set({ lastTranscriptionFailure }),
   setWords: (words, speakers) => {
     set({
       words,
       speakers: speakersFromWords(words, speakers ?? []),
+      untranscribedCandidates: [],
+      prolongationCandidates: [],
+      aiFillerProposals: [],
+      removedFillerRecords: [],
+      removedDuplicateWordIds: [],
+      dismissedReviewKeys: [],
+      ignoredDuplicateGroupIds: [],
       manualCuts: [],
       sceneBoundaries: [],
       past: [],
@@ -560,8 +752,405 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       selectedClipIndex: null,
       selectedCutIndex: null,
       selectedWordIds: [],
+      lastTranscriptionFailure: null,
     });
     if (get().status === "ready") bumpAutosave();
+  },
+  setUntranscribedCandidates: (untranscribedCandidates) =>
+    set({ untranscribedCandidates }),
+  setProlongationCandidates: (prolongationCandidates) =>
+    set({ prolongationCandidates }),
+  setAiFillerProposals: (aiFillerProposals) => set({ aiFillerProposals }),
+  addProjectFillerRule: (entry) => {
+    const existing = get().projectFillerRules;
+    const dup = existing.find(
+      (r) => r.normalized === entry.normalized && r.scope === entry.scope
+    );
+    if (dup) {
+      if (entry.note && entry.note !== dup.note) {
+        get().updateProjectFillerRule(dup.id, { note: entry.note, enabled: true });
+      }
+      return;
+    }
+    set((s) => ({
+      projectFillerRules: [entry, ...s.projectFillerRules],
+      fillerPrefsVersion: s.fillerPrefsVersion + 1,
+    }));
+    bumpAutosave();
+  },
+  updateProjectFillerRule: (id, patch) => {
+    const existing = get().projectFillerRules;
+    let updated: CustomFillerEntry | null = null;
+    const next = existing.map((r) => {
+      if (r.id !== id) return r;
+      const expr =
+        patch.expression !== undefined ? patch.expression.trim() : r.expression;
+      const { normalized, kind } = normalizeCustomExpression(expr);
+      if (!normalized) return r;
+      updated = {
+        ...r,
+        ...patch,
+        expression: expr,
+        normalized,
+        kind,
+        script: detectExpressionScript(expr),
+      };
+      return updated;
+    });
+    if (!updated) return null;
+    set((s) => ({
+      projectFillerRules: next,
+      fillerPrefsVersion: s.fillerPrefsVersion + 1,
+    }));
+    bumpAutosave();
+    return updated;
+  },
+  removeProjectFillerRule: (id) => {
+    set((s) => ({
+      projectFillerRules: s.projectFillerRules.filter((r) => r.id !== id),
+      fillerPrefsVersion: s.fillerPrefsVersion + 1,
+    }));
+    bumpAutosave();
+  },
+  bumpFillerPrefsVersion: () =>
+    set((s) => ({ fillerPrefsVersion: s.fillerPrefsVersion + 1 })),
+  dismissReviewCandidates: (keys) => {
+    if (keys.length === 0) return;
+    const existing = new Set(get().dismissedReviewKeys);
+    for (const k of keys) existing.add(k);
+    set({ dismissedReviewKeys: Array.from(existing) });
+    bumpAutosave();
+  },
+  setActiveToolPanel: (activeToolPanel) =>
+    set({
+      activeToolPanel,
+      duplicatePanelOpen: activeToolPanel === "duplicates",
+    }),
+  setDuplicatePanelOpen: (open) =>
+    set((s) => ({
+      duplicatePanelOpen: open,
+      activeToolPanel: open
+        ? "duplicates"
+        : s.activeToolPanel === "duplicates"
+          ? null
+          : s.activeToolPanel,
+    })),
+  ignoreDuplicateGroup: (groupId) => {
+    const existing = get().ignoredDuplicateGroupIds;
+    if (existing.includes(groupId)) return;
+    set({ ignoredDuplicateGroupIds: [...existing, groupId] });
+    bumpAutosave();
+  },
+  restoreDuplicateGroup: (groupId) => {
+    const existing = get().ignoredDuplicateGroupIds;
+    if (!existing.includes(groupId)) return;
+    set({
+      ignoredDuplicateGroupIds: existing.filter((id) => id !== groupId),
+    });
+    bumpAutosave();
+  },
+  removeDuplicateTakeBatch: (wordIds) => {
+    if (wordIds.length === 0) return 0;
+    const { words, removedDuplicateWordIds } = get();
+    const idSet = new Set(wordIds);
+    const newlyDeletedIds: number[] = [];
+    const nextWords = words.map((w) => {
+      if (idSet.has(w.id) && !w.deleted) {
+        newlyDeletedIds.push(w.id);
+        return { ...w, deleted: true };
+      }
+      return w;
+    });
+    if (newlyDeletedIds.length === 0) return 0;
+    const mergedIds = Array.from(
+      new Set([...removedDuplicateWordIds, ...newlyDeletedIds])
+    );
+    pushEdit(get, set, {
+      words: nextWords,
+      removedDuplicateWordIds: mergedIds,
+      selectedCutIndex: null,
+      selectedWordIds: [],
+    });
+    return newlyDeletedIds.length;
+  },
+  restoreDuplicateTakeBatch: () => {
+    const { words, removedDuplicateWordIds } = get();
+    if (removedDuplicateWordIds.length === 0) return 0;
+    const restoreSet = new Set(removedDuplicateWordIds);
+    let restoredCount = 0;
+    const nextWords = words.map((w) => {
+      if (restoreSet.has(w.id) && w.deleted) {
+        restoredCount++;
+        return { ...w, deleted: false };
+      }
+      return w;
+    });
+    if (restoredCount === 0) {
+      set({ removedDuplicateWordIds: [] });
+      return 0;
+    }
+    pushEdit(get, set, {
+      words: nextWords,
+      removedDuplicateWordIds: [],
+      selectedCutIndex: null,
+      selectedWordIds: [],
+    });
+    return restoredCount;
+  },
+  removeFillerCandidates: (candidates) => {
+    if (candidates.length === 0) return { removedWords: 0, removedGaps: 0 };
+    const s = get();
+    const activeWordSet = new Set<number>();
+    const gapRanges: TimeRange[] = [];
+    const newRecords: RemovedFillerRecord[] = [];
+
+    for (const c of candidates) {
+      if (c.wordIds.length > 0) {
+        let anyUncut = false;
+        for (const id of c.wordIds) {
+          const w = s.words.find((item) => item.id === id);
+          if (w && !w.deleted) {
+            activeWordSet.add(id);
+            anyUncut = true;
+          }
+        }
+        if (anyUncut) {
+          newRecords.push({
+            id: c.id,
+            category: c.category,
+            source: c.source,
+            wordIds: [...c.wordIds],
+            start: c.start,
+            end: c.end,
+            text: c.text,
+          });
+        }
+      } else if (c.end - c.start > 1e-4) {
+        gapRanges.push({ start: c.start, end: c.end });
+        newRecords.push({
+          id: c.id,
+          category: c.category,
+          source: c.source,
+          wordIds: [],
+          start: c.start,
+          end: c.end,
+          text: c.text,
+        });
+      }
+    }
+
+    if (newRecords.length === 0) return { removedWords: 0, removedGaps: 0 };
+
+    let nextWords =
+      activeWordSet.size > 0
+        ? s.words.map((w) =>
+            activeWordSet.has(w.id) && !w.deleted ? { ...w, deleted: true } : w
+          )
+        : s.words;
+    let manualCuts = s.manualCuts;
+    let nextManualCutId = s.nextManualCutId;
+    for (const r of gapRanges) {
+      const added = addManualCut(manualCuts, r.start, r.end, nextManualCutId);
+      manualCuts = added.cuts;
+      nextManualCutId = added.nextId;
+      nextWords = deleteWordsCoveredBy(nextWords, r.start, r.end);
+    }
+
+    const existingIds = new Set(s.removedFillerRecords.map((r) => r.id));
+    const mergedRecords = [
+      ...s.removedFillerRecords,
+      ...newRecords.filter((r) => !existingIds.has(r.id)),
+    ];
+
+    pushEdit(get, set, {
+      words: nextWords,
+      manualCuts,
+      nextManualCutId,
+      removedFillerRecords: mergedRecords,
+      selectedClipIndex: null,
+      selectedCutIndex: null,
+    });
+    return {
+      removedWords: activeWordSet.size,
+      removedGaps: gapRanges.length,
+    };
+  },
+  restoreFillerCategory: (category) => {
+    const s = get();
+    const cuts = getCutRanges(s.words, s.duration, s.manualCuts);
+    const detection = detectFillerCandidates({
+      words: s.words,
+      transcriptLanguage: s.transcriptLanguage,
+      projectRules: s.projectFillerRules,
+      untranscribed: withAcousticFillers(s.words, s.duration, s.audioFrames, s.untranscribedCandidates),
+      prolongations: s.prolongationCandidates,
+      aiProposals: s.aiFillerProposals,
+      cuts,
+      dismissedKeys: s.dismissedReviewKeys,
+      removedRecords: s.removedFillerRecords,
+    });
+    const recordsToRestore =
+      category === "confirmed"
+        ? detection.confirmedRemovedRecords
+        : detection.possibleRemovedRecords;
+    if (recordsToRestore.length === 0) {
+      return { restoredWords: 0, restoredGaps: 0 };
+    }
+
+    const wordIdsToRestore = new Set<number>();
+    const gapRangesToRestore: TimeRange[] = [];
+    const restoredRecordIds = new Set<string>();
+
+    for (const rec of recordsToRestore) {
+      restoredRecordIds.add(rec.id);
+      if (rec.wordIds.length > 0) {
+        for (const id of rec.wordIds) wordIdsToRestore.add(id);
+      } else if (rec.end - rec.start > 1e-4) {
+        gapRangesToRestore.push({ start: rec.start, end: rec.end });
+      }
+    }
+
+    let nextWords = s.words;
+    let manualCuts = s.manualCuts;
+    let nextManualCutId = s.nextManualCutId;
+
+    if (gapRangesToRestore.length > 0) {
+      const gapRes = restoreRangesResult(
+        nextWords,
+        manualCuts,
+        gapRangesToRestore,
+        nextManualCutId
+      );
+      if (gapRes) {
+        nextWords = gapRes.words;
+        manualCuts = gapRes.manualCuts;
+        nextManualCutId = gapRes.nextCutId;
+      }
+    }
+
+    let restoredWordCount = 0;
+    if (wordIdsToRestore.size > 0) {
+      for (const w of nextWords) {
+        if (!wordIdsToRestore.has(w.id)) continue;
+        if (w.deleted) restoredWordCount++;
+        const shrunk = shrinkManualCuts(
+          manualCuts,
+          w.start,
+          w.end,
+          nextManualCutId
+        );
+        manualCuts = shrunk.cuts;
+        nextManualCutId = shrunk.nextId;
+      }
+      nextWords = nextWords.map((w) =>
+        wordIdsToRestore.has(w.id) ? { ...w, deleted: false } : w
+      );
+    }
+
+    const nextRecords = s.removedFillerRecords.filter(
+      (r) => !restoredRecordIds.has(r.id)
+    );
+
+    pushEdit(get, set, {
+      words: nextWords,
+      manualCuts,
+      nextManualCutId,
+      removedFillerRecords: nextRecords,
+      selectedClipIndex: null,
+      selectedCutIndex: null,
+    });
+    return {
+      restoredWords: restoredWordCount,
+      restoredGaps: gapRangesToRestore.length,
+    };
+  },
+  teachFillerCandidate: ({ expression, scope, language, note }) => {
+    const s = get();
+    const resolvedLang: CustomFillerLanguage =
+      language ??
+      customFillerLanguageForTranscript(s.transcriptLanguage) ??
+      "hinglish";
+    if (scope === "project") {
+      const entry = createCustomFillerEntry({
+        expression,
+        language: resolvedLang,
+        scope: "project",
+        source: "learned",
+        note,
+      });
+      const existed = s.projectFillerRules.some(
+        (r) => r.normalized === entry.normalized && r.scope === "project"
+      );
+      get().addProjectFillerRule(entry);
+      if (!existed) {
+        set((curr) => ({
+          past: pushHistory(curr.past, {
+            words: curr.words,
+            speakers: curr.speakers,
+            manualCuts: curr.manualCuts,
+            sceneBoundaries: curr.sceneBoundaries,
+            removedFillerRecords: curr.removedFillerRecords,
+            addedCustomFiller: entry,
+          }),
+          future: [],
+        }));
+      }
+      return entry;
+    }
+    const { entry, created } = addCustomFillerWithStatus({
+      expression,
+      language: resolvedLang,
+      scope,
+      source: "learned",
+      note,
+    });
+    set((curr) => ({
+      fillerPrefsVersion: curr.fillerPrefsVersion + 1,
+      ...(created
+        ? {
+            past: pushHistory(curr.past, {
+              words: curr.words,
+              speakers: curr.speakers,
+              manualCuts: curr.manualCuts,
+              sceneBoundaries: curr.sceneBoundaries,
+              removedFillerRecords: curr.removedFillerRecords,
+              addedCustomFiller: entry,
+            }),
+            future: [],
+          }
+        : {}),
+    }));
+    return entry;
+  },
+  addTranscriptCustomFiller: ({ expression, language }) => {
+    const s = get();
+    const resolvedLang: CustomFillerLanguage =
+      language ??
+      customFillerLanguageForTranscript(s.transcriptLanguage) ??
+      "hinglish";
+    const { entry, created } = addCustomFillerWithStatus({
+      expression,
+      language: resolvedLang,
+      scope: resolvedLang,
+      source: "learned",
+    });
+    set((curr) => ({
+      fillerPrefsVersion: curr.fillerPrefsVersion + 1,
+      ...(created
+        ? {
+            past: pushHistory(curr.past, {
+              words: curr.words,
+              speakers: curr.speakers,
+              manualCuts: curr.manualCuts,
+              sceneBoundaries: curr.sceneBoundaries,
+              removedFillerRecords: curr.removedFillerRecords,
+              addedCustomFiller: entry,
+            }),
+            future: [],
+          }
+        : {}),
+    }));
+    return { entry, created };
   },
   importWords: (words, speakers) => {
     if (words.length === 0) return;
@@ -578,6 +1167,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({
       words,
       speakers: speakersFromWords(words, speakers ?? []),
+      untranscribedCandidates: [],
+      prolongationCandidates: [],
+      aiFillerProposals: [],
+      removedFillerRecords: [],
+      removedDuplicateWordIds: [],
+      dismissedReviewKeys: [],
+      ignoredDuplicateGroupIds: [],
       manualCuts: [],
       sceneBoundaries: [],
       past: [],
@@ -682,12 +1278,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   deleteWords: (ids) => {
     if (ids.length === 0) return;
-    const { words } = get();
+    const { words, removedDuplicateWordIds } = get();
     const idSet = new Set(ids);
+    const filteredRemovedDupIds = removedDuplicateWordIds.filter(
+      (id) => !idSet.has(id)
+    );
     pushEdit(get, set, {
       words: words.map((w) =>
         idSet.has(w.id) && !w.deleted ? { ...w, deleted: true } : w
       ),
+      ...(filteredRemovedDupIds.length !== removedDuplicateWordIds.length
+        ? { removedDuplicateWordIds: filteredRemovedDupIds }
+        : {}),
       selectedCutIndex: null,
     });
   },
@@ -753,6 +1355,26 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     get().restoreRanges([{ start: cut.start, end: cut.end }]);
     return true;
   },
+  toggleWordScript: (ids, anchorId) => {
+    const { words } = get();
+    const idSet = new Set(ids);
+    if (idSet.size === 0) return;
+    const anchor = words.find((w) => w.id === (anchorId ?? ids[0]));
+    if (!anchor) return;
+    const toDevanagari = !isDevanagariWord(anchor.text);
+    let changed = false;
+    const next = words.map((w) => {
+      if (!idSet.has(w.id)) return w;
+      if (idSet.size > 1 && isDevanagariWord(w.text) === toDevanagari) return w;
+      const other = otherScriptText(w);
+      if (!other || other === w.text) return w;
+      changed = true;
+      return { ...w, text: other, altText: w.text };
+    });
+    if (!changed) return;
+    pushEdit(get, set, { words: next });
+  },
+
   restoreWords: (ids) => {
     if (ids.length === 0) return;
     const s = get();
@@ -778,12 +1400,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const words = s.words.map((w) =>
       idSet.has(w.id) ? { ...w, deleted: false } : w
     );
+    // A restored word is no longer a removed duplicate: if it is cut again
+    // later by other means it shows as an ordinary deletion.
+    const removedDuplicateWordIds = s.removedDuplicateWordIds.filter(
+      (id) => !idSet.has(id)
+    );
 
     pushEdit(get, set, {
       words,
       manualCuts,
       nextManualCutId,
       selectedCutIndex: null,
+      ...(removedDuplicateWordIds.length !== s.removedDuplicateWordIds.length
+        ? { removedDuplicateWordIds }
+        : {}),
     });
   },
   correctWords: (ids, text) => {
@@ -948,18 +1578,55 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   undo: () => {
-    const { past, future, words, speakers, manualCuts, sceneBoundaries } =
-      get();
+    const {
+      past,
+      future,
+      words,
+      speakers,
+      manualCuts,
+      sceneBoundaries,
+      removedFillerRecords,
+      projectFillerRules,
+      fillerPrefsVersion,
+    } = get();
     if (past.length === 0) return;
     const prev = past[past.length - 1];
+    let nextProjectRules = projectFillerRules;
+    let nextFillerPrefsVersion = fillerPrefsVersion;
+    if (prev.addedCustomFiller) {
+      if (prev.addedCustomFiller.scope === "project") {
+        nextProjectRules = projectFillerRules.filter(
+          (r) => r.id !== prev.addedCustomFiller!.id
+        );
+      } else {
+        removeCustomFiller(prev.addedCustomFiller.id);
+      }
+      nextFillerPrefsVersion += 1;
+    }
     set({
       words: prev.words,
       speakers: prev.speakers,
       manualCuts: prev.manualCuts,
       sceneBoundaries: prev.sceneBoundaries,
+      removedFillerRecords: prev.removedFillerRecords ?? [],
+      removedDuplicateWordIds: prev.removedDuplicateWordIds ?? [],
+      speed: prev.speed ?? DEFAULT_SPEED_SETTINGS,
+      projectFillerRules: nextProjectRules,
+      fillerPrefsVersion: nextFillerPrefsVersion,
       past: past.slice(0, -1),
       future: [
-        { words, speakers, manualCuts, sceneBoundaries },
+        {
+          words,
+          speakers,
+          manualCuts,
+          sceneBoundaries,
+          removedFillerRecords,
+          removedDuplicateWordIds: get().removedDuplicateWordIds,
+          speed: get().speed,
+          ...(prev.addedCustomFiller
+            ? { addedCustomFiller: prev.addedCustomFiller }
+            : {}),
+        },
         ...future,
       ],
       selectedClipIndex: null,
@@ -970,17 +1637,54 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     bumpAutosave();
   },
   redo: () => {
-    const { past, future, words, speakers, manualCuts, sceneBoundaries } =
-      get();
+    const {
+      past,
+      future,
+      words,
+      speakers,
+      manualCuts,
+      sceneBoundaries,
+      removedFillerRecords,
+      projectFillerRules,
+      fillerPrefsVersion,
+    } = get();
     if (future.length === 0) return;
     const next = future[0];
+    let nextProjectRules = projectFillerRules;
+    let nextFillerPrefsVersion = fillerPrefsVersion;
+    if (next.addedCustomFiller) {
+      if (next.addedCustomFiller.scope === "project") {
+        if (!projectFillerRules.some((r) => r.id === next.addedCustomFiller!.id)) {
+          nextProjectRules = [next.addedCustomFiller, ...projectFillerRules];
+        }
+      } else {
+        restoreCustomFillerEntry(next.addedCustomFiller);
+      }
+      nextFillerPrefsVersion += 1;
+    }
     set({
       words: next.words,
       speakers: next.speakers,
       manualCuts: next.manualCuts,
       sceneBoundaries: next.sceneBoundaries,
+      removedFillerRecords: next.removedFillerRecords ?? [],
+      removedDuplicateWordIds: next.removedDuplicateWordIds ?? [],
+      speed: next.speed ?? DEFAULT_SPEED_SETTINGS,
+      projectFillerRules: nextProjectRules,
+      fillerPrefsVersion: nextFillerPrefsVersion,
       future: future.slice(1),
-      past: pushHistory(past, { words, speakers, manualCuts, sceneBoundaries }),
+      past: pushHistory(past, {
+        words,
+        speakers,
+        manualCuts,
+        sceneBoundaries,
+        removedFillerRecords,
+        removedDuplicateWordIds: get().removedDuplicateWordIds,
+        speed: get().speed,
+        ...(next.addedCustomFiller
+          ? { addedCustomFiller: next.addedCustomFiller }
+          : {}),
+      }),
       selectedClipIndex: null,
       selectedCutIndex: null,
       selectedWordIds: [],
@@ -1025,6 +1729,21 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   setExportOpen: (exportOpen) => set({ exportOpen }),
 
+  setRangeSpeed: (start, end, speed) => {
+    const current = get().speed;
+    const next = setRangeSpeed(current, start, end, speed);
+    if (next === current) return;
+    pushEdit(get, set, { speed: next });
+  },
+  setSpeedForAll: (speed) => {
+    pushEdit(get, set, { speed: applySpeedToAll(get().speed, speed) });
+  },
+  setMaintainPitch: (on) => {
+    const current = get().speed;
+    if (current.maintainPitch === on) return;
+    pushEdit(get, set, { speed: { ...current, maintainPitch: on } });
+  },
+
   reset: () => {
     const { mediaUrl, videoFile, exportResult } = get();
     if (mediaUrl) URL.revokeObjectURL(mediaUrl);
@@ -1035,8 +1754,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       mediaKind: null,
       duration: 0,
       waveform: null,
+      audioFrames: null,
       hasAudio: false,
-      source: loadModelPreference(),
+      source: loadSourcePreference(),
       transcriptLanguage: loadTranscriptLanguagePreference(),
       pendingTranscript: null,
       projectId: null,
@@ -1047,8 +1767,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       error: null,
       words: [],
       speakers: [],
+      untranscribedCandidates: [],
+      prolongationCandidates: [],
+      aiFillerProposals: [],
+      projectFillerRules: [],
+      scriptNotes: [],
+      removedFillerRecords: [],
+      removedDuplicateWordIds: [],
+      dismissedReviewKeys: [],
+      ignoredDuplicateGroupIds: [],
+      activeToolPanel: null,
+      duplicatePanelOpen: false,
       manualCuts: [],
       sceneBoundaries: [],
+      speed: DEFAULT_SPEED_SETTINGS,
       past: [],
       future: [],
       selectedClipIndex: null,
@@ -1065,9 +1797,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 }));
 
-/** Apply the stored model preference after mount (avoids SSR/localStorage mismatch). */
+/** Apply the stored source preference after mount (avoids SSR/localStorage mismatch). */
 export function hydrateModelPreference() {
-  const stored = loadModelPreference();
+  const stored = loadSourcePreference();
   const current = useEditorStore.getState().source;
   // Don't clobber an in-progress import selection.
   if (current === "import" || stored === current) return;

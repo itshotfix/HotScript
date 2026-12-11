@@ -180,7 +180,7 @@ export function buildNleTimeline(options: TimelineExportOptions): Timeline {
   }
 
   return {
-    name: projectName || mediaFileName.replace(/\.[^.]+$/, "") || "Rescript Edit",
+    name: projectName || mediaFileName.replace(/\.[^.]+$/, "") || "HotScript Edit",
     format: {
       width,
       height,
@@ -284,7 +284,7 @@ export function serializeReaperRpp(options: TimelineExportOptions): string {
     throw new Error("Everything has been deleted — nothing to export.");
   }
 
-  const name = projectName || mediaFileName.replace(/\.[^.]+$/, "") || "Rescript Edit";
+  const name = projectName || mediaFileName.replace(/\.[^.]+$/, "") || "HotScript Edit";
   const sourceKind = reaperSourceKind(mediaFileName, withVideo);
   const trackGuid = makeGuid();
   const lines: string[] = [
@@ -370,7 +370,7 @@ export function serializeSamplitudeEdl(options: TimelineExportOptions): string {
 
   const rate = Math.round(audioRate);
   const title =
-    projectName || mediaFileName.replace(/\.[^.]+$/, "") || "Rescript Edit";
+    projectName || mediaFileName.replace(/\.[^.]+$/, "") || "HotScript Edit";
   const lines: string[] = [
     `Samplitude EDL File Format Version 1.5`,
     `Title: "${title.replace(/"/g, "'")}"`,

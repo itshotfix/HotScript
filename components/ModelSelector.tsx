@@ -26,7 +26,8 @@ import {
   SignalBarsMedium,
 } from "./SignalBars";
 import {
-  TRANSCRIPT_LANGUAGE_ORDER,
+  INDIAN_TRANSCRIPT_LANGUAGE_ORDER,
+  INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER,
   TRANSCRIPT_LANGUAGES,
   type TranscriptLanguage,
 } from "@/lib/languages";
@@ -43,7 +44,18 @@ import {
   useEditorStore,
 } from "@/lib/store";
 import Popover, { PopoverContent, PopoverTrigger } from "./Popover";
+import LanguageGlyph from "./LanguageGlyph";
 import { useI18n } from "./I18nProvider";
+
+/** Indian languages first, then "International languages", then auto-detect. */
+const LANGUAGE_GROUPS: {
+  labelKey: "language.indian" | "language.international" | null;
+  ids: TranscriptLanguage[];
+}[] = [
+  { labelKey: "language.indian", ids: INDIAN_TRANSCRIPT_LANGUAGE_ORDER },
+  { labelKey: "language.international", ids: INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER },
+  { labelKey: null, ids: ["auto"] },
+];
 
 export type ModelOptionContextValue = {
   /** Currently selected source id. */
@@ -206,14 +218,15 @@ export default function ModelSelector({
     activeTrigger?.label ??
     (isModelId(source)
       ? MODELS[source].label
-      : source === "import"
+      : source === "whisperx"
+        ? "WhisperX Large-v3"
+        : source === "import"
         ? t("model.importTranscript")
         : String(source));
   const languageInfo = TRANSCRIPT_LANGUAGES[transcriptLanguage];
   const showLanguageInTrigger =
-    isWhisperModel(source) &&
-    !activeTrigger?.busy &&
-    transcriptLanguage !== "en";
+    (source === "whisperx" || isWhisperModel(source)) &&
+    !activeTrigger?.busy;
 
   // Always mount options (hidden when closed) so custom triggers stay registered.
   const options = children ?? (
@@ -228,7 +241,7 @@ export default function ModelSelector({
     return (
       <ModelSelectorCtx.Provider value={ctx}>
         <div>
-          <p className="px-3 pb-1 pt-2.5 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+          <p className="px-3 pb-1 pt-2.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
             {groupLabel}
           </p>
           <div className="space-y-1 p-1 pb-1.5">{options}</div>
@@ -258,14 +271,14 @@ export default function ModelSelector({
                   : undefined
               }
               onClick={() => setOpen((v) => !v)}
-              className="inline-flex max-w-[18rem] items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-[13px] font-medium text-zinc-800 cursor-pointer transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+              className="inline-flex max-w-[18rem] items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-[13px] font-medium text-neutral-800 cursor-pointer transition hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-neutral-600 dark:hover:bg-neutral-800"
             >
               {activeTrigger?.busy ? (
-                <Loader2 size={14} className="shrink-0 animate-spin text-zinc-500" />
+                <Loader2 size={14} className="shrink-0 animate-spin text-neutral-500" />
               ) : (
                 <TriggerIcon
                   size={14}
-                  className={`shrink-0 ${activeTrigger?.iconClassName ?? "text-zinc-500"}`}
+                  className={`shrink-0 ${activeTrigger?.iconClassName ?? "text-neutral-500"}`}
                 />
               )}
               <span className="flex min-w-0 items-center gap-1.5 truncate">
@@ -273,17 +286,17 @@ export default function ModelSelector({
                 {showLanguageInTrigger && (
                   <>
                     <span
-                      className="shrink-0 font-normal text-zinc-300 dark:text-zinc-600"
+                      className="shrink-0 font-normal text-neutral-300 dark:text-neutral-600"
                       aria-hidden
                     >
                       |
                     </span>
                     <Languages
                       size={14}
-                      className="shrink-0 text-zinc-500 dark:text-zinc-400"
+                      className="shrink-0 text-neutral-500 dark:text-neutral-400"
                       aria-hidden
                     />
-                    <span className="shrink-0 font-normal text-zinc-500 dark:text-zinc-400">
+                    <span className="shrink-0 font-normal text-neutral-500 dark:text-neutral-400">
                       {languageInfo.code}
                     </span>
                   </>
@@ -291,7 +304,7 @@ export default function ModelSelector({
               </span>
               <ChevronDown
                 size={14}
-                className={`shrink-0 text-zinc-400 transition dark:text-zinc-500 ${open ? "rotate-180" : ""}`}
+                className={`shrink-0 text-neutral-400 transition dark:text-neutral-500 ${open ? "rotate-180" : ""}`}
               />
             </button>
           </PopoverTrigger>
@@ -303,7 +316,7 @@ export default function ModelSelector({
             aria-label={groupLabel}
             className="z-40 w-[18rem] overflow-visible"
           >
-            <p className="px-3 pb-1 pt-2.5 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+            <p className="px-3 pb-1 pt-2.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
               {groupLabel}
             </p>
             <div className="p-1 pb-1.5 space-y-1">{options}</div>
@@ -326,6 +339,7 @@ const SOURCE_ICONS: Record<TranscriptSource, IconComponent> = {
   small: SignalBarsMedium,
   parakeet: SignalBarsHigh,
   import: FileText,
+  whisperx: AudioLines,
 };
 
 /** Default option row: icon + label + optional meta. ASR ids fill in from MODELS. */
@@ -384,20 +398,20 @@ export function ModelOption({
         aria-selected={selected}
         onClick={handleClick}
         className={`flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition cursor-pointer ${selected
-            ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-            : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
+            ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
+            : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
           }`}
       >
         <span className="flex w-full items-center gap-2.5">
           <Icon
             size={15}
-            className={selected ? "text-zinc-700 dark:text-zinc-200" : "text-zinc-400 dark:text-zinc-500"}
+            className={selected ? "text-neutral-700 dark:text-neutral-200" : "text-neutral-400 dark:text-neutral-500"}
           />
           <span className="min-w-0 flex-1 text-[13px] font-medium leading-tight">
             {resolvedLabel}
           </span>
           {resolvedMeta && (
-            <span className="shrink-0 text-[11px] text-zinc-400 dark:text-zinc-500">{resolvedMeta}</span>
+            <span className="shrink-0 text-[11px] text-neutral-400 dark:text-neutral-500">{resolvedMeta}</span>
           )}
         </span>
         {children}
@@ -408,7 +422,7 @@ export function ModelOption({
 
 /** Separator between option groups (e.g. Whisper vs import). */
 export function ModelOptionSeparator() {
-  return <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" role="separator" />;
+  return <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" role="separator" />;
 }
 
 /** Language hint as a flyout submenu inside the model / transcript-source menu. */
@@ -429,7 +443,7 @@ export function LanguageSection() {
 
   return (
     <div>
-      <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+      <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
         {t("model.language")}
       </p>
       {/* No portal: stay in the parent panel DOM so outside-click on the model
@@ -454,19 +468,21 @@ export function LanguageSection() {
                 selector.keepMenuOpen();
               }}
               className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${submenuOpen
-                  ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-                  : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
+                  ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
+                  : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
                 }`}
             >
-              <span className="text-[15px] leading-none" aria-hidden>
-                {active.flag}
-              </span>
+              <LanguageGlyph
+                id={language}
+                size="sm"
+                className="bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100"
+              />
               <span className="min-w-0 flex-1 text-[13px] font-medium leading-tight">
-                {active.nativeLabel}
+                {active.shortLabel}
               </span>
               <ChevronRight
                 size={14}
-                className={`shrink-0 text-zinc-400 transition dark:text-zinc-500 ${submenuOpen ? "rotate-180" : ""
+                className={`shrink-0 text-neutral-400 transition dark:text-neutral-500 ${submenuOpen ? "rotate-180" : ""
                   }`}
               />
             </button>
@@ -476,38 +492,52 @@ export function LanguageSection() {
             id={submenuId}
             role="menu"
             aria-label={t("model.transcriptLanguage")}
-            className="z-50 w-44 overflow-hidden p-1"
+            className="z-50 w-56 overflow-hidden p-1"
           >
-            {TRANSCRIPT_LANGUAGE_ORDER.map((id) => {
-              const option = TRANSCRIPT_LANGUAGES[id];
-              const selected = id === language;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={selected}
-                  onClick={() => select(id)}
-                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${selected
-                      ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-                      : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
-                    }`}
-                >
-                  <span className="text-[15px] leading-none" aria-hidden>
-                    {option.flag}
-                  </span>
-                  <span className="min-w-0 flex-1 text-[13px] font-medium leading-tight">
-                    {option.nativeLabel}
-                  </span>
-                  {selected && (
-                    <Check
-                      size={14}
-                      className="shrink-0 text-zinc-500 dark:text-zinc-300"
-                    />
-                  )}
-                </button>
-              );
-            })}
+            {LANGUAGE_GROUPS.map(({ labelKey, ids }, groupIndex) => (
+              <div key={labelKey ?? "detect"} role="group" aria-label={labelKey ? t(labelKey) : undefined}>
+                {groupIndex > 0 && (
+                  <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" role="separator" />
+                )}
+                {labelKey && (
+                  <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
+                    {t(labelKey)}
+                  </p>
+                )}
+                {ids.map((id) => {
+                  const option = TRANSCRIPT_LANGUAGES[id];
+                  const selected = id === language;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => select(id)}
+                      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${selected
+                          ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
+                          : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
+                        }`}
+                    >
+                      <LanguageGlyph
+                        id={id}
+                        size="sm"
+                        className={selected ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" : "bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100"}
+                      />
+                      <span className="min-w-0 flex-1 text-[13px] font-medium leading-tight">
+                        {option.nativeLabel}
+                      </span>
+                      {selected && (
+                        <Check
+                          size={14}
+                          className="shrink-0 text-neutral-500 dark:text-neutral-300"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </PopoverContent>
         </div>
       </Popover>

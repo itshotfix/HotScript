@@ -6,6 +6,7 @@
 import {
   applyWordBounds,
   canSplitAt,
+  duplicateCutRanges,
   carrySceneBoundaries,
   getActiveSceneBoundaries,
   getClipSegments,
@@ -15,6 +16,8 @@ import {
   mapSplitsToWords,
   MIN_CLIP_DURATION,
   restoreRangesResult,
+  silenceCutsBeforeWords,
+  splitCutByDuplicates,
   trimEdgeBounds,
   trimEdgeResult,
 } from "../lib/edits";
@@ -359,6 +362,38 @@ function nearly(a: number, b: number, eps = 1e-3) {
       .length === 1,
     "fully restored keep"
   );
+}
+
+// Silence markers: removed pauses between kept words, none beside a cut word.
+{
+  const ws = [word(1, "a", 0, 1), word(2, "b", 2, 3), word(3, "c", 3.5, 4, true), word(4, "d", 5, 6)];
+  const manual: ManualCut[] = [
+    { id: 1, start: 1.2, end: 1.8 },
+    { id: 2, start: 6.5, end: 7.5 },
+  ];
+  const cuts = getCutRanges(ws, 8, manual);
+  const m = silenceCutsBeforeWords(ws, cuts, 8);
+  assert(Math.abs((m.get(2) ?? 0) - 0.6) < 1e-6, `pause before b is 0.6 s (${m.get(2)})`);
+  assert(!m.has(3) && !m.has(4), "no marker beside a deleted word");
+  assert(Math.abs((m.get(-1) ?? 0) - 1) < 1e-6, "trailing pause keyed -1");
+  assert(silenceCutsBeforeWords(ws, [], 8).size === 0, "no cuts, no markers");
+}
+
+// Duplicate-take spans and the two-colour split of a cut.
+{
+  const ws = [
+    word(1, "a", 0, 1, true),
+    word(2, "b", 1.2, 2, true),
+    word(3, "c", 2.5, 3),
+    word(4, "d", 4, 5, true),
+  ];
+  const dups = duplicateCutRanges(ws, new Set([1, 2, 4]));
+  assert(dups.length === 2 && dups[0].start === 0 && dups[0].end === 2, "run of 1-2 is one span");
+  assert(dups[1].start === 4 && dups[1].end === 5, "word 4 is its own span");
+  const parts = splitCutByDuplicates({ start: 3.5, end: 5.5 }, dups);
+  assert(parts.length === 3, `three parts (${JSON.stringify(parts)})`);
+  assert(!parts[0].duplicate && parts[1].duplicate && !parts[2].duplicate, "red, violet, red");
+  assert(splitCutByDuplicates({ start: 6, end: 7 }, dups).every((p) => !p.duplicate), "no overlap stays red");
 }
 
 console.log("edits-test: all passed");

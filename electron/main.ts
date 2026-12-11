@@ -15,6 +15,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { initMainSentry, setMainTelemetryEnabled } from "./sentry";
 import { initAutoUpdater } from "./updater";
 import { registerMediaIpc } from "./media";
+import { registerTranscriptionIpc } from "./transcription";
 import {
   buildAppMenu,
   setRecentProjects,
@@ -28,6 +29,14 @@ import {
 } from "./locale";
 
 const isDev = !app.isPackaged;
+
+// The packaged app has no source checkout to resolve `<cwd>/scripts` against:
+// electron-builder copies the Python runner and setup scripts to
+// `resources/transcription` (package.json build.extraResources), and
+// lib/transcription/paths.ts reads this variable to find them.
+if (app.isPackaged && !process.env.HOTSCRIPT_SCRIPTS_DIR) {
+  process.env.HOTSCRIPT_SCRIPTS_DIR = join(process.resourcesPath, "transcription");
+}
 const DEV_SERVER_URL = process.env.ELECTRON_START_URL ?? "http://localhost:3000";
 const isMac = process.platform === "darwin";
 
@@ -126,10 +135,12 @@ function registerAppProtocol(): void {
     const fileUrl = pathToFileURL(filePath).toString();
     const response = await net.fetch(fileUrl);
     const headers = new Headers(response.headers);
-    // Enable SharedArrayBuffer for ffmpeg.wasm + onnxruntime (same as Next
-    // headers() in next.config.ts for the non-export server).
+    // Enable SharedArrayBuffer for multi-threaded ffmpeg.wasm + onnxruntime
+    // acceleration (same as Next headers() in next.config.ts), plus CORP on all
+    // same-origin static assets served over app://.
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+    headers.set("Cross-Origin-Resource-Policy", "same-origin");
     // Never serve a stale asar/wasm body after an in-app update. Chromium can
     // cache net.fetch(file://) responses across quitAndInstall; a mixed set of
     // old ffmpeg-core + new JS is what made "add media" hang until a clean
@@ -278,7 +289,7 @@ function createWindow(): BrowserWindow {
     minHeight: MIN_SIZE.height,
     // Light by default — appearance is a user preference in the renderer.
     backgroundColor: "#fafafa",
-    title: "Rescript",
+    title: "HotScript",
     show: false,
     // macOS: drop the native title bar and let the page's top bar / upload drag
     // strip move the window instead. Windows and Linux keep their native frame
@@ -333,8 +344,10 @@ function createWindow(): BrowserWindow {
   win.on("leave-full-screen", emitFullScreen);
 
   // Open external http(s) links in the OS browser; keep app:// / localhost in-app.
+  const isExternalLink = (url: string) =>
+    url.startsWith("http:") || url.startsWith("https:");
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("http:") || url.startsWith("https:")) {
+    if (isExternalLink(url)) {
       void shell.openExternal(url);
       return { action: "deny" };
     }
@@ -345,7 +358,7 @@ function createWindow(): BrowserWindow {
     const isDevServer = isDev && url.startsWith(DEV_SERVER_URL);
     if (!isApp && !isDevServer) {
       event.preventDefault();
-      if (url.startsWith("http:") || url.startsWith("https:")) {
+      if (isExternalLink(url)) {
         void shell.openExternal(url);
       }
     }
@@ -413,6 +426,8 @@ if (!gotLock) {
   });
   // Native ffmpeg for audio extraction and export (see ./media.ts).
   registerMediaIpc();
+  // Cross-platform local transcription runtime bridge (see ./transcription.ts).
+  registerTranscriptionIpc();
 
   app.on("before-quit", () => {
     quitting = true;

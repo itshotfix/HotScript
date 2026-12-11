@@ -40,6 +40,7 @@ import {
 } from "@/lib/serializeTimeline";
 import { AAF_MAX_CLIPS } from "@/lib/aaf/patchAaf";
 import { videoFrameRateFor } from "@/lib/media";
+import { hasSpeedChange, splitRangesBySpeed, spedUpDuration } from "@/lib/speed";
 import { useCutRanges } from "@/hooks/useCutRanges";
 import { useI18n } from "./I18nProvider";
 import { localizeRuntimeMessage } from "@/lib/i18n";
@@ -154,9 +155,13 @@ export default function ExportDialog() {
   const [saving, setSaving] = useState(false);
 
   const cuts = useCutRanges();
+  const speed = useEditorStore((s) => s.speed);
   const editedDuration = useMemo(
-    () => getEditedDuration(cuts, duration),
-    [cuts, duration]
+    () =>
+      hasSpeedChange(speed)
+        ? spedUpDuration(getKeepRanges(cuts, duration), speed)
+        : getEditedDuration(cuts, duration),
+    [cuts, duration, speed]
   );
   const keepRangeCount = useMemo(
     () => getKeepRanges(cuts, duration).length,
@@ -264,19 +269,20 @@ export default function ExportDialog() {
     const stillCurrent = () => useEditorStore.getState().videoFile === videoFile;
     try {
       setRenderEngine(await activeMediaEngine());
-      const keeps = getKeepRanges(cuts, duration);
+      const keeps = splitRangesBySpeed(getKeepRanges(cuts, duration), speed);
       const result = await exportMedia(
         videoFile,
         keeps,
         editedDuration,
         setProgress,
         activeTab === "audio"
-          ? { kind: "audio", format: audioFormat }
+          ? { kind: "audio", format: audioFormat, maintainPitch: speed.maintainPitch }
           : {
               kind: "video",
               withAudio: hasAudioTrack,
               format: videoFormat,
               resolution,
+              maintainPitch: speed.maintainPitch,
             }
       );
       setRenderEngine(result.engine);
@@ -320,6 +326,7 @@ export default function ExportDialog() {
     cuts,
     duration,
     editedDuration,
+    speed,
     audioFormat,
     videoFormat,
     resolution,
@@ -365,6 +372,7 @@ export default function ExportDialog() {
         duration: s.duration,
         cuts: liveCuts,
         speakers: speakersFromWords(s.words, s.speakers),
+        speed: s.speed,
         ...(textSupportsTimestamps ? { timestamps: includeTimestamps } : {}),
         ...(textSupportsShortCues ? { shortCues } : {}),
         ...(textSupportsSpeakerLabels ? { speakerLabels } : {}),
@@ -480,28 +488,29 @@ export default function ExportDialog() {
   // clicks (dismiss) rather than letting them move the window.
   return (
     <div
-      className="app-no-drag fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4 backdrop-blur-sm dark:bg-black/60"
+      className="app-no-drag fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/30 p-4 backdrop-blur-sm dark:bg-black/60"
       onClick={() => !dialogBusy && setOpen(false)}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 dark:shadow-black/50"
+        className="w-full max-w-lg rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-2xl shadow-neutral-950/15 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-black/60"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          <h2 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
             {t("export.title")}
           </h2>
           <button
             onClick={() => setOpen(false)}
             disabled={dialogBusy}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-30 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            aria-label="Close"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
             <X size={16} />
           </button>
         </div>
 
         <div
-          className="mb-5 grid grid-cols-4 gap-0.5 rounded-xl bg-zinc-100 p-0.5 dark:bg-zinc-800"
+          className="mb-5 grid grid-cols-4 gap-0.5 rounded-full bg-neutral-100 p-1 dark:bg-neutral-800"
           role="tablist"
           aria-label={t("export.type")}
         >
@@ -516,10 +525,10 @@ export default function ExportDialog() {
                 disabled={disabled || dialogBusy}
                 title={title}
                 onClick={() => selectTab(id)}
-                className={`flex h-9 items-center justify-center gap-1.5 rounded-[0.625rem] text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`flex h-8 items-center justify-center gap-1.5 rounded-full text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   selected
-                    ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-neutral-50"
+                    : "text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
                 }`}
               >
                 <Icon size={13} className="shrink-0 opacity-70" />
@@ -590,39 +599,39 @@ export default function ExportDialog() {
               onChange={setTextFormat}
             />
             {textSupportsTimestamps && (
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-zinc-50 px-3 py-2.5 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-200">
                 <input
                   type="checkbox"
                   checked={includeTimestamps}
                   onChange={(e) => setIncludeTimestamps(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-400 dark:border-zinc-600 dark:bg-zinc-900"
+                  className="h-3.5 w-3.5 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-400 dark:border-neutral-600 dark:bg-neutral-900"
                 />
                 <span>{t("export.includeTimestamps")}</span>
               </label>
             )}
             {textSupportsSpeakerLabels && (
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-zinc-50 px-3 py-2.5 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-200">
                 <input
                   type="checkbox"
                   checked={speakerLabels}
                   onChange={(e) => setSpeakerLabels(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-400 dark:border-zinc-600 dark:bg-zinc-900"
+                  className="h-3.5 w-3.5 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-400 dark:border-neutral-600 dark:bg-neutral-900"
                 />
                 <span>{t("export.speakerLabels")}</span>
               </label>
             )}
             {textSupportsShortCues && (
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-zinc-50 px-3 py-2.5 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-200">
                 <input
                   type="checkbox"
                   checked={shortCues}
                   onChange={(e) => setShortCues(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-400 dark:border-zinc-600 dark:bg-zinc-900"
+                  className="h-3.5 w-3.5 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-400 dark:border-neutral-600 dark:bg-neutral-900"
                 />
                 <span>{t("export.shortCues")}</span>
               </label>
             )}
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {textFormat === "srt" || textFormat === "vtt"
                 ? shortCues
                   ? t("export.subtitlesHelpShortCues")
@@ -640,7 +649,7 @@ export default function ExportDialog() {
         {activeTab === "timeline" && (
           <div className="mb-5 space-y-4">
             <div>
-              <p className="mb-2 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+              <p className="mb-2 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
                 {t("export.nle")}
               </p>
               <select
@@ -650,7 +659,7 @@ export default function ExportDialog() {
                   setTimelineFormat(e.target.value as TimelineExportFormat)
                 }
                 aria-label={t("export.nle")}
-                className="h-10 w-full appearance-none rounded-lg border border-zinc-200 bg-white bg-[length:12px] bg-[right_0.75rem_center] bg-no-repeat px-3 pr-9 text-sm text-zinc-900 outline-none transition focus:border-zinc-400 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50 dark:focus:border-zinc-500"
+                className="h-10 w-full appearance-none rounded-lg border border-neutral-200 bg-white bg-[length:12px] bg-[right_0.75rem_center] bg-no-repeat px-3 pr-9 text-sm text-neutral-900 outline-none transition focus:border-neutral-400 disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 dark:focus:border-neutral-500"
                 style={{
                   backgroundImage:
                     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")",
@@ -665,11 +674,11 @@ export default function ExportDialog() {
             </div>
             {showTimelineFrameRate && (
               <div>
-                <p className="mb-2 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+                <p className="mb-2 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
                   {t("export.frameRate")}
                 </p>
                 <div
-                  className="grid grid-cols-4 gap-0.5 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800"
+                  className="grid grid-cols-4 gap-0.5 rounded-lg bg-neutral-100 p-0.5 dark:bg-neutral-800"
                   role="radiogroup"
                   aria-label={t("export.frameRate")}
                 >
@@ -685,8 +694,8 @@ export default function ExportDialog() {
                         onClick={() => setTimelineFrameRate(opt.value)}
                         className={`flex h-8 items-center justify-center rounded-md px-1 text-[11px] font-medium tabular-nums transition disabled:opacity-40 ${
                           selected
-                            ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-                            : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                            ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-neutral-50"
+                            : "text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
                         }`}
                       >
                         {opt.label}
@@ -696,7 +705,7 @@ export default function ExportDialog() {
                 </div>
               </div>
             )}
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {t("export.timelineHelp")} {t(TIMELINE_HELP_KEY[timelineFormat])}
             </p>
             {aafOverCap && (
@@ -705,6 +714,11 @@ export default function ExportDialog() {
                   count: keepRangeCount,
                   max: AAF_MAX_CLIPS,
                 })}
+              </p>
+            )}
+            {hasSpeedChange(speed) && (
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                {t("export.speedTimelineNote")}
               </p>
             )}
           </div>
@@ -720,20 +734,20 @@ export default function ExportDialog() {
           (exporting ? (
             <div>
               <div className="mb-2 flex items-center justify-between text-sm">
-                <span className="font-medium text-zinc-700 dark:text-zinc-200">
+                <span className="font-medium text-neutral-700 dark:text-neutral-200">
                   {t(renderEngine === "native" ? "export.renderingNative" : "export.rendering")}
                 </span>
-                <span className="tabular-nums text-zinc-400 dark:text-zinc-500">
+                <span className="tabular-nums text-neutral-400 dark:text-neutral-500">
                   {Math.round(progress * 100)}%
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+              <div className="h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                 <div
-                  className="h-full rounded-full bg-neutral-500 transition-[width] duration-300 dark:bg-neutral-400"
+                  className="h-full rounded-full bg-neutral-950 transition-[width] duration-300 dark:bg-neutral-50"
                   style={{ width: `${progress * 100}%` }}
                 />
               </div>
-              <p className="mt-3 text-xs text-zinc-400 dark:text-zinc-500">
+              <p className="mt-3 text-xs text-neutral-400 dark:text-neutral-500">
                 {t(
                   renderEngine === "native"
                     ? "export.encodingHelpNative"
@@ -746,14 +760,14 @@ export default function ExportDialog() {
               <a
                 href={exportResult.url}
                 download={mediaFileName}
-                className="flex h-10 items-center justify-center gap-2 rounded-xl bg-neutral-600 px-4 text-sm font-medium text-white transition hover:bg-neutral-500 dark:bg-neutral-500 dark:hover:bg-neutral-400"
+                className="flex h-10 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
                 <Download size={15} className="shrink-0" />
                 <span className="truncate">{t("export.downloadFile", { name: mediaFileName })}</span>
               </a>
               <button
                 onClick={startMediaExport}
-                className="h-10 rounded-xl text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                className="h-10 rounded-full text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 {t("export.reexport")}
               </button>
@@ -762,12 +776,12 @@ export default function ExportDialog() {
             <div className="flex flex-col gap-2">
               {exportResult.savedName ? (
                 <>
-                  <p className="truncate text-center text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="truncate text-center text-xs text-neutral-500 dark:text-neutral-400">
                     {t("export.savedAs", { name: exportResult.savedName })}
                   </p>
                   <button
                     onClick={() => void revealNativeExport(exportResult.outputId)}
-                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-neutral-600 px-4 text-sm font-medium text-white transition hover:bg-neutral-500 dark:bg-neutral-500 dark:hover:bg-neutral-400"
+                    className="flex h-10 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
                   >
                     <FolderOpen size={15} className="shrink-0" />
                     <span className="truncate">{t(revealLabelKey())}</span>
@@ -775,7 +789,7 @@ export default function ExportDialog() {
                   <button
                     onClick={saveFileExport}
                     disabled={saving}
-                    className="h-10 rounded-xl text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    className="h-10 rounded-full text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800"
                   >
                     {saving
                       ? t("export.saving")
@@ -786,7 +800,7 @@ export default function ExportDialog() {
                 <button
                   onClick={saveFileExport}
                   disabled={saving}
-                  className="flex h-10 items-center justify-center gap-2 rounded-xl bg-neutral-600 px-4 text-sm font-medium text-white transition hover:bg-neutral-500 disabled:opacity-60 dark:bg-neutral-500 dark:hover:bg-neutral-400"
+                  className="flex h-10 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
                 >
                   <Download size={15} className="shrink-0" />
                   <span className="truncate">
@@ -799,7 +813,7 @@ export default function ExportDialog() {
               <button
                 onClick={startMediaExport}
                 disabled={saving}
-                className="h-10 rounded-xl text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                className="h-10 rounded-full text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 {t("export.reexport")}
               </button>
@@ -807,7 +821,7 @@ export default function ExportDialog() {
           ) : (
             <button
               onClick={startMediaExport}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               <Download size={15} />
               {t("export.exportFormat", {
@@ -823,7 +837,7 @@ export default function ExportDialog() {
           <button
             onClick={exportText}
             disabled={!hasWords}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             <Download size={15} />
             {t("export.downloadFormat", { format: textFormat })}
@@ -834,7 +848,7 @@ export default function ExportDialog() {
           <button
             onClick={exportTimeline}
             disabled={timelineBusy || !videoFile || aafOverCap}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             <Download size={15} />
             {timelineBusy
@@ -860,17 +874,17 @@ function Stat({
 }) {
   return (
     <div
-      className={`rounded-xl p-3 ${
+      className={`rounded-2xl p-3 ${
         accent
           ? "bg-neutral-50 dark:bg-neutral-800/60"
-          : "bg-zinc-50 dark:bg-zinc-800/60"
+          : "bg-neutral-50 dark:bg-neutral-800/60"
       }`}
     >
       <p
         className={`text-xs ${
           accent
-            ? "text-neutral-400 dark:text-neutral-500"
-            : "text-zinc-400 dark:text-zinc-500"
+            ? "text-neutral-500 dark:text-neutral-400"
+            : "text-neutral-500 dark:text-neutral-400"
         }`}
       >
         {label}
@@ -879,7 +893,7 @@ function Stat({
         className={`mt-0.5 text-sm font-semibold tabular-nums ${
           accent
             ? "text-neutral-700 dark:text-neutral-200"
-            : "text-zinc-800 dark:text-zinc-100"
+            : "text-neutral-800 dark:text-neutral-100"
         }`}
       >
         {value}
@@ -907,11 +921,11 @@ function OptionGroup<T extends string>({
   const cols = Math.min(columns ?? options.length, options.length);
   return (
     <div>
-      <p className="mb-2 text-[11px] font-medium tracking-wide text-zinc-400 dark:text-zinc-500">
+      <p className="mb-2 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
         {label}
       </p>
       <div
-        className="grid gap-0.5 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800"
+        className="grid gap-0.5 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         role="radiogroup"
         aria-label={label}
@@ -926,10 +940,10 @@ function OptionGroup<T extends string>({
               aria-checked={selected}
               disabled={disabled}
               onClick={() => onChange(opt.value)}
-              className={`flex min-h-8 flex-col items-center justify-center rounded-md px-1 py-1.5 text-xs font-medium transition disabled:opacity-40 ${
+              className={`flex min-h-8 flex-col items-center justify-center rounded-lg px-1 py-1.5 text-xs font-medium transition disabled:opacity-40 ${
                 selected
-                  ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-neutral-50"
+                  : "text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
               }`}
             >
               <span className="leading-tight">{opt.label}</span>
@@ -937,8 +951,8 @@ function OptionGroup<T extends string>({
                 <span
                   className={`text-[10px] font-normal leading-tight ${
                     selected
-                      ? "text-zinc-400 dark:text-zinc-300"
-                      : "text-zinc-400 dark:text-zinc-500"
+                      ? "text-neutral-400 dark:text-neutral-300"
+                      : "text-neutral-400 dark:text-neutral-500"
                   }`}
                 >
                   {opt.hint}

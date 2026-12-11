@@ -1,5 +1,6 @@
 import { en } from "@/lib/i18n/messages/en";
-import { getCutRanges, originalToEdited } from "./edits";
+import { getCutRanges, getKeepRanges, originalToEdited } from "./edits";
+import { hasSpeedChange, originalToOutputTime, type SpeedSettings } from "./speed";
 import { speakerLabel, speakersFromWords } from "./speakers";
 import { groupWordsBySpeaker } from "./transcript";
 import type { SpeakerInfo, TimeRange, Word } from "./types";
@@ -29,6 +30,8 @@ export interface SerializeOptions {
   cuts?: TimeRange[];
   /** Named speakers for labels in captions / documents / JSON. */
   speakers?: SpeakerInfo[];
+  /** Clip speeds: edited-timeline times are scaled to match the sped-up export. */
+  speed?: SpeedSettings;
   /** Prefix each speaker turn with its start time (document formats only). */
   timestamps?: boolean;
   /**
@@ -335,7 +338,17 @@ function prepareCaptionWords(
     getCutRanges(words, duration > 0 ? duration : Infinity);
 
   const kept = words.filter((w) => isWordKept(w, cuts));
-  if (!editedTimeline || kept.length === 0 || cuts.length === 0) return kept;
+  if (!editedTimeline || kept.length === 0) return kept;
+  if (options.speed && hasSpeedChange(options.speed)) {
+    const keeps = getKeepRanges(cuts, duration > 0 ? duration : Infinity);
+    const speed = options.speed;
+    return kept.map((w) => ({
+      ...w,
+      start: originalToOutputTime(w.start, keeps, speed),
+      end: originalToOutputTime(w.end, keeps, speed),
+    }));
+  }
+  if (cuts.length === 0) return kept;
 
   return kept.map((w) => ({
     ...w,
@@ -432,7 +445,7 @@ function wordsToCues(words: Word[], shortCues: boolean): Cue[] {
 
 /** True when a word looks like the end of a sentence (ASR usually keeps the mark). */
 function endsSentence(text: string): boolean {
-  return /[.!?…。？！]["'"”’」』】）)\]]*$/u.test(text.trim());
+  return /[.!?।॥…。？！]["'"”’」』】）)\]]*$/u.test(text.trim());
 }
 
 function formatCueBody(

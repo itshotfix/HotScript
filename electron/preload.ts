@@ -101,6 +101,43 @@ const media = {
     ipcRenderer.invoke("export:discard", outputId),
 };
 
+const transcription = {
+  getStatus: (refresh = false): Promise<unknown> =>
+    ipcRenderer.invoke("transcription:status", refresh),
+  repair: (targetPythonPath?: string): Promise<unknown> =>
+    ipcRenderer.invoke("transcription:repair", targetPythonPath),
+  updateConfig: (patch: Record<string, unknown>): Promise<unknown> =>
+    ipcRenderer.invoke("transcription:update-config", patch),
+  transcribeWav: async (
+    wavBytes: Uint8Array,
+    language: string,
+    onProgress?: (ev: { message?: string; value?: number | null; partial?: string }) => void,
+    onStart?: (jobId: string) => void
+  ): Promise<unknown> => {
+    const jobId = `tr-${process.pid}-${++nextJobId}`;
+    const listener = (
+      _event: IpcRendererEvent,
+      data: { jobId?: unknown; message?: string; value?: number | null; partial?: string }
+    ) => {
+      if (data?.jobId === jobId) onProgress?.(data);
+    };
+    ipcRenderer.on("transcription:progress", listener);
+    onStart?.(jobId);
+    try {
+      return await ipcRenderer.invoke(
+        "transcription:transcribe-wav",
+        jobId,
+        wavBytes,
+        language
+      );
+    } finally {
+      ipcRenderer.off("transcription:progress", listener);
+    }
+  },
+  cancel: (jobId: string): Promise<unknown> =>
+    ipcRenderer.invoke("transcription:cancel", jobId),
+};
+
 /**
  * Minimal bridge for the renderer. Rescript's UI is still a normal web
  * surface; we only expose host metadata so the page can adapt chrome / skip
@@ -159,4 +196,5 @@ contextBridge.exposeInMainWorld("rescriptDesktop", {
     };
   },
   media,
+  transcription,
 });

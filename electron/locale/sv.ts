@@ -8,8 +8,11 @@ export const sv: Record<DesktopMessageKey, string> = {
   reload: "Läs in igen", forceReload: "Tvinga ominläsning", devTools: "Visa eller dölj utvecklarverktyg",
   resetZoom: "Faktisk storlek", zoomIn: "Zooma in", zoomOut: "Zooma ut", fullscreen: "Växla helskärm",
   window: "Fönster", minimize: "Minimera", zoom: "Zooma", front: "Placera alla överst", close: "Stäng fönster",
-  quit: "Avsluta Rescript", about: "Om Rescript", services: "Tjänster", hide: "Dölj Rescript",
+  quit: "Avsluta HotScript", about: "Om HotScript", services: "Tjänster", hide: "Dölj HotScript",
   hideOthers: "Dölj övriga", unhide: "Visa alla", restart: "Starta om", later: "Senare",
-  updateTitle: "Uppdatering tillgänglig", updateMessage: "Rescript {version} är redo att installeras.",
+  updateTitle: "Uppdatering tillgänglig", updateMessage: "HotScript {version} är redo att installeras.",
   updateDetail: "Starta om nu för att installera uppdateringen.",
+  download: "Ladda ner",
+  updateAvailableMessage: "HotScript {version} finns tillgänglig.",
+  updateDownloadDetail: "Ladda ner det nya installationsprogrammet och ersätt HotScript i mappen Program.",
 };

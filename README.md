@@ -1,129 +1,144 @@
 <p align="center">
-  <img src="./screenshots/logo.png" alt="Rescript logo" width="96" /><br/>
-  Edit video and audio like you edit text — fully offline, on your device.
+  <img src="assets/logo.png" alt="HotScript logo" width="96" /><br/>
+  <b>Edit video and audio by editing the transcript, in Hinglish, Hindi, Marathi, Urdu and English.</b><br/>
+  Made for India 🇮🇳
 </p>
 
-# rescript.
-[![Join the Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/qJAhYFydat)
-[![Follow @wassgha on X](https://img.shields.io/badge/Follow%20@wassgha-000000?logo=x&logoColor=white)](https://x.com/wassgha)
+# HotScript
 
-**✨ Try it in the browser [app.getrescript.com](https://app.getrescript.com/)** or download the [Desktop App](#download)
+> **HotScript is built on [Rescript](https://github.com/wassgha/rescript), created by [Wassim Gharbi](https://github.com/wassgha) and the Rescript contributors.**
+> Rescript is the open, transcript-based media editor that this project starts from: word-level editing, the timeline, the export hub, the desktop app and most of the engine are their work. Thank you to Wassim and everyone who has contributed to Rescript.
+>
+> HotScript is an **adaptation of Rescript** with altered and added features designed specifically for **Indian users and multiple Indian languages**, including Hinglish code-switching. It is maintained independently by [HotFix (Harish Thakur)](https://www.instagram.com/itshotfix) and is not an official Rescript release or endorsed by the Rescript team. If you don't need Indian-language features, use [Rescript](https://github.com/wassgha/rescript) itself.
 
-[![Rescript Demo](./screenshots/rescript.png)](https://getrescript.com/)
+> [!NOTE]
+> **This is HotScript's first version, and it is still in development.** It is being tested with Hindi, Hinglish, Marathi and other Indian languages. If something doesn't work, or your language doesn't transcribe well, please [report it](https://github.com/itshotfix/HotScript/issues/new/choose).
 
-Rescript is an open-source, transcript-based media editor. Drop in a video or
-audio file and it is transcribed locally with per-word timestamps and speaker
-labels. Delete words in the transcript and the corresponding clip is cut from
-the media. Export the final cut — without your file ever leaving your device.
+![HotScript editor](./screenshots/editor-light.png)
+
+HotScript transcribes your video or audio on your own computer, with a timestamp for every word. Delete words in the transcript and the matching part of the media is cut. Export the final edit without your file ever leaving your device.
+
+## What HotScript adds for Indian creators
+
+- 🇮🇳 **Indian languages first.** Hinglish (Hindi + English) is selected by default when you import. Hindi, Marathi, Urdu, English and Auto Detect are one click away; Spanish, French, German, Portuguese, Chinese and Swedish are also available.
+- 🔤 **English words stay in Latin script.** In Hinglish transcripts, Hindi is written in Devanagari and English and technical words in Latin script, the way people actually type. **Alt+click** any word to switch its script.
+- 🧹 **Indian filler removal.** One-click removal of Hindi and Hinglish fillers as well as English ones like "um" and "uh", with a custom filler dictionary you can edit.
+- 🌬️ **Silence and breath removal.** Cut pauses, dead air and audible breaths in one pass.
+- 🔁 **Duplicate takes (Beta).** Finds the places where you repeated a line and keeps the best take. Takes it suggests are marked with a dashed violet underline for you to review. Removed takes are skipped in playback and export, and one click brings them back.
+- ⏩ **Per-clip speed.** Speed up or slow down a single clip while keeping the voice at its natural pitch.
+- 🎙️ **Local WhisperX / faster-whisper / whisper.cpp transcription** with an in-app setup dialog, plus in-browser models as a zero-setup fallback.
+- 🗣️ **Interface in Hindi (हिन्दी) and Marathi (मराठी)**, listed first alongside English and the languages that came with Rescript.
+- 📄 **Paper design** with light and dark mode.
+
+## Everything from Rescript
+
+These features come from Rescript and work the same way in HotScript:
+
+- 🔒 **Private by design.** No account, no uploads; media is processed on your device.
+- 📝 **Word-level editing.** Select words, press ⌫, and the cut follows the text.
+- 📥 **Import your own transcript** (SRT, VTT or JSON) and skip transcription.
+- 🗣️ **Speaker labels.** The transcript is grouped by speaker.
+- 🎬 **Timeline** with waveform, split at the playhead, draggable clip and word edges, and zoom.
+- ⚡ **Live preview** that skips your cuts as it plays.
+- 📤 **Export** video (MP4, WebM, original; 720p to 4K), audio (MP3, WAV, M4A), captions (SRT, VTT), transcripts (TXT, MD, DOCX, PDF, JSON) and an NLE timeline (XML).
+- 🌐 **Interface in many languages:** English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Português, Italiano and Svenska.
+- 🖥️ **Desktop app** for macOS, Windows and Linux through Electron.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Home screen](./screenshots/home.png) | ![Import language picker](./screenshots/import-language.png) |
+| Home screen | Pick the transcript language on import |
+| ![Hinglish transcript](./screenshots/hinglish-transcript.png) | ![Duplicate takes](./screenshots/duplicate-takes.png) |
+| Hinglish transcript with English in Latin script | Duplicate takes (Beta) |
+| ![Silence removal](./screenshots/fillers.png) | ![Dark mode](./screenshots/editor-dark.png) |
+| Remove silences from the Tools menu | Dark mode |
+| ![Interface languages](./screenshots/settings-languages.png) | ![Dark home screen](./screenshots/home-dark.png) |
+| Interface in Hindi, Marathi and more | Home screen in dark mode |
 
 ## Download
 
 <div align="center">
 
-<a href="https://www.getrescript.com/download?platform=mac-arm"><img src="assets/download/download-macos-arm64.svg" alt="Download for macOS — Apple Silicon" height="48"></a> &nbsp; <a href="https://www.getrescript.com/download?platform=mac-intel"><img src="assets/download/download-macos-x64.svg" alt="Download for macOS — Intel" height="48"></a> &nbsp; <a href="https://www.getrescript.com/download?platform=windows"><img src="assets/download/download-windows.svg" alt="Download for Windows" height="48"></a> &nbsp; <a href="https://www.getrescript.com/download?platform=linux"><img src="assets/download/download-linux-appimage.svg" alt="Download the AppImage for Linux" height="48"></a> &nbsp; <a href="https://www.getrescript.com/download?platform=linux-deb"><img src="assets/download/download-debian-deb.svg" alt="Download the .deb for Linux" height="48"></a>
+<a href="https://github.com/itshotfix/HotScript/releases/latest/download/HotScript-mac-arm64.dmg"><img src="assets/download/download-macos-arm64.svg" alt="Download for macOS — Apple Silicon" height="48"></a> &nbsp; <a href="https://github.com/itshotfix/HotScript/releases/latest/download/HotScript-mac-x64.dmg"><img src="assets/download/download-macos-x64.svg" alt="Download for macOS — Intel" height="48"></a> &nbsp; <a href="https://github.com/itshotfix/HotScript/releases/latest/download/HotScript-Setup.exe"><img src="assets/download/download-windows.svg" alt="Download for Windows" height="48"></a> &nbsp; <a href="https://github.com/itshotfix/HotScript/releases/latest/download/HotScript-linux.AppImage"><img src="assets/download/download-linux-appimage.svg" alt="Download the AppImage for Linux" height="48"></a> &nbsp; <a href="https://github.com/itshotfix/HotScript/releases/latest/download/HotScript-linux.deb"><img src="assets/download/download-debian-deb.svg" alt="Download the .deb for Linux" height="48"></a>
 
 </div>
 
-See the [Releases](https://github.com/wassgha/rescript/releases) page. Desktop
-builds auto-update from GitHub Releases. Prefer the browser? Use the
-[web app](https://getrescript.com/) — same editor, no install.
+All versions are on the [Releases](https://github.com/itshotfix/HotScript/releases) page. The installers aren't signed with a paid Apple or Microsoft certificate, so the first time you open HotScript you confirm it once: on Mac in **System Settings → Privacy & Security → Open Anyway**, on Windows with **More info → Run anyway**. See the [installation guide](docs/INSTALL.md) for step-by-step help. Windows and Linux builds update themselves; on Mac, HotScript tells you when a new version is ready to download.
 
-- 🔒 **Private by design** — no auth, no uploads; all media processing happens on-device
-- 📝 **Word-level editing** — select words, press ⌫, the cut follows the text
-- 📥 **Import your own transcript** — skip Whisper and edit with an SRT, VTT, or JSON caption file
-- 📤 **Export hub** — video (MP4/WebM, 720p–4K), audio (M4A/MP3/WAV), transcript / captions (TXT/MD/DOCX/PDF/SRT/VTT/JSON, optional timestamps on documents), or NLE/DAW timeline (Resolve/Premiere/FCP/AAF/Reaper/Samplitude EDL/Blender)
-- 🧹 **Filler removal** — one-click cut of "um", "uh", and similar fillers
-- 🔇 **Silence removal** — one-click cut of pauses and dead air (≥0.3s)
-- 🗣️ **Speaker diarization** — the transcript is grouped by speaker
-- 🎬 **Timeline** — waveform, wordbar with draggable timing handles, Split,
-  cut regions, playhead; scroll to zoom, side-scroll to pan
-- ✂️ **Split & trim** — blade clips at the playhead; drag clip edges to refine
-  cuts beyond word boundaries
-- 🎯 **Word timing** — zoom in and drag a word's edges when ASR alignment is off
-- 🔴 **Cut edges** — drag either edge of a cut to trim independently of Whisper
-  timestamps; double-click to reset
-- ⚡ **Live preview** — playback skips your cuts in real time
-- 📦 **In-browser / desktop export** — frame-accurate re-encode with ffmpeg.wasm
-- 🎞️ **NLE / DAW timeline export** — DaVinci Resolve / Premiere XML, Final Cut FCPXML, Pro Tools/Logic AAF, Reaper `.rpp`, Samplitude `.edl`, Blender `.blend` (Video Editing project linked to the original file; save it next to the source)
-- 🎧 **Audio files** — edit podcasts, voice notes, and interviews the same way as video
-- 🖥️ **Desktop app** — macOS, Windows, and Linux via Electron (signed + notarized on Mac)
+## Run from source
 
-## Stack
-
-| Piece | Tech |
-| --- | --- |
-| App | [Next.js](https://nextjs.org) + React + TypeScript + Tailwind |
-| Desktop | [Electron](https://www.electronjs.org/) + [electron-builder](https://www.electron.build/) (auto-update from GitHub Releases) |
-| Transcription | [transformers.js](https://github.com/huggingface/transformers.js) running [`whisper-base_timestamped`](https://huggingface.co/onnx-community/whisper-base_timestamped) or [`whisper-small_timestamped`](https://huggingface.co/onnx-community/whisper-small_timestamped) (WebGPU with WASM fallback) in a Web Worker |
-| Speaker labels | [`pyannote-segmentation-3.0`](https://huggingface.co/onnx-community/pyannote-segmentation-3.0) (ONNX) |
-| Media processing | [ffmpeg.wasm](https://ffmpegwasm.netlify.app/) (multi-threaded) for audio extraction and export |
-| State | zustand |
-
-## Development
+Requirements: macOS (Apple Silicon or Intel), Windows 10/11 or Linux, with Git and Node.js.
 
 ```bash
-npm install     # also copies ffmpeg/onnxruntime WASM into public/vendor
-npm run dev     # Next.js web app (http://localhost:3000)
-npm run electron:dev   # Electron shell + Next.js dev server
-npm run build   # production web build
-npm run dist    # unsigned desktop installers into dist/
-npm run lint    # eslint
+git clone https://github.com/itshotfix/HotScript.git
+cd HotScript
+npm install
+npm run dev          # web app at http://127.0.0.1:3000
+npm run electron:dev # desktop shell + dev server
 ```
 
-For desktop packaging, signing, and cutting releases, see
-[RELEASING.md](./RELEASING.md).
+The dev server listens on this computer only (`127.0.0.1`), because the local API routes can run programs on it. Only on a network you trust, use `npm run dev -- -H 0.0.0.0` to open it from another device.
 
-## How it works
+### Local transcription runtime
 
-[![Rescript Promo](./screenshots/rescript-2.png)](https://getrescript.com/)
+HotScript finds a local `whisperx`, `faster-whisper` or `whisper.cpp` install on its own, or falls back to in-browser Whisper with no setup. To install a managed Python runtime in your app-data folder:
 
-1. **Extract** — ffmpeg.wasm decodes the audio track to mono 16 kHz PCM.
-2. **Transcribe** — Whisper runs in a Web Worker with `return_timestamps: "word"`,
-   streaming text as it goes; pyannote assigns a speaker to every word.
-   Choose **Whisper Base**, **Whisper Small**, or **Import transcript**
-   (SRT / VTT / JSON) on the homepage.
-3. **Edit** — deleting words produces "cut ranges" of the original media. The
-   preview player skips them in real time and the timeline shows them in red.
-   **Remove fillers** cuts every detected "um" / "uh" / etc. in one click.
-   **Remove silences** cuts pauses and dead air of 0.3s or longer.
-4. **Export** — the kept ranges are trimmed and concatenated with an ffmpeg
-   filter graph and re-encoded (`libx264`/`aac`), so cuts are word-accurate.
+```bash
+npm run setup:transcription               # faster-whisper (lightweight)
+npm run setup:transcription -- --whisperx # WhisperX + wav2vec2 alignment
+```
 
-## Browser support
+Managed runtime locations:
 
-A Chromium-based browser is recommended for the web app. It requires
-`SharedArrayBuffer` (served with COOP/COEP headers) and uses WebGPU for
-inference when available, falling back to WASM otherwise. The desktop app
-bundles Chromium via Electron and sets the same isolation headers on its
-`app://` protocol.
+- **macOS:** `~/Library/Application Support/HotScript/whisperx/.venv/bin/python`
+- **Windows:** `%LOCALAPPDATA%\HotScript\whisperx\.venv\Scripts\python.exe`
+- **Linux:** `~/.local/share/hotscript/whisperx/.venv/bin/python`
 
-## Telemetry
+You can check runtime health or set a custom Python or `whisper-cli` path in **Settings → Local Transcription**, or with `HOTSCRIPT_PYTHON_PATH`, `HOTSCRIPT_WHISPERX_PYTHON`, `HOTSCRIPT_WHISPER_BIN`, `HOTSCRIPT_WHISPER_CPP_MODEL`, `HOTSCRIPT_WHISPERX_MODEL` and `HOTSCRIPT_WHISPERX_DEVICE`.
 
-By default, Rescript reports anonymous usage stats and crash reports so we can
-tell how many people actually use it, which features are worth the maintenance,
-and what's breaking. You can turn both off in **Settings → Privacy → Help
-improve the app**, which stops them immediately and permanently on that install. Crash reports go to Sentry and carry a stack trace, the app version, and the platform.
+### Build, test and package
 
-## License
+```bash
+npm run lint
+npm run build      # production web build
+npm run dist       # unsigned desktop installers in dist/
+npm run test:hinglish
+npm run test:duplicates
+npm run test:i18n
+```
 
-Copyright (c) 2026 Wassim Gharbi and Rescript contributors.
+See [RELEASING.md](./RELEASING.md) for signing and publishing desktop builds.
 
-Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-You may use, modify, and share Rescript for noncommercial purposes only, and
-you must retain the required copyright notice. Commercial use (including
-reselling or redistributing the software for a fee) is not permitted under
-this license. Contact the author for commercial licensing.
+## Keyboard shortcuts
 
-Prior releases published under the MIT License remain available under MIT for
-those versions only.
+| Key | Action |
+| --- | --- |
+| Space | Play / pause |
+| ⌫ / Delete | Cut the selected words, or restore a selected cut |
+| S | Split at the playhead |
+| ⌘/Ctrl + Z, ⇧⌘/Ctrl + Shift + Z | Undo, redo |
+| Alt + click a word | Switch between Devanagari and Latin script |
+| @ | Change the speaker |
+| Esc | Clear the selection |
 
----
+## Privacy
 
-[![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-111?style=flat-square)](LICENSE)
-[![Platforms](https://img.shields.io/badge/platforms-Web%20·%20macOS%20·%20Windows%20·%20Linux-111?style=flat-square)](#download)
-[![Electron](https://img.shields.io/badge/Electron-42-111?style=flat-square&logo=electron&logoColor=9FEAF9)](https://www.electronjs.org/)
-[![Stars](https://img.shields.io/github/stars/wassgha/rescript?style=flat-square&color=111)](https://github.com/wassgha/rescript/stargazers)
-[![Latest release](https://img.shields.io/github/v/release/wassgha/rescript?label=latest%20release&sort=semver&style=flat-square&color=111)](https://github.com/wassgha/rescript/releases/latest)
+Your media and transcripts never leave your computer. The first run of a browser model downloads it from Hugging Face. Anonymous usage stats and crash reports are off in source builds; any build that turns them on lets you switch them off in **Settings → Privacy**.
 
-Built by [@wassgha](https://x.com/wassgha) — follow along on X for updates, or
-come say hi in the [Discord](https://discord.com/invite/qJAhYFydat).
+## Feedback
+
+Found a bug, or want support for your language? [Open a GitHub issue](https://github.com/itshotfix/HotScript/issues/new/choose). **Settings → Report an issue** in the app opens the same page. You can also follow updates on [Instagram (@itshotfix)](https://www.instagram.com/itshotfix).
+
+## License and credits
+
+HotScript is a modified version of **Rescript**.
+
+```
+Required Notice: Copyright (c) 2026 Wassim Gharbi and Rescript contributors (https://github.com/wassgha/rescript)
+```
+
+Rescript, and therefore HotScript, is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, modify and share HotScript for **noncommercial purposes only**, and you must keep the license and the Required Notice above with any copy. Commercial use, including selling or redistributing the software for a fee, is not permitted. For commercial licensing of Rescript, contact its author. This is not an OSI-approved open-source license.
+
+HotScript's changes are released under the same license. Third-party libraries, speech models, fonts and icons keep their own licenses. See [UPSTREAM-LICENSING.md](UPSTREAM-LICENSING.md).

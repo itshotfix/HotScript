@@ -11,6 +11,14 @@ export interface Word {
   speaker: number;
   /** Deleted words are cut out of the video. */
   deleted: boolean;
+  /** Set when ASR emitted U+FFFD replacement bytes or an unconvertible script token that needs manual review. */
+  unicodeIssue?: "replacement-char" | "script-review";
+  /**
+   * The same word in the other script (Devanagari ↔ Latin), kept when its
+   * script was switched — automatically for English words, or by Alt+click —
+   * so switching back restores the exact original.
+   */
+  altText?: string;
 }
 
 /** A half-open time range [start, end) in original media seconds. */
@@ -44,12 +52,39 @@ export interface SpeakerInfo {
   name: string;
 }
 
+/** Metadata preserving category ownership of bulk-removed filler candidates. */
+export interface RemovedFillerRecord {
+  id: string;
+  category: "confirmed" | "possible";
+  source:
+    | "builtin"
+    | "custom"
+    | "contextual"
+    | "acoustic-gap"
+    | "repetition"
+    | "false-start"
+    | "prolongation"
+    | "local-ai";
+  wordIds: number[];
+  start: number;
+  end: number;
+  text: string;
+}
+
+import type { CustomFillerEntry } from "./customFillers";
+
 /** Snapshot of all edit state for undo/redo. */
 export interface EditSnapshot {
   words: Word[];
   manualCuts: ManualCut[];
   sceneBoundaries: SceneBoundary[];
   speakers: SpeakerInfo[];
+  removedFillerRecords?: RemovedFillerRecord[];
+  removedDuplicateWordIds?: number[];
+  /** Playback speed settings (absent in snapshots from before speed existed). */
+  speed?: import("./speed").SpeedSettings;
+  /** Custom filler rule added in this undoable step (removed on undo, re-added on redo). */
+  addedCustomFiller?: CustomFillerEntry;
 }
 
 /** A contiguous kept segment of media, optionally subdivided by scene boundaries. */

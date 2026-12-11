@@ -1,5 +1,11 @@
 import type { UiLocale } from "@/lib/i18n/locales";
 import type { ExportRequest, FrameRate } from "@/lib/exportArgs";
+import type {
+  RuntimeDiagnostics,
+  TranscriptionConfig,
+  TranscriptionJobResult,
+  TranscriptionProgressEvent,
+} from "@/lib/transcription/types";
 
 /** Resting sizes the Electron shell switches between. */
 export type WindowMode = "compact" | "expanded";
@@ -107,6 +113,32 @@ export interface RescriptDesktop {
   onFullScreenChange: (callback: (value: boolean) => void) => () => void;
   /** Native media engine. Absent in desktop builds that predate it. */
   media?: RescriptDesktopMedia;
+  /** Local Python / whisper.cpp transcription bridge. */
+  transcription?: RescriptDesktopTranscription;
+}
+
+/** Local transcription engine bridge exposed in Electron (electron/transcription.ts). */
+export interface RescriptDesktopTranscription {
+  getStatus: (refresh?: boolean) => Promise<RuntimeDiagnostics>;
+  repair: (targetPythonPath?: string) => Promise<RuntimeDiagnostics>;
+  updateConfig: (
+    patch: Partial<TranscriptionConfig>
+  ) => Promise<RuntimeDiagnostics>;
+  transcribeWav: (
+    wavBytes: Uint8Array,
+    language: string,
+    onProgress?: (ev: Partial<TranscriptionProgressEvent>) => void,
+    onStart?: (jobId: string) => void
+  ) => Promise<
+    | { ok: true; result: TranscriptionJobResult }
+    | {
+        ok: false;
+        code?: string;
+        error: string;
+        diagnostics?: RuntimeDiagnostics;
+      }
+  >;
+  cancel: (jobId: string) => Promise<{ ok: boolean }>;
 }
 
 declare global {

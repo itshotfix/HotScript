@@ -7,6 +7,9 @@
  */
 export const UI_LOCALES = [
   "en",
+  // Indian languages first (HotScript is made for India), then international.
+  "hi",
+  "mr",
   "zh-CN",
   "zh-TW",
   "ja",
@@ -112,7 +115,21 @@ export const UI_LOCALE_META: Record<UiLocale, UiLocaleMeta> = {
     nsis: "it_IT",
     match: prefix("it"),
   },
+  // NSIS ships no Hindi or Marathi installer translation, so no `nsis` code.
+  hi: {
+    htmlLang: "hi",
+    nativeLabel: "हिन्दी",
+    match: prefix("hi"),
+  },
+  mr: {
+    htmlLang: "mr",
+    nativeLabel: "मराठी",
+    match: prefix("mr"),
+  },
 };
+
+/** Interface languages listed under "Indian languages" in Settings. */
+export const INDIAN_UI_LOCALES: readonly UiLocale[] = ["hi", "mr"];
 
 function isTraditionalChinese(tag: string): boolean {
   if (tag === "zh-hant" || tag.startsWith("zh-hant-")) return true;
@@ -124,6 +141,8 @@ function isTraditionalChinese(tag: string): boolean {
 
 /** Match order: check Traditional Chinese before the broad Simplified `zh*` rule. */
 const MATCH_ORDER: readonly UiLocale[] = [
+  "hi",
+  "mr",
   "zh-TW",
   "zh-CN",
   "ja",

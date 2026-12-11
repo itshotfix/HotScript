@@ -283,11 +283,22 @@ export function isModelId(value: unknown): value is ModelId {
 
 const MODEL_STORAGE_KEY = "rescript.model";
 
+type StorageLike = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+};
+
+function browserStorage(): StorageLike | null {
+  const candidate = (globalThis as { localStorage?: StorageLike }).localStorage;
+  return candidate ?? null;
+}
+
 /** Read the last-selected speech model from localStorage (defaults to base). */
 export function loadModelPreference(): ModelId {
-  if (typeof window === "undefined") return "base";
+  const storage = browserStorage();
+  if (!storage) return "base";
   try {
-    const raw = window.localStorage.getItem(MODEL_STORAGE_KEY);
+    const raw = storage.getItem(MODEL_STORAGE_KEY);
     if (isModelId(raw)) return raw;
   } catch {
     // private mode / disabled storage
@@ -297,9 +308,10 @@ export function loadModelPreference(): ModelId {
 
 /** Persist the selected speech model for the next visit. */
 export function saveModelPreference(model: ModelId) {
-  if (typeof window === "undefined") return;
+  const storage = browserStorage();
+  if (!storage) return;
   try {
-    window.localStorage.setItem(MODEL_STORAGE_KEY, model);
+    storage.setItem(MODEL_STORAGE_KEY, model);
   } catch {
     // private mode / disabled storage
   }

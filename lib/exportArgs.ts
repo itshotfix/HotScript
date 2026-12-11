@@ -3,16 +3,20 @@
  * renderer (`lib/ffmpeg.ts`) and the bundled native binary the desktop app runs
  * from its main process (`electron/media.ts`).
  *
- * Kept free of imports (not even ./types, which pulls in browser-only modules)
- * so the Electron bundle can compile it unchanged — the main process builds its
- * own argv from a validated request rather than running whatever the renderer
- * sends.
+ * Kept free of imports other than ./speed (itself import-free), and not even
+ * ./types, which pulls in browser-only modules, so the Electron bundle can
+ * compile it unchanged — the main process builds its own argv from a
+ * validated request rather than running whatever the renderer sends.
  */
+
+import { audioSpeedFilters, MAX_SPEED, MIN_SPEED } from "./speed";
 
 /** Same shape as `TimeRange` in ./types: [start, end) in original media seconds. */
 export interface TimeRange {
   start: number;
   end: number;
+  /** Playback speed of this range in the output (1 when absent). */
+  speed?: number;
 }
 
 /** Container / codec presets for video export. */
@@ -33,10 +37,25 @@ export interface VideoExportOptions {
   withAudio?: boolean;
   format?: VideoExportFormat;
   resolution?: VideoExportResolution;
+  /** Keep the voice's pitch on sped-up / slowed ranges. Default true. */
+  maintainPitch?: boolean;
 }
 
 export interface AudioExportOptions {
   format?: AudioExportFormat;
+  /** Keep the voice's pitch on sped-up / slowed ranges. Default true. */
+  maintainPitch?: boolean;
+}
+
+/** `,filter,filter` to append after a range's trim for its speed (empty at 1×). */
+function videoSpeedSuffix(r: TimeRange): string {
+  const speed = r.speed ?? 1;
+  return Math.abs(speed - 1) > 1e-6 ? `,setpts=PTS/${+speed.toFixed(6)}` : "";
+}
+
+function audioSpeedSuffix(r: TimeRange, maintainPitch: boolean): string {
+  const filters = audioSpeedFilters(r.speed ?? 1, maintainPitch);
+  return filters.length ? "," + filters.join(",") : "";
 }
 
 /** H.264 encoders an MP4 export can use. */
@@ -166,7 +185,7 @@ export function defaultExportResolution(
  */
 export function buildVideoExport(
   keepRanges: TimeRange[],
-  { withAudio = true, format = "mp4", resolution = "original" }: VideoExportOptions = {},
+  { withAudio = true, format = "mp4", resolution = "original", maintainPitch = true }: VideoExportOptions = {},
   { x264Preset = "ultrafast", h264Encoder = "libx264" }: EncoderTuning = {}
 ): ExportPlan {
   const scale = scaleFilter(resolution);
@@ -175,10 +194,12 @@ export function buildVideoExport(
   keepRanges.forEach((r, i) => {
     const s = r.start.toFixed(3);
     const e = r.end.toFixed(3);
-    parts.push(`[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS[v${i}]`);
+    parts.push(`[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS${videoSpeedSuffix(r)}[v${i}]`);
     labels.push(`[v${i}]`);
     if (withAudio) {
-      parts.push(`[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS[a${i}]`);
+      parts.push(
+        `[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`
+      );
       labels[labels.length - 1] += `[a${i}]`;
     }
   });
@@ -230,14 +251,16 @@ export function buildVideoExport(
  */
 export function buildAudioExport(
   keepRanges: TimeRange[],
-  { format = "m4a" }: AudioExportOptions = {}
+  { format = "m4a", maintainPitch = true }: AudioExportOptions = {}
 ): ExportPlan {
   const parts: string[] = [];
   const labels: string[] = [];
   keepRanges.forEach((r, i) => {
     const s = r.start.toFixed(3);
     const e = r.end.toFixed(3);
-    parts.push(`[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS[a${i}]`);
+    parts.push(
+      `[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`
+    );
     labels.push(`[a${i}]`);
   });
   const filter =
@@ -310,14 +333,22 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
   let previousEnd = 0;
   for (const range of keepRanges) {
     if (!range || typeof range !== "object") return null;
-    const { start, end } = range as Record<string, unknown>;
+    const { start, end, speed } = range as Record<string, unknown>;
     if (!isFiniteNonNegative(start) || !isFiniteNonNegative(end)) return null;
     if (end <= start || start < previousEnd) return null;
+    if (
+      speed !== undefined &&
+      (typeof speed !== "number" || !Number.isFinite(speed) || speed < MIN_SPEED || speed > MAX_SPEED)
+    ) {
+      return null;
+    }
     previousEnd = end;
-    ranges.push({ start, end });
+    ranges.push(speed === undefined ? { start, end } : { start, end, speed });
   }
   if (!options || typeof options !== "object") return null;
   const opts = options as Record<string, unknown>;
+  if (opts.maintainPitch !== undefined && typeof opts.maintainPitch !== "boolean") return null;
+  const maintainPitch = opts.maintainPitch !== false;
   if (kind === "video") {
     const { withAudio, format, resolution } = opts;
     if (typeof withAudio !== "boolean") return null;
@@ -331,6 +362,7 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
         withAudio,
         format: format as VideoExportFormat,
         resolution: resolution as VideoExportResolution,
+        maintainPitch,
       },
     };
   }
@@ -339,7 +371,7 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
     kind,
     keepRanges: ranges,
     editedDuration,
-    options: { format: opts.format as AudioExportFormat },
+    options: { format: opts.format as AudioExportFormat, maintainPitch },
   };
 }
 

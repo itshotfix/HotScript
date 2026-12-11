@@ -43,7 +43,7 @@ function cx(...parts: Array<string | false | undefined | null>) {
 
 /** Shared panel chrome used by menus in the app. */
 export const POPOVER_PANEL =
-  "rounded-xl border border-zinc-200 bg-white shadow-lg shadow-zinc-900/5 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/40";
+  "rounded-2xl border border-neutral-200/80 bg-white/95 shadow-xl shadow-neutral-950/[0.08] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/95 dark:shadow-black/50";
 
 type PopoverProps = {
   open: boolean;
