@@ -32,6 +32,7 @@ export const ja: Record<MessageKey, string> = {
   "model.language": "言語",
   "model.transcriptLanguage": "文字起こし言語",
   "language.indian": "インドの言語",
+  "language.moreIndian": "その他のインドの言語",
   "language.international": "海外の言語",
   "model.importTranscript": "文字起こしをインポート",
   "upload.recentProjects": "最近のプロジェクト",

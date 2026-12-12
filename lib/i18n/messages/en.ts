@@ -31,6 +31,7 @@ export const en = {
   "model.language": "Language",
   "model.transcriptLanguage": "Transcript language",
   "language.indian": "Indian languages",
+  "language.moreIndian": "More Indian languages",
   "language.international": "International languages",
   "model.importTranscript": "Import transcript",
   "upload.recentProjects": "Recent projects",

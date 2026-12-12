@@ -31,6 +31,7 @@ export const sv: Record<MessageKey, string> = {
   "model.language": "Språk",
   "model.transcriptLanguage": "Transkriberingsspråk",
   "language.indian": "Indiska språk",
+  "language.moreIndian": "Fler indiska språk",
   "language.international": "Internationella språk",
   "model.importTranscript": "Importera transkript",
   "upload.recentProjects": "Senaste projekt",

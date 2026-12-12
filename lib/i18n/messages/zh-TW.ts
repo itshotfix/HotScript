@@ -32,6 +32,7 @@ export const zhTW: Record<MessageKey, string> = {
   "model.language": "語言",
   "model.transcriptLanguage": "逐字稿語言",
   "language.indian": "印度語言",
+  "language.moreIndian": "更多印度語言",
   "language.international": "國際語言",
   "model.importTranscript": "匯入逐字稿",
   "upload.recentProjects": "最近專案",

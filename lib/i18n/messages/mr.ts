@@ -32,6 +32,7 @@ export const mr: Record<MessageKey, string> = {
   "model.language": "भाषा",
   "model.transcriptLanguage": "ट्रान्सक्रिप्टची भाषा",
   "language.indian": "भारतीय भाषा",
+  "language.moreIndian": "इतर भारतीय भाषा",
   "language.international": "आंतरराष्ट्रीय भाषा",
   "model.importTranscript": "ट्रान्सक्रिप्ट इम्पोर्ट करा",
   "upload.recentProjects": "अलीकडील प्रोजेक्ट",
