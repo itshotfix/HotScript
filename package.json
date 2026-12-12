@@ -23,6 +23,7 @@
     "test:hinglish": "tsx tests/languages-test.ts && tsx tests/models-test.ts && tsx tests/hinglish-transcription-test.ts && tsx tests/hinglish-fillers-test.ts && tsx tests/unicode-test.ts && tsx tests/notes-dictionary-test.ts && tsx tests/duplicate-takes-test.ts",
     "test:timeline": "tsx tests/serialize-timeline-test.ts && tsx tests/blend-test.ts",
     "test:speed": "tsx tests/speed-test.ts",
+    "test:regenerate": "tsx tests/regenerate-test.ts",
     "test:audio-gaps": "tsx tests/audio-gaps-test.ts",
     "test:loanwords": "tsx tests/loanwords-test.ts",
     "test:indic": "tsx tests/indic-languages-test.ts && tsx tests/languages-test.ts && tsx tests/duplicate-takes-multilingual-test.ts",
@@ -31,6 +32,7 @@
     "test:transcription-runtime": "tsx tests/transcription-runtime-test.ts",
     "test:rescue": "python3 tests/whisperx_rescue_test.py && python3 tests/indic_engine_test.py",
     "setup:transcription": "node scripts/setup-transcription.mjs",
+    "setup:voice": "node scripts/setup-voice.mjs",
     "postinstall": "patch-package && node scripts/copy-assets.mjs",
     "build:electron": "node scripts/build-electron.mjs",
     "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",
@@ -123,7 +125,10 @@
           "whisperx_transcribe.py",
           "indic_engine.py",
           "requirements-transcription.txt",
-          "setup-transcription.mjs"
+          "setup-transcription.mjs",
+          "voice_regenerate.py",
+          "requirements-voice.txt",
+          "setup-voice.mjs"
         ]
       }
     ],

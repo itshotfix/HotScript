@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Scissors,
   Sparkles,
+  AudioLines,
   VolumeOff,
   X,
 } from "lucide-react";
@@ -64,6 +65,8 @@ import { findActiveWordId, groupWordsBySpeaker } from "@/lib/transcript";
 import { isTypingTarget } from "@/lib/keyboard";
 import { useI18n } from "./I18nProvider";
 import BetaBadge from "./BetaBadge";
+import RegenerateSpeechPopover from "./RegenerateSpeechPopover";
+import { voiceLanguageFor } from "@/lib/regenerate";
 import { localizeRuntimeMessage } from "@/lib/i18n";
 import {
   formatTranscriptionPercent,
@@ -122,6 +125,8 @@ const WordSpan = memo(function WordSpan({
             ? "Duplicate take — still plays until you press Remove all duplicates"
             : duplicatePending === "review"
               ? "Possible duplicate — needs review"
+              : word.regenId
+                ? "Regenerated voice (Beta)"
               : word.altText
                 ? `${word.altText} — Alt+click to switch script`
                 : undefined;
@@ -135,6 +140,7 @@ const WordSpan = memo(function WordSpan({
       data-placeholder={placeholder ? "" : undefined}
       data-filler-category={effectiveCategory ?? undefined}
       data-duplicate={duplicatePending ?? undefined}
+      data-regenerated={word.regenId ? "" : undefined}
       title={tooltip}
       // Alt+click switches script; keep the current text selection so a
       // selected range switches as a whole.
@@ -160,6 +166,8 @@ const WordSpan = memo(function WordSpan({
                 ? "rounded bg-amber-100/90 px-0.5 text-amber-900 ring-1 ring-amber-300/70 hover:bg-amber-200/70 dark:bg-amber-950/45 dark:text-amber-200 dark:ring-amber-700/60"
                 : needsReview
                   ? "underline decoration-neutral-400/70 decoration-dotted underline-offset-2 text-neutral-800 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
+                  : word.regenId
+                    ? "underline decoration-[#6E56CF]/60 decoration-dotted decoration-2 underline-offset-[3px] text-neutral-800 hover:bg-violet-50 dark:text-neutral-200 dark:decoration-[#8E7CFF]/70 dark:hover:bg-violet-950/30"
                   : "text-neutral-800 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
         }`}
     >
@@ -341,6 +349,9 @@ export default function TranscriptPanel() {
   const [assigningSpeaker, setAssigningSpeaker] = useState<{
     ids: number[];
   } | null>(null);
+  const [regenerating, setRegenerating] = useState<{ ids: number[] } | null>(null);
+  const regenerations = useEditorStore((s) => s.regenerations);
+  const revertRegeneration = useEditorStore((s) => s.revertRegeneration);
   // Mirrors Correct / Speaker pickers so selection handlers freeze highlights.
   const freezeSelectionRef = useRef(false);
   // Correct opened from the screen-reader textarea hands focus back on close.
@@ -400,7 +411,7 @@ export default function TranscriptPanel() {
     [handleWordClick, resumeFollowPlayhead, toggleWordScript, containerRef]
   );
 
-  const toolbarOpen = !!(selection && !correcting && !assigningSpeaker);
+  const toolbarOpen = !!(selection && !correcting && !assigningSpeaker && !regenerating);
   const { setFloating: setToolbarFloating, floatingStyles: toolbarStyles } =
     useWordAnchorFloating({
       open: toolbarOpen,
@@ -579,6 +590,33 @@ export default function TranscriptPanel() {
     setAssigningSpeaker({ ids: selection.ids });
     releaseToolbar();
   }, [selection, releaseToolbar]);
+
+  // Regenerate Speech (Beta): only for languages the voice engine speaks.
+  const canRegenerate = voiceLanguageFor(transcriptLanguage) !== null;
+  const openRegenerate = useCallback(() => {
+    if (!selection) return;
+    freezeSelectionRef.current = true;
+    setRegenerating({ ids: selection.ids });
+    releaseToolbar();
+  }, [selection, releaseToolbar]);
+  const closeRegenerate = useCallback(() => {
+    freezeSelectionRef.current = false;
+    clearMarks();
+    setRegenerating(null);
+    clearSelection();
+  }, [clearMarks, clearSelection]);
+  /** Regenerated lines the selection touches ("Restore original" puts them back). */
+  const selectedRegenIds = useMemo(() => {
+    if (!selection || regenerations.length === 0) return [];
+    const ids = new Set(selection.ids);
+    const out = new Set<string>();
+    for (const w of words) if (ids.has(w.id) && w.regenId) out.add(w.regenId);
+    return [...out];
+  }, [selection, regenerations, words]);
+  const restoreRegenerated = useCallback(() => {
+    for (const id of selectedRegenIds) revertRegeneration(id);
+    clearSelection();
+  }, [selectedRegenIds, revertRegeneration, clearSelection]);
 
   const closeSpeakerAssign = useCallback(() => {
     freezeSelectionRef.current = false;
@@ -1001,6 +1039,27 @@ export default function TranscriptPanel() {
                   <Pencil size={13} />
                   {t("transcript.correct")}
                 </button>
+                {canRegenerate && selection.anyKept && !selection.anyDeleted && (
+                  <button
+                    onClick={openRegenerate}
+                    data-action="regenerate-speech"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-neutral-700 transition hover:bg-violet-50 hover:text-[#5746AF] dark:text-neutral-200 dark:hover:bg-violet-950/40 dark:hover:text-[#BAA7FF]"
+                  >
+                    <AudioLines size={13} />
+                    {t("regen.action")}
+                    <BetaBadge />
+                  </button>
+                )}
+                {selectedRegenIds.length > 0 && (
+                  <button
+                    onClick={restoreRegenerated}
+                    data-action="restore-original-speech"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
+                  >
+                    <RotateCcw size={13} />
+                    {t("regen.restore")}
+                  </button>
+                )}
                 <SelectionSpeakerButton onClick={openSpeakerAssign} />
                 {selectionDetails?.canLearn && (
                   <div className="flex items-center gap-1 border-l border-neutral-200 pl-1 dark:border-neutral-700">
@@ -1078,6 +1137,14 @@ export default function TranscriptPanel() {
                 )}
               </div>
             </FloatingPortal>
+          )}
+
+          {regenerating && (
+            <RegenerateSpeechPopover
+              wordIds={regenerating.ids}
+              containerRef={containerRef}
+              onClose={closeRegenerate}
+            />
           )}
 
           {assigningSpeaker && (

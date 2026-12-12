@@ -553,9 +553,13 @@ export function registerMediaIpc(): void {
       const { ext, filter } = configs[0].plan;
       const out = tempPath(`.${ext}`);
       const graphPath = tempPath(".txt");
+      const voiceTrackPath = request.voiceTrack ? tempPath(".wav") : undefined;
       try {
         await writeFile(graphPath, filter, "utf8");
+        if (voiceTrackPath && request.voiceTrack) await writeFile(voiceTrackPath, request.voiceTrack);
       } catch (err) {
+        await removeQuietly(graphPath);
+        if (voiceTrackPath) await removeQuietly(voiceTrackPath);
         return ioFail(err);
       }
 
@@ -571,6 +575,7 @@ export function registerMediaIpc(): void {
         label: configLabel(config),
         args: nativeExportArgs(entry.path, graphPath, config.plan, out, {
           hardwareDecode: config.hardwareDecode,
+          voiceTrackPath,
         }),
       }));
       const { outcome, used, fallbacks } = await runAttempts(binary, attempts, {
@@ -589,6 +594,7 @@ export function registerMediaIpc(): void {
       });
       jobs.delete(jobId);
       await removeQuietly(graphPath);
+      if (voiceTrackPath) await removeQuietly(voiceTrackPath);
       if (!outcome.ok) {
         await removeQuietly(out);
         return failFromRun(outcome);

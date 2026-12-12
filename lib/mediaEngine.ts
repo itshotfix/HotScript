@@ -92,7 +92,9 @@ export async function exportMedia(
   keepRanges: TimeRange[],
   editedDuration: number,
   onProgress: (ratio: number) => void,
-  options: MediaExportOptions
+  options: MediaExportOptions,
+  /** Regenerate Speech voice track (PCM16 WAV) that ranges with `voice` read from. */
+  voiceTrack: Uint8Array | null = null
 ): Promise<MediaExportResult> {
   if ((await activeMediaEngine()) === "native") {
     const request: ExportRequest =
@@ -114,6 +116,7 @@ export async function exportMedia(
             editedDuration,
             options: { format: options.format, maintainPitch: options.maintainPitch ?? true },
           };
+    if (voiceTrack) request.voiceTrack = voiceTrack;
     try {
       return { engine: "native", ...(await nativeRenderExport(file, request, onProgress)) };
     } catch (err) {
@@ -124,15 +127,29 @@ export async function exportMedia(
   }
   const blob =
     options.kind === "audio"
-      ? await wasm.exportAudio(file, keepRanges, editedDuration, onProgress, {
-          format: options.format,
-          maintainPitch: options.maintainPitch ?? true,
-        })
-      : await wasm.exportVideo(file, keepRanges, editedDuration, onProgress, {
-          withAudio: options.withAudio,
-          format: options.format,
-          resolution: options.resolution,
-          maintainPitch: options.maintainPitch ?? true,
-        });
+      ? await wasm.exportAudio(
+          file,
+          keepRanges,
+          editedDuration,
+          onProgress,
+          {
+            format: options.format,
+            maintainPitch: options.maintainPitch ?? true,
+          },
+          voiceTrack
+        )
+      : await wasm.exportVideo(
+          file,
+          keepRanges,
+          editedDuration,
+          onProgress,
+          {
+            withAudio: options.withAudio,
+            format: options.format,
+            resolution: options.resolution,
+            maintainPitch: options.maintainPitch ?? true,
+          },
+          voiceTrack
+        );
   return { engine: "wasm", blob };
 }

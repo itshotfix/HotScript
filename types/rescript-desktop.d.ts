@@ -115,6 +115,30 @@ export interface RescriptDesktop {
   media?: RescriptDesktopMedia;
   /** Local Python / whisper.cpp transcription bridge. */
   transcription?: RescriptDesktopTranscription;
+  /** Regenerate Speech (Beta) local voice engine. Absent in older builds. */
+  voice?: RescriptDesktopVoice;
+}
+
+/** Local voice engine bridge (electron/voice.ts). */
+export interface RescriptDesktopVoice {
+  getStatus: (refresh?: boolean) => Promise<import("../lib/voice/types").VoiceStatusInfo>;
+  /** Start installing the voice engine in the background; poll getStatus. */
+  install: () => Promise<import("../lib/voice/types").VoiceStatusInfo>;
+  generate: (
+    referenceWav: Uint8Array,
+    text: string,
+    language: string
+  ) => Promise<
+    | {
+        ok: true;
+        wav: Uint8Array;
+        duration: number;
+        sampleRate: number;
+        device: string;
+        engine: string;
+      }
+    | { ok: false; code?: string; error: string }
+  >;
 }
 
 /** Local transcription engine bridge exposed in Electron (electron/transcription.ts). */

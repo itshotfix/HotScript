@@ -224,7 +224,10 @@ export function nativeExportArgs(
   graphPath: string,
   plan: ExportPlan,
   out: string,
-  { hardwareDecode = false }: { hardwareDecode?: boolean } = {}
+  {
+    hardwareDecode = false,
+    voiceTrackPath,
+  }: { hardwareDecode?: boolean; voiceTrackPath?: string } = {}
 ): string[] {
   return [
     // Decoded frames still come back to system memory (no
@@ -232,6 +235,8 @@ export function nativeExportArgs(
     // stream VideoToolbox can't decode quietly falls back to software.
     ...(hardwareDecode ? ["-hwaccel", "videotoolbox"] : []),
     "-i", input,
+    // Regenerate Speech voice track: input 1 (VOICE_TRACK_INPUT in lib/exportArgs.ts).
+    ...(voiceTrackPath ? ["-i", voiceTrackPath] : []),
     "-filter_complex_script", graphPath,
     ...plan.streamArgs,
     ...plan.codecArgs,
