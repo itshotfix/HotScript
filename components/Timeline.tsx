@@ -37,7 +37,7 @@ import {
   splitCutByDuplicates,
   trimEdgeBounds,
 } from "@/lib/edits";
-import type { ClipSegment, Word } from "@/lib/types";
+import type { ClipSegment, TimeRange, Word } from "@/lib/types";
 import { isDisfluencyPlaceholder } from "@/lib/disfluencies";
 import { VAD_SAMPLE_RATE } from "@/lib/vad";
 import { peakBetween } from "@/lib/waveform";
@@ -46,7 +46,13 @@ import { useFillerDetection } from "@/hooks/useFillerDetection";
 import { useIsDark } from "@/hooks/useIsDark";
 import { useI18n } from "./I18nProvider";
 import SpeedControl from "./SpeedControl";
-import { hasSpeedChange, originalToOutputTime, spedUpDuration, speedAt } from "@/lib/speed";
+import {
+  hasSpeedChange,
+  originalToOutputTime,
+  spedUpDuration,
+  speedAt,
+  type SpeedSettings,
+} from "@/lib/speed";
 
 const RULER_H = 18;
 const WORDBAR_H = 28;
@@ -138,7 +144,6 @@ export default function Timeline() {
   const words = useEditorStore((s) => s.words);
   const sceneBoundaries = useEditorStore((s) => s.sceneBoundaries);
   const duration = useEditorStore((s) => s.duration);
-  const currentTime = useEditorStore((s) => s.currentTime);
   const playing = useEditorStore((s) => s.playing);
   const selectedClipIndex = useEditorStore((s) => s.selectedClipIndex);
   const selectedCutIndex = useEditorStore((s) => s.selectedCutIndex);
@@ -171,9 +176,10 @@ export default function Timeline() {
     () => getClipSegments(keeps, sceneBoundaries),
     [keeps, sceneBoundaries]
   );
-  const splitOk = useMemo(
-    () => canSplitAt(currentTime, duration, cuts, sceneBoundaries),
-    [currentTime, duration, cuts, sceneBoundaries]
+  // A boolean selector: the playhead moves every frame during playback, but
+  // this component re-renders only when the answer flips.
+  const splitOk = useEditorStore((s) =>
+    canSplitAt(s.currentTime, duration, cuts, sceneBoundaries)
   );
   /** Splits that divide two touching clips — the joinable ones. */
   const splits = useMemo(
@@ -441,17 +447,25 @@ export default function Timeline() {
     userScrolledRef.current = false;
   }, [playing]);
 
-  // Keep the playhead visible while playing.
+  // Keep the playhead visible while playing. Subscribed outside React so the
+  // whole timeline doesn't re-render on every frame of playback.
   useEffect(() => {
-    if (!playing || userScrolledRef.current) return;
-    const el = scrollRef.current;
-    if (!el) return;
-    const px = currentTime * pps;
-    if (px < el.scrollLeft + 24 || px > el.scrollLeft + width - 96) {
-      el.scrollLeft = Math.max(0, px - 96);
-      autoScrollRef.current = el.scrollLeft;
-    }
-  }, [currentTime, playing, pps, width]);
+    if (!playing) return;
+    const follow = (time: number) => {
+      if (userScrolledRef.current) return;
+      const el = scrollRef.current;
+      if (!el) return;
+      const px = time * pps;
+      if (px < el.scrollLeft + 24 || px > el.scrollLeft + width - 96) {
+        el.scrollLeft = Math.max(0, px - 96);
+        autoScrollRef.current = el.scrollLeft;
+      }
+    };
+    follow(useEditorStore.getState().currentTime);
+    return useEditorStore.subscribe((s, prev) => {
+      if (s.currentTime !== prev.currentTime) follow(s.currentTime);
+    });
+  }, [playing, pps, width]);
 
   // Vertical wheel / pinch zooms (anchored at the pointer); horizontal
   // trackpad side-scroll pans via native overflow-x. Non-passive so zoom
@@ -691,7 +705,6 @@ export default function Timeline() {
     return words.filter((w) => w.end >= t0 && w.start <= t1);
   }, [words, pps, scrollLeft, width]);
 
-  const playheadX = currentTime * pps - scrollLeft;
   const showHandles = pps >= HANDLE_VIS_PPS;
 
   return (
@@ -805,11 +818,7 @@ export default function Timeline() {
 
         <div className="order-3 -mx-2.5 flex h-9 w-[calc(100%+1.25rem)] items-center justify-center gap-1.5 border-t border-neutral-100 sm:absolute sm:left-1/2 sm:top-1/2 sm:order-2 sm:mx-0 sm:h-auto sm:w-auto sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border-t-0 dark:border-neutral-800">
           <span className="mr-1 shrink-0 text-[11px] font-mono tabular-nums leading-none text-neutral-900 dark:text-neutral-100">
-            {formatTime(
-              speedChanged
-                ? originalToOutputTime(currentTime, keeps, speed)
-                : originalToEdited(currentTime, cuts)
-            )}
+            <PlayheadClock keeps={keeps} cuts={cuts} speed={speedChanged ? speed : null} />
             <span className="text-neutral-400 dark:text-neutral-500"> / {formatTime(editedDuration)}</span>
           </span>
           <button
@@ -1179,14 +1188,7 @@ export default function Timeline() {
           </div>
         </div>
 
-        {playheadX >= -2 && playheadX <= width + 2 && (
-          <div
-            className="pointer-events-none absolute top-0 bottom-0 z-20 w-px bg-neutral-900/90 dark:bg-neutral-100/90"
-            style={{ transform: `translateX(${playheadX}px)` }}
-          >
-            <div className="absolute -top-px left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-sm bg-neutral-900 shadow-sm shadow-neutral-900/30 [clip-path:polygon(0_0,100%_0,100%_55%,50%_100%,0_55%)] dark:bg-neutral-100 dark:shadow-black/40" />
-          </div>
-        )}
+        <Playhead pps={pps} scrollLeft={scrollLeft} width={width} />
 
         {pps < SMALL_PPS && ready && (
           <div // Hint only while the pointer is over the timeline, so it never sits on
@@ -1197,5 +1199,54 @@ export default function Timeline() {
         )}
       </div>
     </footer>
+  );
+}
+
+/*
+ * The two pieces of the timeline that follow the playhead. They subscribe to
+ * `currentTime` themselves, so during playback only they re-render each frame,
+ * not the whole timeline.
+ */
+
+function PlayheadClock({
+  keeps,
+  cuts,
+  speed,
+}: {
+  keeps: TimeRange[];
+  cuts: TimeRange[];
+  /** Set when any clip plays at another speed. */
+  speed: SpeedSettings | null;
+}) {
+  const currentTime = useEditorStore((s) => s.currentTime);
+  return (
+    <>
+      {formatTime(
+        speed
+          ? originalToOutputTime(currentTime, keeps, speed)
+          : originalToEdited(currentTime, cuts)
+      )}
+    </>
+  );
+}
+
+function Playhead({
+  pps,
+  scrollLeft,
+  width,
+}: {
+  pps: number;
+  scrollLeft: number;
+  width: number;
+}) {
+  const playheadX = useEditorStore((s) => s.currentTime) * pps - scrollLeft;
+  if (playheadX < -2 || playheadX > width + 2) return null;
+  return (
+    <div
+      className="pointer-events-none absolute top-0 bottom-0 z-20 w-px bg-neutral-900/90 dark:bg-neutral-100/90"
+      style={{ transform: `translateX(${playheadX}px)` }}
+    >
+      <div className="absolute -top-px left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-sm bg-neutral-900 shadow-sm shadow-neutral-900/30 [clip-path:polygon(0_0,100%_0,100%_55%,50%_100%,0_55%)] dark:bg-neutral-100 dark:shadow-black/40" />
+    </div>
   );
 }
