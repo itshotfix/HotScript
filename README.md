@@ -11,7 +11,7 @@
 > HotScript adapts Rescript for Indian users. It adds and changes features for Hinglish and other Indian languages. It is maintained by [Harish Thakur (HotFix)](https://www.instagram.com/itshotfix) and is not endorsed by the Rescript team.
 
 > [!NOTE]
-> This is the first version and it is still in development. Please [report bugs](https://github.com/itshotfix/HotScript/issues/new/choose), especially for your language.
+> HotScript is still in development. Please [report bugs](https://github.com/itshotfix/HotScript/issues/new/choose), especially for your language.
 
 ![HotScript editor](./screenshots/editor-light.png)
 
@@ -24,6 +24,8 @@
 - **Filler removal** for Hindi, Hinglish and English, with a dictionary you can edit.
 - **Silence and breath removal** in one click.
 - **Duplicate takes (Beta).** Finds repeated lines and keeps the best take.
+- **Regenerate speech (Beta).** Select a line, type new words, and HotScript says them in the same speaker's voice.
+- **Faster transcription on Apple Silicon.** WhisperX runs on the Mac's GPU, about twice as fast as before.
 - **Per-clip speed** that keeps the voice pitch.
 - **Hindi and Marathi interface**, plus light and dark mode.
 
@@ -56,6 +58,12 @@
 
 For Beta languages, choose **WhisperX Large-v3** in the model menu. Each language model downloads once (about 140 MB). If it is missing, use **Settings → Local Transcription → Repair Environment**.
 
+## Regenerate speech (Beta)
+
+Works for Hinglish, Hindi, English, Spanish, French, German, Portuguese, Chinese and Swedish. It is hidden for other languages.
+
+The first time, click **Install voice engine** in the Regenerate box. It downloads about 4 GB once and needs Python 3.11 or [uv](https://docs.astral.sh/uv/) on your computer. Everything runs on your computer. Use it only on your own recordings or with the speaker's consent. Generated audio carries an inaudible watermark.
+
 ## Download
 
 <div align="center">
@@ -73,6 +81,7 @@ git clone https://github.com/itshotfix/HotScript.git
 cd HotScript
 npm install
 npm run setup:transcription   # optional: local speech engine
+npm run setup:voice           # optional: Regenerate speech engine
 npm run dev                   # http://127.0.0.1:3000
 ```
 
@@ -92,4 +101,4 @@ Required Notice: Copyright (c) 2026 Wassim Gharbi and Rescript contributors (htt
 
 Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes only. Keep the license and the notice above with every copy. Commercial use is not allowed. HotScript's changes use the same license. See [UPSTREAM-LICENSING.md](UPSTREAM-LICENSING.md).
 
-The Beta Indian languages use [IndicConformer](https://github.com/AI4Bharat/IndicConformerASR) by AI4Bharat, the ONNX models by [OpenVoiceOS](https://huggingface.co/collections/OpenVoiceOS/stt-asr-onnx-nemo-conformer) and [onnx-asr](https://github.com/istupakov/onnx-asr), all MIT licensed. Models download on first use and are not bundled.
+The Beta Indian languages use [IndicConformer](https://github.com/AI4Bharat/IndicConformerASR) by AI4Bharat, the ONNX models by [OpenVoiceOS](https://huggingface.co/collections/OpenVoiceOS/stt-asr-onnx-nemo-conformer) and [onnx-asr](https://github.com/istupakov/onnx-asr), all MIT licensed. Regenerate speech uses [Chatterbox](https://github.com/resemble-ai/chatterbox) by Resemble AI, MIT licensed. Models download on first use and are not bundled.

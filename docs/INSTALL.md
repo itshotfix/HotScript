@@ -37,6 +37,10 @@ The first time you transcribe, HotScript downloads the speech model you picked (
 
 **Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Assamese and Odia (Beta)** also use **WhisperX Large-v3** in the model menu. HotScript transcribes them with AI4Bharat's IndicConformer, downloading each language's model (about 140 MB) the first time you use it. If you set up HotScript before these languages were added, click **Repair Environment** once to install the engine. Odia works only with this engine, not with the browser models.
 
+## Regenerate speech (Beta)
+
+Select a line in the transcript and click **Regenerate**. The first time, click **Install voice engine**. It needs Python 3.11 or [uv](https://docs.astral.sh/uv/), downloads about 4 GB once, and can take 10 to 30 minutes. You can keep editing while it installs.
+
 ## Something not working?
 
-This is HotScript's first version and it is still being tested with Indian languages. Please [report a bug](https://github.com/itshotfix/HotScript/issues/new/choose), or use **Settings → Report an issue** in the app.
+HotScript is still being tested with Indian languages. Please [report a bug](https://github.com/itshotfix/HotScript/issues/new/choose), or use **Settings → Report an issue** in the app.
