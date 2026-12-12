@@ -3,7 +3,8 @@
  */
 
 import { useEditorStore } from "./store";
-import { putProject } from "./projects";
+import { ANALYSIS_VERSION, putProject } from "./projects";
+import { videoFrameRateFor } from "./media";
 import { sourceHintFor } from "./nativeMedia";
 
 const DEBOUNCE_MS = 500;
@@ -86,6 +87,16 @@ async function writeSnapshot() {
       regenerations: s.regenerations,
       media: s.videoFile,
       mediaType: s.videoFile.type,
+      // Written once per project (putProject skips it when one is saved).
+      analysis: s.audioAnalyzed
+        ? {
+            version: ANALYSIS_VERSION,
+            hasAudio: s.hasAudio,
+            waveform: s.waveform,
+            audioFrames: s.audioFrames,
+            frameRate: videoFrameRateFor(s.videoFile),
+          }
+        : null,
       ...(source
         ? {
             sourcePath: source.path,

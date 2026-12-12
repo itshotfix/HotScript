@@ -80,7 +80,7 @@ import {
   type TranscriptLanguage,
 } from "./languages";
 import { en } from "@/lib/i18n/messages/en";
-import { detectMediaKind, type MediaKind } from "./media";
+import { detectMediaKind, setVideoFrameRate, type MediaKind } from "./media";
 import { buildWaveformPeaks, type WaveformPeaks } from "./waveform";
 import { buildAudioFrames, withAcousticFillers, type AudioFrames } from "./audioGaps";
 import { VAD_SAMPLE_RATE } from "./vad";
@@ -164,12 +164,18 @@ interface EditorState {
   waveform: WaveformPeaks | null;
   /**
    * 10 ms level / zero-crossing summary of the audio (see lib/audioGaps), for
-   * audio-aware silence, breath and short-filler detection. Not persisted:
-   * rebuilt whenever the audio is decoded (also on reopening a project).
+   * audio-aware silence, breath and short-filler detection. Saved once with
+   * the project (lib/projects ProjectAnalysis), so reopening it can skip
+   * decoding the audio again.
    */
   audioFrames: AudioFrames | null;
   /** Whether the media has an audio track at all. */
   hasAudio: boolean;
+  /**
+   * True once waveform, audioFrames and hasAudio describe the open file: its
+   * audio was decoded, or a reopened project brought back its saved summary.
+   */
+  audioAnalyzed: boolean;
   /** Transcript source selected on the upload screen (speech model or import). */
   source: TranscriptSource;
   /** Language hint sent to Whisper when transcribing (Parakeet auto-detects). */
@@ -535,6 +541,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   waveform: null,
   audioFrames: null,
   hasAudio: false,
+  audioAnalyzed: false,
   source: defaultTranscriptSource(),
   transcriptLanguage: DEFAULT_TRANSCRIPT_LANGUAGE,
   pendingTranscript: null,
@@ -642,6 +649,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       waveform: null,
       audioFrames: null,
       hasAudio: false,
+      audioAnalyzed: false,
       duration: 0,
     });
     // Funnel step between opening the app and getting a transcript. `kind` and
@@ -656,6 +664,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const record = await getProject(id);
     if (!record) throw new Error(en["error.projectMissing"]);
     const file = fileFromProject(record);
+    const analysis = record.analysis;
+    if (analysis?.frameRate) setVideoFrameRate(file, analysis.frameRate);
     // The bytes come back from IndexedDB, but the desktop engine would rather
     // read the original off disk than copy them out again — if it's unchanged.
     if (record.sourcePath && record.sourceSize === record.media.size) {
@@ -716,9 +726,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       playing: false,
       exportResult: null,
       exportOpen: false,
-      waveform: null,
-      audioFrames: null,
-      hasAudio: false,
+      // A saved audio summary stands in for decoding the audio again (the
+      // Editor pipeline skips extraction when audioAnalyzed is already true).
+      waveform: analysis?.waveform ?? null,
+      audioFrames: analysis?.audioFrames ?? null,
+      hasAudio: analysis?.hasAudio ?? false,
+      audioAnalyzed: Boolean(analysis),
     });
   },
 
@@ -751,6 +764,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       waveform: audio && audio.length > 0 ? buildWaveformPeaks(audio) : null,
       audioFrames: audio && audio.length > 0 ? buildAudioFrames(audio, VAD_SAMPLE_RATE) : null,
       hasAudio: audio !== null,
+      audioAnalyzed: true,
     }),
   setStatus: (status) => {
     set({ status });
@@ -1801,6 +1815,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       waveform: null,
       audioFrames: null,
       hasAudio: false,
+      audioAnalyzed: false,
       source: loadSourcePreference(),
       transcriptLanguage: loadTranscriptLanguagePreference(),
       pendingTranscript: null,

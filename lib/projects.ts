@@ -25,6 +25,9 @@ import type { UntranscribedSpeechCandidate } from "./disfluencies";
 import type { CustomFillerEntry } from "./customFillers";
 import type { ScriptNote } from "./notes";
 import type { ProlongationCandidate } from "./prolongations";
+import type { WaveformPeaks } from "./waveform";
+import type { AudioFrames } from "./audioGaps";
+import type { FrameRate } from "./exportArgs";
 import type {
   ManualCut,
   RemovedFillerRecord,
@@ -34,10 +37,33 @@ import type {
 } from "./types";
 
 const DB_NAME = "rescript-projects";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE = "projects";
 /** `{ id, media }` keyed by project id; written once, when a project is first saved. */
 const MEDIA_STORE = "media";
+/** `{ id, analysis }` keyed by project id; written once, like the media. */
+const ANALYSIS_STORE = "analysis";
+
+/**
+ * Bump when buildWaveformPeaks or buildAudioFrames changes what it computes:
+ * a saved analysis from another version is ignored and the audio extracted
+ * again.
+ */
+export const ANALYSIS_VERSION = 1;
+
+/**
+ * What a project's audio was summarised into: everything a reopened project
+ * needs from its audio. With it, reopening skips extracting the audio again.
+ */
+export interface ProjectAnalysis {
+  version: number;
+  /** False when the media has no audio track (waveform and frames are null). */
+  hasAudio: boolean;
+  waveform: WaveformPeaks | null;
+  audioFrames: AudioFrames | null;
+  /** The video's frame rate, which ffmpeg reports while extracting audio. */
+  frameRate: FrameRate | null;
+}
 export const MAX_PROJECTS = 10;
 
 export interface ProjectMeta {
@@ -91,6 +117,8 @@ export interface ProjectRecord extends ProjectMeta {
   regenerations?: Regeneration[];
   /** Original media bytes. */
   media: Blob;
+  /** The saved audio summary, when one of this ANALYSIS_VERSION exists. */
+  analysis?: ProjectAnalysis;
   /** MIME type used when reconstructing a File. */
   mediaType: string;
   /**
@@ -104,14 +132,24 @@ export interface ProjectRecord extends ProjectMeta {
 }
 
 /** A row of the projects store: `media` only on rows saved before version 2. */
-type StoredProject = Omit<ProjectRecord, "media"> & { media?: Blob; model?: unknown };
+type StoredProject = Omit<ProjectRecord, "media" | "analysis"> & {
+  media?: Blob;
+  model?: unknown;
+};
 
 interface StoredMedia {
   id: string;
   media: Blob;
 }
 
-export type ProjectWrite = Omit<ProjectRecord, "id" | "createdAt" | "updatedAt"> & {
+interface StoredAnalysis {
+  id: string;
+  analysis: ProjectAnalysis;
+}
+
+export type ProjectWrite = Omit<ProjectRecord, "id" | "createdAt" | "updatedAt" | "analysis"> & {
+  /** Saved once per project; later saves leave the stored one as it is. */
+  analysis?: ProjectAnalysis | null;
   id?: string;
   createdAt?: number;
 };
@@ -145,6 +183,9 @@ function openDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(MEDIA_STORE)) {
         db.createObjectStore(MEDIA_STORE, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(ANALYSIS_STORE)) {
+        db.createObjectStore(ANALYSIS_STORE, { keyPath: "id" });
       }
     };
     req.onsuccess = () => {
@@ -207,7 +248,7 @@ export async function listProjects(): Promise<ProjectMeta[]> {
 
 export async function getProject(id: string): Promise<ProjectRecord | null> {
   const db = await openDb();
-  const tx = db.transaction([STORE, MEDIA_STORE], "readonly");
+  const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readonly");
   const row = await idbReq(
     tx.objectStore(STORE).get(id) as IDBRequest<StoredProject | undefined>
   );
@@ -216,10 +257,22 @@ export async function getProject(id: string): Promise<ProjectRecord | null> {
     : await idbReq(
         tx.objectStore(MEDIA_STORE).get(id) as IDBRequest<StoredMedia | undefined>
       );
+  const saved = row
+    ? await idbReq(
+        tx.objectStore(ANALYSIS_STORE).get(id) as IDBRequest<StoredAnalysis | undefined>
+      )
+    : undefined;
   await txDone(tx);
   const media = row?.media ?? stored?.media;
   if (!row || !media) return null;
-  return { ...row, media, source: projectSource(row) };
+  const analysis =
+    saved?.analysis.version === ANALYSIS_VERSION ? saved.analysis : undefined;
+  return {
+    ...row,
+    media,
+    ...(analysis ? { analysis } : {}),
+    source: projectSource(row),
+  };
 }
 
 /** Insert or replace a project, then prune to MAX_PROJECTS. Returns the id. */
@@ -227,9 +280,10 @@ export async function putProject(input: ProjectWrite): Promise<string> {
   const now = Date.now();
   const id = input.id ?? crypto.randomUUID();
   const db = await openDb();
-  const tx = db.transaction([STORE, MEDIA_STORE], "readwrite");
+  const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readwrite");
   const store = tx.objectStore(STORE);
   const mediaStore = tx.objectStore(MEDIA_STORE);
+  const analysisStore = tx.objectStore(ANALYSIS_STORE);
 
   // A project's media never changes under its id (a new file starts a new
   // project), so it is written only when this id has none yet — the first
@@ -238,6 +292,15 @@ export async function putProject(input: ProjectWrite): Promise<string> {
     (await idbReq(mediaStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) !==
     undefined;
   if (!mediaSaved) mediaStore.put({ id, media: input.media } satisfies StoredMedia);
+  // Same for the audio summary (a few MB for an hour of audio): written once,
+  // not on every edit.
+  if (
+    input.analysis &&
+    (await idbReq(analysisStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) ===
+      undefined
+  ) {
+    analysisStore.put({ id, analysis: input.analysis } satisfies StoredAnalysis);
+  }
 
   // Read createdAt back in the same transaction as the write, so overlapping
   // saves can't interleave and lose it (and so a save is a single transaction).
@@ -297,6 +360,7 @@ export async function putProject(input: ProjectWrite): Promise<string> {
     if (key === id) continue;
     store.delete(key);
     mediaStore.delete(key);
+    analysisStore.delete(key);
     excess--;
   }
 
@@ -306,9 +370,10 @@ export async function putProject(input: ProjectWrite): Promise<string> {
 
 export async function deleteProject(id: string): Promise<void> {
   const db = await openDb();
-  const tx = db.transaction([STORE, MEDIA_STORE], "readwrite");
+  const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readwrite");
   tx.objectStore(STORE).delete(id);
   tx.objectStore(MEDIA_STORE).delete(id);
+  tx.objectStore(ANALYSIS_STORE).delete(id);
   await txDone(tx);
 }
 
