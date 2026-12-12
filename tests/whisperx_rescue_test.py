@@ -164,6 +164,7 @@ try:
         _msg = sys.stderr.getvalue()
         sys.stderr = _orig_err
         assert _rc == 3 and "Indian-language engine" in _msg and "onnx-asr missing." in _msg, (_rc, _msg)
+        assert "internet" in _msg, _msg  # a load failure, not a missing package: hint at the download
         assert not os.path.exists(_out)
 finally:
     wx.try_indic_engine, sys.argv, sys.stderr = _orig_try, _orig_argv, _orig_err

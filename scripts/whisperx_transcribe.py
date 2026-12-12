@@ -1088,11 +1088,15 @@ def main() -> int:
                 json.dump(payload, fh, ensure_ascii=False)
             return 0
         if mode in INDIC_ONLY_MODES:
-            reason = warnings_out[-1] if warnings_out else "unknown error"
+            reason = warnings_out[-1] if warnings_out else "Unknown error."
+            hint = (
+                ""
+                if "not installed" in reason
+                else " If this is the first time, check the internet connection: the model is downloaded once."
+            )
             print(
                 f"This language can only be transcribed with the Indian-language engine "
-                f"(IndicConformer), and it could not run. {reason} "
-                f"Check the internet connection for the one-time model download.",
+                f"(IndicConformer), and it could not run. {reason}{hint}",
                 file=sys.stderr,
             )
             return 3

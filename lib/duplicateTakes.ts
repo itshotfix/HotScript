@@ -131,6 +131,9 @@ interface CandidateSegment {
   hasEllipsis: boolean;
   trailingPauseS: number;
   abruptEnding: boolean;
+  /** The word spoken just before this segment (text and canonical key), if any. */
+  prevText?: string;
+  prevKey?: string;
 }
 
 interface PairEvidence {
@@ -454,6 +457,15 @@ function segmentTranscriptForDuplicatesWithMeta(
     }
   }
 
+  const indexById = new Map(activeWords.map((w, i) => [w.id, i]));
+  for (const seg of segments) {
+    const prev = activeWords[(indexById.get(seg.words[0].id) ?? 0) - 1];
+    if (prev && prev.speaker === seg.speaker) {
+      seg.prevText = prev.text;
+      seg.prevKey = canonicalizePhoneticToken(prev.text);
+    }
+  }
+
   const truncatedAtSeconds =
     segments.length > MAX_CANDIDATES_FOR_COMPARISON
       ? segments[MAX_CANDIDATES_FOR_COMPARISON - 1].end
@@ -563,6 +575,19 @@ function isEitherOrPair(segA: CandidateSegment, segB: CandidateSegment): boolean
     later.tokenIsDevanagari
   );
   return prefix >= 1 && prefix >= toks.length - 2;
+}
+
+/**
+ * "…ପଞ୍ଚମ | ସ୍ଥାନ ହାସଲ କରିଥିଲେ … ନବମ | ସ୍ଥାନ ହାସଲ କରିଥିଲେ" ("came fifth … came
+ * ninth"), "won 3 | gold medals … won 5 | gold medals": the same phrase right
+ * after two different numbers is two facts, not a retake.
+ */
+function followsDifferentNumbers(segA: CandidateSegment, segB: CandidateSegment): boolean {
+  if (!segA.prevText || !segB.prevText || segA.prevKey === undefined || segB.prevKey === undefined) {
+    return false;
+  }
+  if (segA.prevKey === segB.prevKey) return false;
+  return isNumberToken(segA.prevText, segA.prevKey) && isNumberToken(segB.prevText, segB.prevKey);
 }
 
 /**
@@ -705,6 +730,7 @@ function scoreCandidatePair(
 
   if (isParallelClausePair(segA, segB)) return null;
   if (isEitherOrPair(segA, segB)) return null;
+  if (followsDifferentNumbers(segA, segB)) return null;
 
   // Classify TYPE 1 (exact / near-identical) vs TYPE 2 (partial / incomplete / restarted)
   let matchType: DuplicateMatchType | null = null;
@@ -1848,14 +1874,43 @@ const RAW_NUMBER_SCALE_WORDS = [
   "હજાર", "લાખ", "કરોડ",
   "ਹਜ਼ਾਰ", "ਲੱਖ", "ਕਰੋੜ",
 ];
+/**
+ * Ordinals ("fifth", "ninth") in each supported language, written in each
+ * script: "came fifth … came ninth" is two results, not a retake. Words that
+ * double as common words (Hindi पहले "before", Tamil முதல் "from") are left out.
+ */
+const RAW_ORDINAL_WORDS = [
+  "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+  "पहला", "दूसरा", "दूसरे", "दूसरी", "तीसरा", "तीसरे", "तीसरी", "चौथा", "चौथे", "पाँचवाँ", "पांचवां", "पाँचवें", "पांचवें",
+  "छठा", "छठे", "सातवाँ", "सातवें", "आठवाँ", "आठवें", "नौवाँ", "नौवें", "दसवाँ", "दसवें",
+  "पहिला", "दुसरा", "तिसरा", "पाचवा", "सहावा", "सातवा", "आठवा", "नववा", "दहावा",
+  "प्रथम", "द्वितीय", "तृतीय", "चतुर्थ", "पञ्चम", "पंचम", "षष्ठ", "सप्तम", "अष्टम", "नवम", "दशम",
+  "প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম", "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম",
+  "ପ୍ରଥମ", "ଦ୍ୱିତୀୟ", "ତୃତୀୟ", "ଚତୁର୍ଥ", "ପଞ୍ଚମ", "ଷଷ୍ଠ", "ସପ୍ତମ", "ଅଷ୍ଟମ", "ନବମ", "ଦଶମ",
+  "இரண்டாவது", "மூன்றாவது", "நான்காவது", "ஐந்தாவது", "ஆறாவது", "ஏழாவது", "எட்டாவது", "ஒன்பதாவது", "பத்தாவது",
+  "మొదటి", "రెండవ", "మూడవ", "నాలుగవ", "ఐదవ", "ఆరవ", "ఏడవ", "ఎనిమిదవ", "తొమ్మిదవ", "పదవ",
+  "ಮೊದಲ", "ಎರಡನೇ", "ಮೂರನೇ", "ನಾಲ್ಕನೇ", "ಐದನೇ", "ಆರನೇ", "ಏಳನೇ", "ಎಂಟನೇ", "ಒಂಬತ್ತನೇ", "ಹತ್ತನೇ",
+  "ഒന്നാം", "രണ്ടാം", "മൂന്നാം", "നാലാം", "അഞ്ചാം", "ആറാം", "ഏഴാം", "എട്ടാം", "ഒമ്പതാം", "പത്താം",
+  "પહેલો", "બીજો", "ત્રીજો", "ચોથો", "પાંચમો", "છઠ્ઠો", "સાતમો", "આઠમો", "નવમો", "દસમો",
+  "ਪਹਿਲਾ", "ਦੂਜਾ", "ਤੀਜਾ", "ਚੌਥਾ", "ਪੰਜਵਾਂ", "ਛੇਵਾਂ", "ਸੱਤਵਾਂ", "ਅੱਠਵਾਂ", "ਨੌਵਾਂ", "ਦਸਵਾਂ",
+];
 const NUMBER_SCALE_KEYS: readonly string[] = [
   ...new Set(RAW_NUMBER_SCALE_WORDS.map((w) => canonicalizePhoneticToken(w)).filter((k) => k.length >= 3)),
 ];
+const ORDINAL_KEYS: ReadonlySet<string> = new Set(
+  RAW_ORDINAL_WORDS.map((w) => canonicalizePhoneticToken(w)).filter((k) => k.length >= 3)
+);
+
+/** A digit, an ordinal, or a number scale word ("lakh", "వందల"). */
+function isNumberToken(text: string, key: string): boolean {
+  if (/\p{Nd}/u.test(text)) return true;
+  if (ORDINAL_KEYS.has(key)) return true;
+  // Inflected forms ("వందల", "ஆயிரத்து") start with the scale word's key.
+  return NUMBER_SCALE_KEYS.some((k) => key === k || (k.length >= 4 && key.startsWith(k)));
+}
 
 function isNumberWord(w: RestartWord): boolean {
-  if (/\p{Nd}/u.test(w.word.text)) return true;
-  // Inflected forms ("వందల", "ஆயிரத்து") start with the scale word's key.
-  return NUMBER_SCALE_KEYS.some((k) => w.key === k || (k.length >= 4 && w.key.startsWith(k)));
+  return isNumberToken(w.word.text, w.key);
 }
 
 interface RestartWord {

@@ -18,6 +18,7 @@ import {
 } from "../lib/scriptEquivalence";
 import { isBuiltinConfirmedFiller, detectFillerCandidates } from "../lib/fillers";
 import { BUILTIN_LEXICON } from "../lib/lexicon";
+import { analyzeDuplicateTakes, planDuplicateRemoval } from "../lib/duplicateTakes";
 import {
   customFillerLanguageForTranscript,
   defaultLearnScopeForLanguage,
@@ -105,6 +106,19 @@ for (const id of INDIAN_TRANSCRIPT_LANGUAGE_ORDER) {
   check(detectIndicScript(info.nativeLabel) === info.script, `${id} native label is in its own script`);
 }
 
+
+// ---- "came fifth … came ninth" is two results, not a retake ---------------------
+// Real IndicConformer words and timings (FLEURS or_in, 130-157 s); before the
+// fix the second "ସ୍ଥାନ ହାସଲ କରିଥିଲେ" was cut at 0.97 confidence.
+{
+  const pre = "ଏହା ପରେ ପ୍ରତିଯୋଗିତା ଆରମ୍ଭ ହେଲା ମେକ୍ସିକୋର ଆର୍ଲି ଭେଲାସ୍କୁଏଜ୍ ପୁରୁଷମାନଙ୍କର ସିଟିଂ"
+    .split(" ")
+    .map((t, i): [string, number, number] => [t, 130 + i * 0.45, 130.3 + i * 0.45]);
+  const real: [string, number, number][] = [["ସୁପର୍", 138.516, 138.836], ["ଜିରେ", 138.996, 139.316], ["ପଞ୍ଚମ", 139.876, 140.236], ["ସ୍ଥାନ", 140.356, 140.596], ["ହାସଲ", 140.676, 140.956], ["କରିଥିଲେ", 141.076, 141.436], ["ନ୍ୟୁଜିଲ୍ୟାଣ୍ଡର", 141.916, 142.716], ["ଆଦମ୍", 142.916, 143.356], ["ହଲ୍", 143.516, 143.836], ["ପୁରୁଷଷ୍ଟାଣ୍ଡିଂ", 144.076, 144.956], ["ସୁପର୍", 145.116, 145.396], ["ଜିରେ", 145.556, 145.836], ["ନବମ", 146.316, 146.636], ["ସ୍ଥାନ", 146.756, 146.956], ["ହାସଲ", 147.076, 147.356], ["କରିଥିଲେ", 147.476, 147.876], ["ପ୍ରକୃତି", 149.604, 150.004], ["ଉଷାରଦ", 150.124, 150.684], ["ଏବଂ", 150.884, 151.164], ["ଦାର୍ଶନିକମାନେ", 151.164, 152.044], ["ଶାସ୍ତ୍ରୀୟ", 152.244, 152.724], ["ପଠ୍ୟରେ", 152.804, 153.244], ["ମନୋନିବେଶ", 153.324, 153.884], ["କରିପାରିବେ", 154.044, 154.644]];
+  const words: Word[] = [...pre, ...real].map(([text, start, end], id) => ({ id, text, start, end, speaker: 0, deleted: false }));
+  const removal = planDuplicateRemoval(words, analyzeDuplicateTakes(words, { language: "or" }));
+  check(removal.plan.wordIds.length === 0, "Odia fifth/ninth place phrases are both kept");
+}
 if (failures) {
   console.error(`${failures} Indian-language check(s) failed`);
   process.exit(1);
