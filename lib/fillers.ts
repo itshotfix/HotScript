@@ -22,6 +22,7 @@ import {
   isDisfluencyPlaceholder,
   type UntranscribedSpeechCandidate,
 } from "./disfluencies";
+import { brahmicToDevanagari, NON_DEVANAGARI_INDIC_RE } from "./indicScripts";
 import type { TranscriptLanguage } from "./languages";
 import {
   BUILTIN_CONFIRMED_SET,
@@ -100,13 +101,28 @@ const HYPHENATED_REPETITION_RE = /^([\p{L}\p{M}]+)(?:[\-—–]\1)+$/u;
 // Trailing incomplete dash signaling a false start: जा—, कर—, बिल्-, अच्-
 const FALSE_START_DASH_RE = /^[\p{L}\p{M}]{1,8}[\-—–]+$/u;
 
+/**
+ * Hums in other Indian scripts once folded onto Devanagari: Tamil ம்ம் / ம்,
+ * Telugu హ్మ్, Bengali উম্ম … → म्म्, म्, ह्म्, उम्म. Only bare nasal hums and
+ * the Hindi hesitation shapes above count; lexical words never fold into these.
+ */
+const NATIVE_INDIC_HUM_RE = /^(?:ह्?)?म्(?:म्?)*$/u;
+
 /** Match only unambiguous built-in vocal hesitations (Pass 1). */
 export function isBuiltinConfirmedFiller(text: string): boolean {
   if (isDisfluencyPlaceholder(text)) return true;
   const norm = normalizeFillerToken(text);
   if (!norm || PROTECTED_HINDI_WORDS.has(norm)) return false;
   if (BUILTIN_CONFIRMED_SET.has(norm)) return true;
-  return HESITATION_PATTERNS.some((re) => re.test(norm));
+  if (HESITATION_PATTERNS.some((re) => re.test(norm))) return true;
+  if (NON_DEVANAGARI_INDIC_RE.test(norm)) {
+    const folded = brahmicToDevanagari(norm);
+    return (
+      NATIVE_INDIC_HUM_RE.test(folded) ||
+      HESITATION_PATTERNS.some((re) => re.test(folded))
+    );
+  }
+  return false;
 }
 
 /**

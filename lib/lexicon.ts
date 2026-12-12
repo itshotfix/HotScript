@@ -21,7 +21,8 @@ export type LinguisticCategory =
 
 export type ConfidenceClass = "confirmed" | "possible";
 
-export type LexiconScript = "Devanagari" | "Latin" | "Han" | "Mixed";
+/** "Indic" = an Indian script other than Devanagari (Bengali, Tamil, …). */
+export type LexiconScript = "Devanagari" | "Latin" | "Han" | "Mixed" | "Indic";
 
 export interface LexiconEntry {
   expression: string;
@@ -34,7 +35,8 @@ export interface LexiconEntry {
   sourceReference: string;
   licenceNote: string;
   builtIn: true;
-  reviewed: true;
+  /** False for starter entries no native speaker has checked yet. */
+  reviewed: boolean;
 }
 
 /**
@@ -327,10 +329,51 @@ export const BUILTIN_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = [
   makeEntry("I mean", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
 ];
 
+const STARTER_REF = "HotScript starter list (docs plan: more Indian languages)";
+const STARTER_NOTE = "Unreviewed: written without a published source; needs native-speaker review";
+
+/**
+ * Discourse words for native-script Indian languages. Contextual ("possible")
+ * only: they go to review and are never auto-cut, because several also carry
+ * meaning (Tamil வந்து works as a topic marker, not only a filler). Pure
+ * hesitation sounds in these scripts are matched by pattern in lib/fillers.ts.
+ */
+const NATIVE_INDIC_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = (
+  [
+    ["মানে", "bn", "hesitation-marker"],
+    ["আসলে", "bn", "hesitation-marker"],
+    ["ইয়ে", "bn", "hesitation-marker"],
+    ["அதாவது", "ta", "hesitation-marker"],
+    ["சரி", "ta", "interjection"],
+    ["அப்புறம்", "ta", "hesitation-marker"],
+    ["வந்து", "ta", "hesitation-marker"],
+    ["అంటే", "te", "hesitation-marker"],
+    ["ఏంటంటే", "te", "hesitation-marker"],
+    ["అసలు", "te", "hesitation-marker"],
+    ["ಅಂದ್ರೆ", "kn", "hesitation-marker"],
+    ["ಅಂದರೆ", "kn", "hesitation-marker"],
+    ["ಸರಿ", "kn", "interjection"],
+    ["അതായത്", "ml", "hesitation-marker"],
+    ["പിന്നെ", "ml", "hesitation-marker"],
+    ["ഉം", "ml", "interjection"],
+    ["એટલે", "gu", "hesitation-marker"],
+    ["મતલબ", "gu", "hesitation-marker"],
+    ["હં", "gu", "interjection"],
+    ["ਮਤਲਬ", "pa", "hesitation-marker"],
+    ["ਹਾਂ", "pa", "interjection"],
+    ["অৰ্থাৎ", "as", "hesitation-marker"],
+    ["হুম", "as", "interjection"],
+  ] as Array<[string, string, LinguisticCategory]>
+).map(([expr, lang, category]) => ({
+  ...makeEntry(expr, lang, "Indic", category, "possible", "HotScript starter", STARTER_REF, STARTER_NOTE),
+  reviewed: false,
+}));
+
 export const BUILTIN_LEXICON: readonly LexiconEntry[] = [
   ...BUILTIN_CONFIRMED_LEXICON,
   ...MORE_CONFIRMED_ENTRIES,
   ...BUILTIN_CONTEXTUAL_LEXICON,
+  ...NATIVE_INDIC_CONTEXTUAL_LEXICON,
 ];
 
 export const BUILTIN_CONFIRMED_SET = new Set<string>(
@@ -338,7 +381,7 @@ export const BUILTIN_CONFIRMED_SET = new Set<string>(
 );
 
 export const BUILTIN_CONTEXTUAL_SINGLE_MAP: Record<string, LexiconEntry> = Object.fromEntries(
-  BUILTIN_CONTEXTUAL_LEXICON.filter((e) => !e.normalized.includes(" ")).map((e) => [
+  [...BUILTIN_CONTEXTUAL_LEXICON, ...NATIVE_INDIC_CONTEXTUAL_LEXICON].filter((e) => !e.normalized.includes(" ")).map((e) => [
     e.normalized,
     e,
   ])

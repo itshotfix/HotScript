@@ -13,6 +13,7 @@
 
 import type { TranscriptLanguage } from "./languages";
 import {
+  canonicalizePhoneticToken,
   getDuplicateLanguageProfile,
   isIndicPhoneticPiece,
   isMeaningfulToken,
@@ -1827,6 +1828,36 @@ const NEGATION_KEYS: ReadonlySet<string> = new Set(
 );
 const isNegation = (key: string): boolean => NEGATION_KEYS.has(key);
 
+/**
+ * Number scale words ("hundred", "thousand", "lakh", "crore") in each
+ * supported language. Spoken years and amounts share their opening words
+ * ("nineteen hundred seventy-eight … nineteen hundred seventies", Telugu
+ * "పందొమ్మిది వందల డెబ్బై ఎనిమిది … పందొమ్మిది వందల డెబ్బైల"), so a repeat
+ * that opens with one is a second number, not a restart. Words shorter than
+ * three letters once canonical (Hindi सौ = "so") are left out: they collide
+ * with common words.
+ */
+const RAW_NUMBER_SCALE_WORDS = [
+  "hundred", "thousand", "million", "billion", "lakh", "lakhs", "crore", "crores",
+  "हज़ार", "हजार", "लाख", "करोड़", "करोड", "कोटी",
+  "হাজার", "লাখ", "কোটি", "হাজাৰ",
+  "நூறு", "நூற்று", "ஆயிரம்", "ஆயிரத்து", "லட்சம்", "கோடி",
+  "వంద", "వందల", "వేయి", "వేల", "లక్ష", "లక్షల", "కోటి", "కోట్ల",
+  "ನೂರು", "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ",
+  "നൂറ്", "ആയിരം", "ലക്ഷം", "കോടി",
+  "હજાર", "લાખ", "કરોડ",
+  "ਹਜ਼ਾਰ", "ਲੱਖ", "ਕਰੋੜ",
+];
+const NUMBER_SCALE_KEYS: readonly string[] = [
+  ...new Set(RAW_NUMBER_SCALE_WORDS.map((w) => canonicalizePhoneticToken(w)).filter((k) => k.length >= 3)),
+];
+
+function isNumberWord(w: RestartWord): boolean {
+  if (/\p{Nd}/u.test(w.word.text)) return true;
+  // Inflected forms ("వందల", "ஆயிரத்து") start with the scale word's key.
+  return NUMBER_SCALE_KEYS.some((k) => w.key === k || (k.length >= 4 && w.key.startsWith(k)));
+}
+
 interface RestartWord {
   word: Word;
   key: string;
@@ -2261,6 +2292,15 @@ function findRestartPairs(rw: RestartWord[]): RestartPair[] {
         break;
       }
       const attempt = rw.slice(i, j);
+      // "1978 … 1970s": two numbers that share their spoken opening. A number
+      // said again word for word is still a restart.
+      if (
+        attempt.slice(0, 3).some(isNumberWord) &&
+        rw.slice(j, j + 3).some(isNumberWord) &&
+        attempt.some((w, k) => rw[j + k]?.key !== w.key)
+      ) {
+        break;
+      }
       // One speaker, and the attempt may only end a sentence on its last word:
       // a sentence end in the middle means [i, j) spans finished speech.
       const speaker = attempt[0].word.speaker;

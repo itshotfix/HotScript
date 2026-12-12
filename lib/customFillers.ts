@@ -22,6 +22,7 @@ export type CustomFillerLanguage =
   | "kn"
   | "ml"
   | "pa"
+  | "as"
   | "other";
 
 export type FillerMatchScope = "project" | CustomFillerLanguage | "any";
@@ -64,6 +65,7 @@ export const CUSTOM_FILLER_LANGUAGES: Array<{
   { value: "kn", label: "Kannada (ಕನ್ನಡ)" },
   { value: "ml", label: "Malayalam (മലയാളം)" },
   { value: "pa", label: "Punjabi (ਪੰਜਾਬੀ)" },
+  { value: "as", label: "Assamese (অসমীয়া)" },
   { value: "other", label: "Other language" },
 ];
 
@@ -107,18 +109,21 @@ export function normalizeCustomExpression(expression: string): {
  * Returns `null` when the transcript language is `"auto"` (unknown) so the UI
  * can ask the user to choose rather than silently guessing.
  */
+/** Transcript languages that have their own personal-dictionary scope. */
+const SCOPED_TRANSCRIPT_LANGUAGES: ReadonlySet<TranscriptLanguage> = new Set<TranscriptLanguage>([
+  "hinglish", "hi", "mr", "en", "ur",
+  "bn", "ta", "te", "kn", "ml", "gu", "pa", "as",
+]);
+
+function scopedLanguage(lang: TranscriptLanguage): CustomFillerLanguage | null {
+  return SCOPED_TRANSCRIPT_LANGUAGES.has(lang) ? (lang as CustomFillerLanguage) : null;
+}
+
 export function customFillerLanguageForTranscript(
   lang: TranscriptLanguage
 ): CustomFillerLanguage | null {
-  if (
-    lang === "hinglish" ||
-    lang === "hi" ||
-    lang === "mr" ||
-    lang === "en" ||
-    lang === "ur"
-  ) {
-    return lang;
-  }
+  const scoped = scopedLanguage(lang);
+  if (scoped) return scoped;
   if (lang === "auto") return null;
   return "other";
 }
@@ -126,16 +131,7 @@ export function customFillerLanguageForTranscript(
 export function defaultLearnScopeForLanguage(
   lang: TranscriptLanguage
 ): FillerMatchScope {
-  if (
-    lang === "hinglish" ||
-    lang === "hi" ||
-    lang === "mr" ||
-    lang === "en" ||
-    lang === "ur"
-  ) {
-    return lang;
-  }
-  return "project";
+  return scopedLanguage(lang) ?? "project";
 }
 
 export function scopeMatchesTranscriptLanguage(

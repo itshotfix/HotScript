@@ -55,6 +55,9 @@ const CASES: Case[] = [
   { name: "en separate topics (keep)", lang: "en", input: "The camera matters a lot. | Lighting matters even more than the camera.", expected: "The camera matters a lot. | Lighting matters even more than the camera." },
   { name: "en repeated span inside a run", lang: "en", input: "I will release the app this month and if you want I will release the app this month completely free so follow me.", expected: "and if you want I will release the app this month completely free so follow me." },
   { name: "en contractions", lang: "en", input: "I'm going to show you how it works. | I am going to show you how it works.", expected: "I am going to show you how it works." },
+  { name: "en two years sharing an opening (keep)", lang: "en", input: "He worked on the accords, nineteen seventy eight; nineteen seventies relations with China.", expected: "He worked on the accords, nineteen seventy eight; nineteen seventies relations with China." },
+  { name: "en number restart said again exactly", lang: "en", input: "It costs 500 rupees ~ 500 rupees for the full course.", expected: "It costs 500 rupees for the full course." },
+  { name: "te 1978; 1970s (keep)", lang: "te", input: "క్యాంప్ డేవిడ్ అకార్డ్స్, పందొమ్మిది వందల డెబ్బై ఎనిమిది; పందొమ్మిది వందల డెబ్బైల చివరిలో సంబంధాలు.", expected: "క్యాంప్ డేవిడ్ అకార్డ్స్, పందొమ్మిది వందల డెబ్బై ఎనిమిది; పందొమ్మిది వందల డెబ్బైల చివరిలో సంబంధాలు." },
   // ---------- Spanish ----------
   { name: "es full retake", lang: "es", input: "Bienvenidos a mi canal de cocina. | Bienvenidos a mi canal de cocina.", expected: "Bienvenidos a mi canal de cocina." },
   { name: "es inline restart", lang: "es", input: "Hoy vamos a hablar de ~ hoy vamos a hablar de la inteligencia artificial.", expected: "hoy vamos a hablar de la inteligencia artificial." },
@@ -106,14 +109,32 @@ const CASES: Case[] = [
   { name: "fr false start", lang: "fr", input: "Alors... | Alors aujourd'hui on parle de montage.", expected: "Alors aujourd'hui on parle de montage." },
   { name: "pt full retake", lang: "pt", input: "Obrigado por assistir este vídeo. | Obrigado por assistir este vídeo.", expected: "Obrigado por assistir este vídeo." },
   { name: "sv parallel (keep)", lang: "sv", input: "Jag gillar kaffe och jag gillar te.", expected: "Jag gillar kaffe och jag gillar te." },
+  // ---------- Indian languages in their own scripts ----------
+  { name: "bn restart", lang: "bn", input: "আজ আমি তোমাদের দেখাবো ~ আজ আমি তোমাদের দেখাবো কীভাবে ভিডিও এডিট করতে হয়।", expected: "আজ আমি তোমাদের দেখাবো কীভাবে ভিডিও এডিট করতে হয়।" },
+  { name: "bn full retake", lang: "bn", input: "আমার চ্যানেলে আপনাদের স্বাগতম। | আমার চ্যানেলে আপনাদের স্বাগতম।", expected: "আমার চ্যানেলে আপনাদের স্বাগতম।" },
+  { name: "bn parallel (keep)", lang: "bn", input: "আমি তোমাকে এটা দেখাবো আর আমি তোমাকে ওটা দেখাবো।", expected: "আমি তোমাকে এটা দেখাবো আর আমি তোমাকে ওটা দেখাবো।" },
+  { name: "ta restart", lang: "ta", input: "இன்று நான் உங்களுக்கு காட்டப் போகிறேன் ~ இன்று நான் உங்களுக்கு காட்டப் போகிறேன் வீடியோ எப்படி எடிட் செய்வது.", expected: "இன்று நான் உங்களுக்கு காட்டப் போகிறேன் வீடியோ எப்படி எடிட் செய்வது." },
+  { name: "ta full retake", lang: "ta", input: "என் சேனலுக்கு உங்களை அன்புடன் வரவேற்கிறேன். | என் சேனலுக்கு உங்களை அன்புடன் வரவேற்கிறேன்.", expected: "என் சேனலுக்கு உங்களை அன்புடன் வரவேற்கிறேன்." },
+  { name: "te restart", lang: "te", input: "ఈ రోజు నేను మీకు చూపిస్తాను ~ ఈ రోజు నేను మీకు చూపిస్తాను వీడియో ఎలా ఎడిట్ చేయాలో.", expected: "ఈ రోజు నేను మీకు చూపిస్తాను వీడియో ఎలా ఎడిట్ చేయాలో." },
+  { name: "te full retake (ZWNJ)", lang: "te", input: "అందరికీ నమస్కారం, నా ఛానెల్\u200Cకి మీకు స్వాగతం. | అందరికీ నమస్కారం, నా ఛానెల్కి మీకు స్వాగతం.", expected: "అందరికీ నమస్కారం, నా ఛానెల్కి మీకు స్వాగతం." },
+  { name: "kn restart", lang: "kn", input: "ಇವತ್ತು ನಾನು ನಿಮಗೆ ತೋರಿಸುತ್ತೇನೆ ~ ಇವತ್ತು ನಾನು ನಿಮಗೆ ತೋರಿಸುತ್ತೇನೆ ವೀಡಿಯೊ ಹೇಗೆ ಎಡಿಟ್ ಮಾಡುವುದು.", expected: "ಇವತ್ತು ನಾನು ನಿಮಗೆ ತೋರಿಸುತ್ತೇನೆ ವೀಡಿಯೊ ಹೇಗೆ ಎಡಿಟ್ ಮಾಡುವುದು." },
+  { name: "kn parallel (keep)", lang: "kn", input: "ನಾನು ನಿಮಗೆ ಇದನ್ನು ತೋರಿಸುತ್ತೇನೆ ಮತ್ತು ನಾನು ನಿಮಗೆ ಅದನ್ನು ತೋರಿಸುತ್ತೇನೆ.", expected: "ನಾನು ನಿಮಗೆ ಇದನ್ನು ತೋರಿಸುತ್ತೇನೆ ಮತ್ತು ನಾನು ನಿಮಗೆ ಅದನ್ನು ತೋರಿಸುತ್ತೇನೆ." },
+  { name: "ml restart", lang: "ml", input: "ഇന്ന് ഞാൻ നിങ്ങളെ കാണിക്കാം ~ ഇന്ന് ഞാൻ നിങ്ങളെ കാണിക്കാം വീഡിയോ എങ്ങനെ എഡിറ്റ് ചെയ്യാം.", expected: "ഇന്ന് ഞാൻ നിങ്ങളെ കാണിക്കാം വീഡിയോ എങ്ങനെ എഡിറ്റ് ചെയ്യാം." },
+  { name: "ml full retake (two chillu encodings)", lang: "ml", input: "എന്റെ ചാനലിലേക്ക് എല്ലാവർക്കും സ്വാഗതം. | എന്റെ ചാനലിലേക്ക് എല്ലാവര്\u200Dക്കും സ്വാഗതം.", expected: "എന്റെ ചാനലിലേക്ക് എല്ലാവര്\u200Dക്കും സ്വാഗതം." },
+  { name: "gu restart", lang: "gu", input: "આજે હું તમને બતાવીશ કે ~ આજે હું તમને બતાવીશ કે વીડિયો કેવી રીતે એડિટ કરવો.", expected: "આજે હું તમને બતાવીશ કે વીડિયો કેવી રીતે એડિટ કરવો." },
+  { name: "gu full retake", lang: "gu", input: "મારી ચેનલમાં તમારું સ્વાગત છે. | મારી ચેનલમાં તમારું સ્વાગત છે.", expected: "મારી ચેનલમાં તમારું સ્વાગત છે." },
+  { name: "pa restart", lang: "pa", input: "ਅੱਜ ਮੈਂ ਤੁਹਾਨੂੰ ਦਿਖਾਵਾਂਗਾ ਕਿ ~ ਅੱਜ ਮੈਂ ਤੁਹਾਨੂੰ ਦਿਖਾਵਾਂਗਾ ਕਿ ਵੀਡੀਓ ਕਿਵੇਂ ਐਡਿਟ ਕਰਨੀ ਹੈ।", expected: "ਅੱਜ ਮੈਂ ਤੁਹਾਨੂੰ ਦਿਖਾਵਾਂਗਾ ਕਿ ਵੀਡੀਓ ਕਿਵੇਂ ਐਡਿਟ ਕਰਨੀ ਹੈ।" },
+  { name: "pa full retake", lang: "pa", input: "ਮੇਰੇ ਚੈਨਲ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ। | ਮੇਰੇ ਚੈਨਲ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।", expected: "ਮੇਰੇ ਚੈਨਲ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।" },
+  { name: "as restart", lang: "as", input: "আজি মই আপোনালোকক দেখুৱাম ~ আজি মই আপোনালোকক দেখুৱাম কেনেকৈ ভিডিঅ এডিট কৰিব লাগে।", expected: "আজি মই আপোনালোকক দেখুৱাম কেনেকৈ ভিডিঅ এডিট কৰিব লাগে।" },
+  { name: "as full retake", lang: "as", input: "মোৰ চেনেললৈ আপোনালোকক স্বাগতম। | মোৰ চেনেললৈ আপোনালোকক স্বাগতম।", expected: "মোৰ চেনেললৈ আপোনালোকক স্বাগতম।" },
   { name: "auto mixed retake", lang: "auto", input: "Today I will show you the timeline. | Today I will show you the new timeline.", expected: "Today I will show you the new timeline." },
 ];
 
 function fuzzInvariants() {
-  const vocab = "I will show you the app today we are going to edit video so और मैं आपको ये वो दिखाऊंगा आज वीडियो hoy vamos a ver el vídeo heute zeige ich euch das 今天 我 想 给 大家 介绍 آج میں آپ کو دکھاؤں گا no नहीं, perdón, nein, .".split(" ");
+  const vocab = "I will show you the app today we are going to edit video so और मैं आपको ये वो दिखाऊंगा आज वीडियो আজ আমি ভিডিও இன்று நான் வீடியோ ఈ రోజు నేను ಇವತ್ತು ನಾನು ഇന്ന് ഞാൻ નમસ્તે હું ਅੱਜ ਮੈਂ মই hoy vamos a ver el vídeo heute zeige ich euch das 今天 我 想 给 大家 介绍 آج میں آپ کو دکھاؤں گا no नहीं, perdón, nein, .".split(" ");
   let seed = 7;
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  const langs: TranscriptLanguage[] = ["hinglish", "hi", "mr", "en", "ur", "auto", "es", "fr", "de", "pt", "zh", "sv"];
+  const langs: TranscriptLanguage[] = ["hinglish", "hi", "mr", "en", "ur", "auto", "es", "fr", "de", "pt", "zh", "sv", "bn", "ta", "te", "kn", "ml", "gu", "pa", "as"];
   for (let t = 0; t < 300; t++) {
     const n = 20 + Math.floor(rnd() * 300);
     const words: Word[] = [];

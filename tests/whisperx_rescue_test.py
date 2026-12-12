@@ -123,4 +123,25 @@ assert wx.slice_output_problem(retakes, {"LATIN", "DEVANAGARI"}, None) is None
 tiny = [("मैं", 0, 0.02, .5), ("aim", 0.02, 0.04, .5), ("कर", 0.04, 0.06, .5), ("रहा", 0.06, 0.08, .5), ("हूँ", 0.08, 0.5, .5)]
 assert wx.slice_output_problem(tiny, {"LATIN", "DEVANAGARI"}, None) == "degenerate word timings"
 
+# Aligner language for Indian languages in their own script: native-script
+# segments use the mode's aligner, Latin (spoken English) segments use English.
+assert wx.pick_align_language("இன்று நான் video காட்டுவேன்", "ta", "ta") == "ta"
+assert wx.pick_align_language("today I will show you", "ta", "ta") == "en"
+assert wx.pick_align_language("আজ আমি দেখাবো", "bn", "bn") == "bn"
+assert wx.pick_align_language("ਅੱਜ ਮੈਂ", "pa", "pa") == "pa"
+assert wx.pick_align_language("आज मैं", "hi", "hinglish") == "hi"
+assert wx.pick_align_language("hello there", "hi", "hinglish") == "en"
+assert wx.resolve_mode_language("ml") == "ml"
+
+# Native-script Indian modes fall back to Whisper, with a clear warning, when
+# the IndicConformer runtime is not installed in the Python environment.
+import argparse  # noqa: E402
+import importlib.util as _ilu  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+if _ilu.find_spec("onnx_asr") is None:
+    _w = []
+    assert wx.try_indic_engine(argparse.Namespace(input_file="x.wav"), "ta", "transcribe", _w) is None
+    assert any("onnx-asr" in m for m in _w), _w
+assert "ta" in wx.NATIVE_INDIC_MODES and "hi" not in wx.NATIVE_INDIC_MODES
+
 print("ALL WHISPERX RESCUE TESTS PASSED")
