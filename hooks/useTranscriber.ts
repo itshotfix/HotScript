@@ -10,6 +10,11 @@ import {
 import { detectFillerCandidates } from "@/lib/fillers";
 import { normalizeHinglishWords } from "@/lib/hinglish";
 import { detectAcousticProlongations } from "@/lib/prolongations";
+import {
+  INDIC_ENGINE_ONLY_MESSAGE,
+  requiresIndicEngine,
+  TRANSCRIPT_LANGUAGES,
+} from "@/lib/languages";
 import { isModelId } from "@/lib/models";
 import { reportError } from "@/lib/sentry";
 import { useEditorStore } from "@/lib/store";
@@ -113,6 +118,11 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
     }
     const model = store.source;
     const transcriptLanguage = store.transcriptLanguage;
+    if (requiresIndicEngine(transcriptLanguage)) {
+      // Browser models are Whisper/Parakeet: neither knows this language.
+      store.setError(INDIC_ENGINE_ONLY_MESSAGE(TRANSCRIPT_LANGUAGES[transcriptLanguage].label));
+      return;
+    }
     cachedAudioForRecovery = { file: store.videoFile, audio: new Float32Array(audio) };
     store.setStatus("transcribing");
     store.setProgress({ message: "", value: mapBackendTranscriptionProgress(0) });

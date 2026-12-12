@@ -58,7 +58,7 @@ check(!tokensRoughlyEqual("iska", "uska"), "Hindi iska/uska are different words"
 check(tokensRoughlyEqual("dikhaunga", "dikhaonga"), "spelling variants still match");
 
 // ---- Duplicate-take word lists -----------------------------------------------
-for (const lang of ["bn", "ta", "te", "kn", "ml", "gu", "pa", "as"] as const) {
+for (const lang of ["bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"] as const) {
   const p = getDuplicateLanguageProfile(lang);
   check(p.stopwords.size > 40 && p.clauseJoiners.size > 10 && p.correctionMarkers.size > 15, `${lang} has its own word lists`);
   // Hindi function words must not leak in: "ka"/"ki"/"ke" are content words elsewhere.
@@ -66,7 +66,7 @@ for (const lang of ["bn", "ta", "te", "kn", "ml", "gu", "pa", "as"] as const) {
 }
 
 // ---- Fillers: hums auto, discourse words review only --------------------------
-for (const hum of ["ம்ம்", "ம்", "హ్మ్", "উম্ম", "ಮ್ಮ್", "ഹ്മ്മ്", "[hmm]"]) {
+for (const hum of ["ମ୍ମ୍", "ம்ம்", "ம்", "హ్మ్", "উম্ম", "ಮ್ಮ್", "ഹ്മ്മ്", "[hmm]"]) {
   check(isBuiltinConfirmedFiller(hum), `"${hum}" is a confirmed hesitation`);
 }
 for (const word of ["மானே", "வந்து", "মানে", "అంటే", "അതായത്", "ਮਤਲਬ", "நன்றி", "ಮನೆ", "മമ്മി", "ഉം"]) {
@@ -90,6 +90,7 @@ for (const e of BUILTIN_LEXICON.filter((x) => x.script === "Indic")) {
 // ---- Personal dictionary scopes ------------------------------------------------
 check(customFillerLanguageForTranscript("ta") === "ta", "Tamil transcripts learn Tamil fillers");
 check(defaultLearnScopeForLanguage("as") === "as", "Assamese learn scope");
+check(defaultLearnScopeForLanguage("or") === "or", "Odia learn scope");
 check(scopeMatchesTranscriptLanguage("bn", "bn") && !scopeMatchesTranscriptLanguage("bn", "as"), "Bengali rules stay out of Assamese");
 check(customFillerLanguageForTranscript("es") === "other", "European languages unchanged");
 

@@ -13,8 +13,8 @@ export type TranscriptLanguage =
   | "pt"
   | "zh"
   | "sv"
-  // Indian languages in their own (non-Devanagari) scripts. Beta: they
-  // decode with Whisper until the Indic speech engine lands.
+  // Indian languages in their own (non-Devanagari) scripts (Beta). The local
+  // runtime decodes them with IndicConformer, falling back to Whisper.
   | "bn"
   | "ta"
   | "te"
@@ -22,7 +22,10 @@ export type TranscriptLanguage =
   | "ml"
   | "gu"
   | "pa"
-  | "as";
+  | "as"
+  // Odia: Whisper has no Odia, so it decodes only with the Indian-language
+  // engine (IndicConformer) on the local Python runtime.
+  | "or";
 
 export type ScriptPolicy =
   | "hinglish"
@@ -57,8 +60,10 @@ export interface TranscriptLanguageInfo {
   group: "indian" | "international" | "detect";
   /** Native script for Indian languages written outside Devanagari/Urdu. */
   script?: IndicScript;
-  /** Shown as Beta: word lists are unreviewed starters and the decoder is Whisper. */
+  /** Shown as Beta: word lists are unreviewed starters. */
   beta?: boolean;
+  /** Only the local Indian-language engine can transcribe it (no Whisper fallback). */
+  indicEngineOnly?: boolean;
 }
 
 const LANGUAGE_STORAGE_KEY = "hotscript.transcript-language";
@@ -243,6 +248,21 @@ export const TRANSCRIPT_LANGUAGES: Record<
     script: "Bengali",
     beta: true,
   },
+  or: {
+    label: "Odia",
+    nativeLabel: "ଓଡ଼ିଆ (Odia)",
+    shortLabel: "Odia",
+    glyph: "ଓ",
+    code: "OR",
+    description: "Odia speech in Odia script (Beta). Needs the local transcription engine.",
+    whisperLanguage: null,
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Odia",
+    beta: true,
+    indicEngineOnly: true,
+  },
   auto: {
     label: "Auto Detect",
     nativeLabel: "Auto Detect",
@@ -344,6 +364,7 @@ export const INDIAN_TRANSCRIPT_LANGUAGE_ORDER: TranscriptLanguage[] = [
   "gu",
   "pa",
   "as",
+  "or",
 ];
 
 /** Everything else, grouped under "International languages". */
@@ -370,6 +391,16 @@ export function isTranscriptLanguage(
     typeof value === "string" &&
     Object.prototype.hasOwnProperty.call(TRANSCRIPT_LANGUAGES, value)
   );
+}
+
+/** True when only the local Indian-language engine can transcribe this language. */
+export function requiresIndicEngine(language: TranscriptLanguage): boolean {
+  return TRANSCRIPT_LANGUAGES[language].indicEngineOnly === true;
+}
+
+/** Shown when a language that needs the local Indian-language engine is sent elsewhere. */
+export function INDIC_ENGINE_ONLY_MESSAGE(label: string): string {
+  return `${label} can only be transcribed with HotScript's local transcription engine (WhisperX Large-v3). Select it in the model menu and try again.`;
 }
 
 /** Map a UI language mode to the Whisper decoder language (undefined = auto). */

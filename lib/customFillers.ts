@@ -23,6 +23,7 @@ export type CustomFillerLanguage =
   | "ml"
   | "pa"
   | "as"
+  | "or"
   | "other";
 
 export type FillerMatchScope = "project" | CustomFillerLanguage | "any";
@@ -66,6 +67,7 @@ export const CUSTOM_FILLER_LANGUAGES: Array<{
   { value: "ml", label: "Malayalam (മലയാളം)" },
   { value: "pa", label: "Punjabi (ਪੰਜਾਬੀ)" },
   { value: "as", label: "Assamese (অসমীয়া)" },
+  { value: "or", label: "Odia (ଓଡ଼ିଆ)" },
   { value: "other", label: "Other language" },
 ];
 
@@ -112,7 +114,7 @@ export function normalizeCustomExpression(expression: string): {
 /** Transcript languages that have their own personal-dictionary scope. */
 const SCOPED_TRANSCRIPT_LANGUAGES: ReadonlySet<TranscriptLanguage> = new Set<TranscriptLanguage>([
   "hinglish", "hi", "mr", "en", "ur",
-  "bn", "ta", "te", "kn", "ml", "gu", "pa", "as",
+  "bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or",
 ]);
 
 function scopedLanguage(lang: TranscriptLanguage): CustomFillerLanguage | null {

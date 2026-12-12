@@ -79,7 +79,7 @@ assert segs and segs[0]["words"][0]["word"] == "ம்ம்" and segs[0]["langu
 assert speech and events[0][0] == "loading"
 
 # 5. Every new language has a model; the override env var wins.
-assert set(ie.INDIC_MODEL_REPOS) == {"bn", "ta", "te", "kn", "ml", "gu", "pa", "as"}
+assert set(ie.INDIC_MODEL_REPOS) == {"bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"}
 os.environ["HOTSCRIPT_INDIC_MODEL_TA"] = "me/custom"
 assert ie.model_repo_for("ta") == "me/custom"
 assert ie.model_repo_for("hi") is None

@@ -125,6 +125,9 @@ const CASES: Case[] = [
   { name: "gu full retake", lang: "gu", input: "મારી ચેનલમાં તમારું સ્વાગત છે. | મારી ચેનલમાં તમારું સ્વાગત છે.", expected: "મારી ચેનલમાં તમારું સ્વાગત છે." },
   { name: "pa restart", lang: "pa", input: "ਅੱਜ ਮੈਂ ਤੁਹਾਨੂੰ ਦਿਖਾਵਾਂਗਾ ਕਿ ~ ਅੱਜ ਮੈਂ ਤੁਹਾਨੂੰ ਦਿਖਾਵਾਂਗਾ ਕਿ ਵੀਡੀਓ ਕਿਵੇਂ ਐਡਿਟ ਕਰਨੀ ਹੈ।", expected: "ਅੱਜ ਮੈਂ ਤੁਹਾਨੂੰ ਦਿਖਾਵਾਂਗਾ ਕਿ ਵੀਡੀਓ ਕਿਵੇਂ ਐਡਿਟ ਕਰਨੀ ਹੈ।" },
   { name: "pa full retake", lang: "pa", input: "ਮੇਰੇ ਚੈਨਲ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ। | ਮੇਰੇ ਚੈਨਲ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।", expected: "ਮੇਰੇ ਚੈਨਲ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।" },
+  { name: "or restart", lang: "or", input: "ଆଜି ମୁଁ ଆପଣଙ୍କୁ ଦେଖାଇବି ~ ଆଜି ମୁଁ ଆପଣଙ୍କୁ ଦେଖାଇବି କିପରି ଭିଡିଓ ଏଡିଟ୍ କରିବେ।", expected: "ଆଜି ମୁଁ ଆପଣଙ୍କୁ ଦେଖାଇବି କିପରି ଭିଡିଓ ଏଡିଟ୍ କରିବେ।" },
+  { name: "or full retake", lang: "or", input: "ମୋ ଚ୍ୟାନେଲକୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ। | ମୋ ଚ୍ୟାନେଲକୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ।", expected: "ମୋ ଚ୍ୟାନେଲକୁ ଆପଣଙ୍କୁ ସ୍ୱାଗତ।" },
+  { name: "or parallel (keep)", lang: "or", input: "ମୁଁ ଏହା ଦେଖାଇବି ଏବଂ ମୁଁ ସେହା ଦେଖାଇବି।", expected: "ମୁଁ ଏହା ଦେଖାଇବି ଏବଂ ମୁଁ ସେହା ଦେଖାଇବି।" },
   { name: "as restart", lang: "as", input: "আজি মই আপোনালোকক দেখুৱাম ~ আজি মই আপোনালোকক দেখুৱাম কেনেকৈ ভিডিঅ এডিট কৰিব লাগে।", expected: "আজি মই আপোনালোকক দেখুৱাম কেনেকৈ ভিডিঅ এডিট কৰিব লাগে।" },
   { name: "as full retake", lang: "as", input: "মোৰ চেনেললৈ আপোনালোকক স্বাগতম। | মোৰ চেনেললৈ আপোনালোকক স্বাগতম।", expected: "মোৰ চেনেললৈ আপোনালোকক স্বাগতম।" },
   { name: "auto mixed retake", lang: "auto", input: "Today I will show you the timeline. | Today I will show you the new timeline.", expected: "Today I will show you the new timeline." },
@@ -134,7 +137,7 @@ function fuzzInvariants() {
   const vocab = "I will show you the app today we are going to edit video so और मैं आपको ये वो दिखाऊंगा आज वीडियो আজ আমি ভিডিও இன்று நான் வீடியோ ఈ రోజు నేను ಇವತ್ತು ನಾನು ഇന്ന് ഞാൻ નમસ્તે હું ਅੱਜ ਮੈਂ মই hoy vamos a ver el vídeo heute zeige ich euch das 今天 我 想 给 大家 介绍 آج میں آپ کو دکھاؤں گا no नहीं, perdón, nein, .".split(" ");
   let seed = 7;
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  const langs: TranscriptLanguage[] = ["hinglish", "hi", "mr", "en", "ur", "auto", "es", "fr", "de", "pt", "zh", "sv", "bn", "ta", "te", "kn", "ml", "gu", "pa", "as"];
+  const langs: TranscriptLanguage[] = ["hinglish", "hi", "mr", "en", "ur", "auto", "es", "fr", "de", "pt", "zh", "sv", "bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"];
   for (let t = 0; t < 300; t++) {
     const n = 20 + Math.floor(rnd() * 300);
     const words: Word[] = [];

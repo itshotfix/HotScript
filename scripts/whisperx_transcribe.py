@@ -63,7 +63,9 @@ DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 INDIC_SCRIPT_RE = re.compile(r"[\u0900-\u0D7F]")
 # Indian languages written in their own script (lib/languages.ts, scriptPolicy
 # "indic-native"). Whisper decodes them with their own language code.
-NATIVE_INDIC_MODES = frozenset({"bn", "ta", "te", "kn", "ml", "gu", "pa", "as"})
+NATIVE_INDIC_MODES = frozenset({"bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"})
+# Whisper has no model for these: the Indian-language engine is the only decoder.
+INDIC_ONLY_MODES = frozenset({"or"})
 PROGRESS_ENABLED = False
 
 
@@ -978,15 +980,16 @@ def try_indic_engine(
     args: argparse.Namespace, mode: str, task: str, warnings_out: list[str]
 ) -> dict[str, Any] | None:
     """IndicConformer for native-script Indian languages; None means use Whisper."""
+    fallback = "" if mode in INDIC_ONLY_MODES else " Whisper was used instead, so accuracy is lower."
     try:
         import indic_engine  # sibling module in scripts/
     except Exception as exc:  # pragma: no cover - packaging problem
-        warnings_out.append(f"Indian-language engine missing ({exc}); using Whisper.")
+        warnings_out.append(f"Indian-language engine missing ({exc}).{fallback}")
         return None
     if not indic_engine.indic_engine_available():
         warnings_out.append(
-            "The Indian-language engine (onnx-asr) is not installed in this Python environment, "
-            "so Whisper was used and accuracy is lower. Re-run transcription setup to install it."
+            "The Indian-language engine (onnx-asr) is not installed in this Python environment."
+            f"{fallback} Re-run transcription setup to install it."
         )
         return None
     try:
@@ -1002,7 +1005,7 @@ def try_indic_engine(
             warnings_out,
         )
     except Exception as exc:
-        warnings_out.append(f"Indian-language engine failed ({exc}); using Whisper instead.")
+        warnings_out.append(f"Indian-language engine failed ({exc}).{fallback}")
         return None
     completed = _utc_now()
     ms = round((time.perf_counter() - t0) * 1000)
@@ -1075,13 +1078,24 @@ def main() -> int:
         )
         selected_engine = "faster-whisper"
 
-    if mode in NATIVE_INDIC_MODES and os.environ.get("HOTSCRIPT_INDIC_ENGINE", "indicconformer") != "whisper":
+    if mode in NATIVE_INDIC_MODES and (
+        mode in INDIC_ONLY_MODES or os.environ.get("HOTSCRIPT_INDIC_ENGINE", "indicconformer") != "whisper"
+    ):
         payload = try_indic_engine(args, mode, task, warnings_out)
         if payload is not None:
             os.makedirs(os.path.dirname(os.path.abspath(args.output_json)), exist_ok=True)
             with open(args.output_json, "w", encoding="utf-8") as fh:
                 json.dump(payload, fh, ensure_ascii=False)
             return 0
+        if mode in INDIC_ONLY_MODES:
+            reason = warnings_out[-1] if warnings_out else "unknown error"
+            print(
+                f"This language can only be transcribed with the Indian-language engine "
+                f"(IndicConformer), and it could not run. {reason} "
+                f"Check the internet connection for the one-time model download.",
+                file=sys.stderr,
+            )
+            return 3
 
     if selected_engine == "faster-whisper":
         rec_started = _utc_now()

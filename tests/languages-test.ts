@@ -3,6 +3,7 @@ import {
   isTranscriptLanguage,
   INDIAN_TRANSCRIPT_LANGUAGE_ORDER,
   INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER,
+  requiresIndicEngine,
   resolveWhisperLanguage,
   TRANSCRIPT_LANGUAGE_ORDER,
   TRANSCRIPT_LANGUAGES,
@@ -24,19 +25,24 @@ import {
   if (!isTranscriptLanguage("pt")) throw new Error("expected pt to be valid");
   if (!isTranscriptLanguage("sv")) throw new Error("expected sv to be valid");
   if (!isTranscriptLanguage("zh")) throw new Error("expected zh to be valid");
-  for (const id of ["bn", "ta", "te", "kn", "ml", "gu", "pa", "as"]) {
+  for (const id of ["bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"]) {
     if (!isTranscriptLanguage(id)) throw new Error(`expected ${id} to be valid`);
-    if (resolveWhisperLanguage(id as never) !== id) throw new Error(`${id} must decode with Whisper language ${id}`);
+    if (id !== "or" && resolveWhisperLanguage(id as never) !== id) throw new Error(`${id} must decode with Whisper language ${id}`);
   }
-  // Odia waits for the Indic engine: Whisper has no Odia decoder.
-  if (isTranscriptLanguage("or")) throw new Error("did not expect or (Odia) yet");
+  // Odia decodes only with the Indic engine: Whisper has no Odia decoder.
+  if (!requiresIndicEngine("or") || requiresIndicEngine("bn")) {
+    throw new Error("only Odia must require the Indian-language engine");
+  }
+  if (resolveWhisperLanguage("or") !== undefined) {
+    throw new Error("Odia must not map to a Whisper language");
+  }
   if (isTranscriptLanguage("it")) throw new Error("did not expect it to be valid");
 }
 
 {
   // Indian languages lead; everything else is "International languages";
   // auto-detect comes last, on its own.
-  if (INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",") !== "hinglish,hi,mr,ur,bn,ta,te,kn,ml,gu,pa,as") {
+  if (INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",") !== "hinglish,hi,mr,ur,bn,ta,te,kn,ml,gu,pa,as,or") {
     throw new Error(
       `unexpected Indian language order: ${INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",")}`
     );
@@ -59,7 +65,7 @@ import {
   );
   if (
     labels.join(",") !==
-    "Hinglish (हिन्दी + English),हिन्दी (Hindi),मराठी (Marathi),اردو (Urdu),বাংলা (Bengali),தமிழ் (Tamil),తెలుగు (Telugu),ಕನ್ನಡ (Kannada),മലയാളം (Malayalam),ગુજરાતી (Gujarati),ਪੰਜਾਬੀ (Punjabi),অসমীয়া (Assamese),English,Español,Français,Deutsch,Português,中文,Svenska,Auto Detect"
+    "Hinglish (हिन्दी + English),हिन्दी (Hindi),मराठी (Marathi),اردو (Urdu),বাংলা (Bengali),தமிழ் (Tamil),తెలుగు (Telugu),ಕನ್ನಡ (Kannada),മലയാളം (Malayalam),ગુજરાતી (Gujarati),ਪੰਜਾਬੀ (Punjabi),অসমীয়া (Assamese),ଓଡ଼ିଆ (Odia),English,Español,Français,Deutsch,Português,中文,Svenska,Auto Detect"
   ) {
     throw new Error(`unexpected language order: ${labels.join(",")}`);
   }

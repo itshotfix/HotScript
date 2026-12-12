@@ -467,7 +467,7 @@ export const INCOMPLETE_TRAILING_WORDS: ReadonlySet<string> = buildCanonicalSet(
 
 type ProfileLang =
   | "es" | "fr" | "de" | "pt" | "sv" | "mr" | "ur" | "zh"
-  | "bn" | "ta" | "te" | "kn" | "ml" | "gu" | "pa" | "as";
+  | "bn" | "ta" | "te" | "kn" | "ml" | "gu" | "pa" | "as" | "or";
 
 const EXTRA_STOPWORDS: Record<ProfileLang, readonly string[]> = {
   es: ["el", "la", "los", "las", "un", "una", "unos", "unas", "lo", "al", "del", "de", "y", "e", "o", "u", "que", "en", "con", "por", "para", "es", "son", "era", "fue", "ser", "estar", "esta", "este", "esto", "eso", "ese", "esa", "mi", "mis", "tu", "tus", "su", "sus", "yo", "nos", "les", "le", "se", "me", "te", "muy", "mas", "pero", "como", "ya", "no", "si", "hay", "voy", "vamos", "va"],
@@ -488,6 +488,7 @@ const EXTRA_STOPWORDS: Record<ProfileLang, readonly string[]> = {
   gu: ["હું", "તું", "તમે", "તે", "અમે", "આપણે", "આ", "એ", "એક", "અને", "પણ", "કે", "છે", "હતું", "હતો", "હતી", "નથી", "ના", "મારું", "તમારું", "માં", "થી", "નો", "ની", "નું", "ને", "તો"],
   pa: ["ਮੈਂ", "ਤੂੰ", "ਤੁਸੀਂ", "ਉਹ", "ਅਸੀਂ", "ਇਹ", "ਇੱਕ", "ਅਤੇ", "ਤੇ", "ਪਰ", "ਕਿ", "ਹੈ", "ਹਨ", "ਸੀ", "ਨਹੀਂ", "ਦਾ", "ਦੀ", "ਦੇ", "ਨੂੰ", "ਤੋਂ", "ਵਿੱਚ", "ਮੇਰਾ", "ਤੁਹਾਡਾ", "ਵੀ", "ਤਾਂ"],
   as: ["মই", "তুমি", "আপুনি", "সি", "তাই", "আমি", "এইটো", "সেইটো", "এই", "সেই", "এটা", "আৰু", "কিন্তু", "যে", "আছে", "আছিল", "নাই", "নহয়", "মোৰ", "আপোনাৰ", "ত", "পৰা", "বাবে"],
+  or: ["ମୁଁ", "ତୁମେ", "ଆପଣ", "ସେ", "ଆମେ", "ଏହି", "ସେହି", "ଏକ", "ଏବଂ", "ଓ", "କିନ୍ତୁ", "ଯେ", "ଅଛି", "ନାହିଁ", "ମୋର", "ଆପଣଙ୍କ", "ରେ", "ରୁ", "ପାଇଁ"],
 };
 
 const EXTRA_INCOMPLETE_TRAILING: Record<ProfileLang, readonly string[]> = {
@@ -509,6 +510,7 @@ const EXTRA_INCOMPLETE_TRAILING: Record<ProfileLang, readonly string[]> = {
   gu: ["અને", "કે", "એક", "મારું", "તમારું", "માં", "નો", "ની", "નું", "ને", "કારણ"],
   pa: ["ਅਤੇ", "ਕਿ", "ਇੱਕ", "ਦਾ", "ਦੀ", "ਦੇ", "ਨੂੰ", "ਤੋਂ", "ਵਿੱਚ", "ਮੇਰਾ", "ਕਿਉਂਕਿ"],
   as: ["আৰু", "কিন্তু", "যে", "এটা", "মোৰ", "আপোনাৰ", "কাৰণ"],
+  or: ["ଏବଂ", "ଓ", "କିନ୍ତୁ", "ଯେ", "ଏକ", "ମୋର", "ଆପଣଙ୍କ", "କାରଣ"],
 };
 
 const BASE_CLAUSE_JOINERS = ["and", "or", "aur", "but", "then", "phir", "fir", "lekin", "ya", "so"];
@@ -531,6 +533,7 @@ const EXTRA_CLAUSE_JOINERS: Record<ProfileLang, readonly string[]> = {
   gu: ["અને", "પણ", "પછી", "અથવા"],
   pa: ["ਅਤੇ", "ਤੇ", "ਪਰ", "ਫਿਰ", "ਜਾਂ"],
   as: ["আৰু", "কিন্তু", "তাৰপিছত", "নাইবা"],
+  or: ["ଏବଂ", "ଓ", "କିନ୍ତୁ", "ତାପରେ", "କିମ୍ବା"],
 };
 
 /**
@@ -558,6 +561,7 @@ const EXTRA_CORRECTION_MARKERS: Record<ProfileLang, readonly string[]> = {
   gu: ["ના", "નહીં", "સોરી", "એટલે", "ખોટું"],
   pa: ["ਨਹੀਂ", "ਸੌਰੀ", "ਮਤਲਬ", "ਗਲਤ"],
   as: ["নহয়", "নাই", "ছৰী", "মানে", "ভুল"],
+  or: ["ନା", "ନାହିଁ", "ସରି", "ମାନେ", "ଭୁଲ"],
 };
 
 export interface DuplicateLanguageProfile {
@@ -595,6 +599,7 @@ function extrasFor(language: TranscriptLanguage): ProfileLang[] {
     case "gu":
     case "pa":
     case "as":
+    case "or":
       return [language];
     case "auto":
     default:

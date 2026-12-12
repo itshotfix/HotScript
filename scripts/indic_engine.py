@@ -24,7 +24,7 @@ SAMPLE_RATE = 16000
 # One ungated int8 ONNX export per language (OpenVoiceOS, MIT).
 INDIC_MODEL_REPOS: dict[str, str] = {
     code: f"OpenVoiceOS/ai4bharat-indicconformer-{code}-onnx"
-    for code in ("bn", "ta", "te", "kn", "ml", "gu", "pa", "as")
+    for code in ("bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or")
 }
 INDIC_MODEL_QUANTIZATION = "int8"
 INDIC_MODEL_DOWNLOAD_MB = 140
