@@ -17,6 +17,12 @@ export interface TimeRange {
   end: number;
   /** Playback speed of this range in the output (1 when absent). */
   speed?: number;
+  /**
+   * Regenerate Speech: take this range's audio from the voice track (input 1)
+   * instead of the original, starting `offset` seconds into the track and
+   * played `stretch`× (pitch kept) to fit. See lib/regenerate.ts.
+   */
+  voice?: { offset: number; stretch: number };
 }
 
 /** Container / codec presets for video export. */
@@ -56,6 +62,45 @@ function videoSpeedSuffix(r: TimeRange): string {
 function audioSpeedSuffix(r: TimeRange, maintainPitch: boolean): string {
   const filters = audioSpeedFilters(r.speed ?? 1, maintainPitch);
   return filters.length ? "," + filters.join(",") : "";
+}
+
+/** Input index of the voice track when a plan reads one. */
+export const VOICE_TRACK_INPUT = 1;
+
+/** Upper bound on a voice-track stretch (lib/regenerate.ts MAX_STRETCH, with headroom). */
+const MAX_VOICE_STRETCH = 2;
+
+/**
+ * One range's audio branch. Original audio: trim input 0. Regenerated audio:
+ * trim the voice track, fit it with a pitch-kept speed-up, then pad/trim to
+ * the exact length the video piece has, so A/V never drift across segments.
+ */
+function audioBranch(r: TimeRange, i: number, maintainPitch: boolean): string {
+  const s = r.start.toFixed(3);
+  const e = r.end.toFixed(3);
+  if (!r.voice) {
+    return `[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`;
+  }
+  const speed = r.speed ?? 1;
+  const { offset, stretch } = r.voice;
+  // Trim with the same rounded bounds the video uses, so lengths agree.
+  const len = Number(e) - Number(s);
+  const from = offset;
+  const to = offset + len * stretch;
+  const tempo = maintainPitch
+    ? audioSpeedFilters(stretch * speed, true)
+    : [...audioSpeedFilters(stretch, true), ...audioSpeedFilters(speed, false)];
+  const out = len / speed;
+  return (
+    `[${VOICE_TRACK_INPUT}:a]atrim=start=${from.toFixed(6)}:end=${to.toFixed(6)},asetpts=PTS-STARTPTS` +
+    (tempo.length ? "," + tempo.join(",") : "") +
+    `,apad,atrim=end=${out.toFixed(6)}[a${i}]`
+  );
+}
+
+/** True when any range reads the voice track (the caller must pass it as input 1). */
+export function needsVoiceTrack(ranges: TimeRange[]): boolean {
+  return ranges.some((r) => r.voice !== undefined);
 }
 
 /** H.264 encoders an MP4 export can use. */
@@ -197,9 +242,7 @@ export function buildVideoExport(
     parts.push(`[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS${videoSpeedSuffix(r)}[v${i}]`);
     labels.push(`[v${i}]`);
     if (withAudio) {
-      parts.push(
-        `[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`
-      );
+      parts.push(audioBranch(r, i, maintainPitch));
       labels[labels.length - 1] += `[a${i}]`;
     }
   });
@@ -256,11 +299,7 @@ export function buildAudioExport(
   const parts: string[] = [];
   const labels: string[] = [];
   keepRanges.forEach((r, i) => {
-    const s = r.start.toFixed(3);
-    const e = r.end.toFixed(3);
-    parts.push(
-      `[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`
-    );
+    parts.push(audioBranch(r, i, maintainPitch));
     labels.push(`[a${i}]`);
   });
   const filter =
@@ -289,6 +328,21 @@ export function extractAudioArgs(input: string, out: string): string[] {
   return ["-i", input, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-y", out];
 }
 
+/**
+ * A short clip of the audio track as 24 kHz mono PCM16 WAV: the voice
+ * reference Regenerate Speech clones from. Seeking before `-i` keeps it fast
+ * on long files.
+ */
+export function extractClipArgs(input: string, out: string, start: number, end: number): string[] {
+  return [
+    "-ss", Math.max(0, start).toFixed(3),
+    "-t", Math.max(0.05, end - start).toFixed(3),
+    "-i", input,
+    "-vn", "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le",
+    "-y", out,
+  ];
+}
+
 /** A media export the desktop main process is asked to render. */
 export type ExportRequest =
   | {
@@ -296,13 +350,28 @@ export type ExportRequest =
       keepRanges: TimeRange[];
       editedDuration: number;
       options: Required<VideoExportOptions>;
+      /** PCM16 WAV the ranges' `voice` read from (Regenerate Speech). */
+      voiceTrack?: Uint8Array;
     }
   | {
       kind: "audio";
       keepRanges: TimeRange[];
       editedDuration: number;
       options: Required<AudioExportOptions>;
+      voiceTrack?: Uint8Array;
     };
+
+/** Cap on a voice track crossing the IPC boundary (≈ 1 h of 24 kHz mono). */
+export const MAX_VOICE_TRACK_BYTES = 200 * 1024 * 1024;
+
+function parseVoiceTrack(value: unknown): Uint8Array | null | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!(value instanceof Uint8Array)) return null;
+  if (value.byteLength < 44 || value.byteLength > MAX_VOICE_TRACK_BYTES) return null;
+  const tag = (o: number) => String.fromCharCode(value[o], value[o + 1], value[o + 2], value[o + 3]);
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+  return value;
+}
 
 /**
  * More ranges than anyone produces by hand, and still far below what the
@@ -321,10 +390,12 @@ function isFiniteNonNegative(value: unknown): value is number {
  */
 export function parseExportRequest(value: unknown): ExportRequest | null {
   if (!value || typeof value !== "object") return null;
-  const { kind, keepRanges, editedDuration, options } = value as Record<
+  const { kind, keepRanges, editedDuration, options, voiceTrack: rawVoice } = value as Record<
     string,
     unknown
   >;
+  const voiceTrack = parseVoiceTrack(rawVoice);
+  if (voiceTrack === null) return null;
   if (kind !== "video" && kind !== "audio") return null;
   if (!isFiniteNonNegative(editedDuration)) return null;
   if (!Array.isArray(keepRanges)) return null;
@@ -333,7 +404,7 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
   let previousEnd = 0;
   for (const range of keepRanges) {
     if (!range || typeof range !== "object") return null;
-    const { start, end, speed } = range as Record<string, unknown>;
+    const { start, end, speed, voice } = range as Record<string, unknown>;
     if (!isFiniteNonNegative(start) || !isFiniteNonNegative(end)) return null;
     if (end <= start || start < previousEnd) return null;
     if (
@@ -342,9 +413,27 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
     ) {
       return null;
     }
+    let parsedVoice: TimeRange["voice"];
+    if (voice !== undefined) {
+      if (!voice || typeof voice !== "object") return null;
+      const { offset, stretch } = voice as Record<string, unknown>;
+      if (!isFiniteNonNegative(offset)) return null;
+      if (typeof stretch !== "number" || !Number.isFinite(stretch) || stretch < 1 || stretch > MAX_VOICE_STRETCH) {
+        return null;
+      }
+      parsedVoice = { offset, stretch };
+    }
     previousEnd = end;
-    ranges.push(speed === undefined ? { start, end } : { start, end, speed });
+    ranges.push({
+      start,
+      end,
+      ...(speed === undefined ? {} : { speed }),
+      ...(parsedVoice ? { voice: parsedVoice } : {}),
+    });
   }
+  // Voiced ranges and the voice track come together or not at all.
+  if (ranges.some((r) => r.voice) !== (voiceTrack !== undefined)) return null;
+  const voice = voiceTrack ? { voiceTrack } : {};
   if (!options || typeof options !== "object") return null;
   const opts = options as Record<string, unknown>;
   if (opts.maintainPitch !== undefined && typeof opts.maintainPitch !== "boolean") return null;
@@ -352,6 +441,7 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
   if (kind === "video") {
     const { withAudio, format, resolution } = opts;
     if (typeof withAudio !== "boolean") return null;
+    if (!withAudio && voiceTrack) return null;
     if (!VIDEO_FORMATS.includes(format as VideoExportFormat)) return null;
     if (!VIDEO_RESOLUTIONS.includes(resolution as VideoExportResolution)) return null;
     return {
@@ -364,6 +454,7 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
         resolution: resolution as VideoExportResolution,
         maintainPitch,
       },
+      ...voice,
     };
   }
   if (!AUDIO_FORMATS.includes(opts.format as AudioExportFormat)) return null;
@@ -372,6 +463,7 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
     keepRanges: ranges,
     editedDuration,
     options: { format: opts.format as AudioExportFormat, maintainPitch },
+    ...voice,
   };
 }
 

@@ -9,6 +9,7 @@ import {
   buildAudioExport,
   buildVideoExport,
   extractAudioArgs,
+  extractClipArgs,
   parseVideoFrameRate,
   progressRatio,
   type AudioExportOptions,
@@ -455,6 +456,22 @@ export async function extractAudio(file: File): Promise<Float32Array | null> {
 }
 
 /**
+ * [start, end) of `file`'s audio as 24 kHz mono PCM16 WAV bytes — the voice
+ * reference for Regenerate Speech. Runs in ffmpeg.wasm on both targets (a
+ * clip of a few seconds is quick, and it needs no new desktop IPC).
+ */
+export async function extractAudioClip(file: File, start: number, end: number): Promise<Uint8Array> {
+  const ffmpeg = await getFFmpeg(preferredExtractCoreKind());
+  const input = await ensureInput(ffmpeg, file);
+  const out = "voice-reference.wav";
+  const code = await execWithWatchdog(ffmpeg, extractClipArgs(input, out, start, end));
+  if (code !== 0) throw new Error(en["error.extractAudio"]);
+  const data = (await ffmpeg.readFile(out)) as Uint8Array;
+  await ffmpeg.deleteFile(out);
+  return data.slice();
+}
+
+/**
  * Render the edited video: keep only `keepRanges` of the original media and
  * concatenate them. Re-encodes so cuts land exactly on word boundaries
  * rather than keyframes. `withAudio: false` renders a silent source, whose
@@ -470,7 +487,8 @@ export async function exportVideo(
     format = "mp4",
     resolution = "original",
     maintainPitch = true,
-  }: VideoExportOptions = {}
+  }: VideoExportOptions = {},
+  voiceTrack: Uint8Array | null = null
 ): Promise<Blob> {
   if (keepRanges.length === 0) {
     throw new Error(en["error.nothingToExport"]);
@@ -480,7 +498,7 @@ export async function exportVideo(
   const ffmpeg = await getFFmpeg(exportCoreKind());
   const input = await ensureInput(ffmpeg, file);
   const plan = buildVideoExport(keepRanges, { withAudio, format, resolution, maintainPitch });
-  return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.videoExport");
+  return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.videoExport", voiceTrack);
 }
 
 /**
@@ -492,7 +510,8 @@ export async function exportAudio(
   keepRanges: TimeRange[],
   editedDuration: number,
   onProgress: (ratio: number) => void,
-  { format = "m4a", maintainPitch = true }: AudioExportOptions = {}
+  { format = "m4a", maintainPitch = true }: AudioExportOptions = {},
+  voiceTrack: Uint8Array | null = null
 ): Promise<Blob> {
   if (keepRanges.length === 0) {
     throw new Error(en["error.nothingToExport"]);
@@ -500,7 +519,7 @@ export async function exportAudio(
   const ffmpeg = await getFFmpeg(exportCoreKind());
   const input = await ensureInput(ffmpeg, file);
   const plan = buildAudioExport(keepRanges, { format, maintainPitch });
-  return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.audioExport");
+  return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.audioExport", voiceTrack);
 }
 
 /** Run an export plan to completion and read the result back out of MEMFS. */
@@ -510,9 +529,13 @@ async function renderPlan(
   plan: ExportPlan,
   editedDuration: number,
   onProgress: (ratio: number) => void,
-  failureKey: "error.videoExport" | "error.audioExport"
+  failureKey: "error.videoExport" | "error.audioExport",
+  voiceTrack: Uint8Array | null = null
 ): Promise<Blob> {
   const out = `output.${plan.ext}`;
+  // Regenerate Speech: the voice track is input 1 (VOICE_TRACK_INPUT).
+  const voiceName = "voice-track.wav";
+  if (voiceTrack) await ffmpeg.writeFile(voiceName, voiceTrack.slice());
   const progressHandler = ({ time }: { progress: number; time: number }) => {
     // `time` is the output timestamp in microseconds.
     onProgress(progressRatio(time / 1e6, editedDuration));
@@ -521,6 +544,7 @@ async function renderPlan(
   try {
     const code = await execWithWatchdog(ffmpeg, [
       "-i", input,
+      ...(voiceTrack ? ["-i", voiceName] : []),
       "-filter_complex", plan.filter,
       ...plan.streamArgs,
       ...plan.codecArgs,
@@ -533,5 +557,6 @@ async function renderPlan(
     return new Blob([copy.buffer], { type: plan.mime });
   } finally {
     ffmpeg.off("progress", progressHandler);
+    if (voiceTrack) await ffmpeg.deleteFile(voiceName).catch(() => {});
   }
 }

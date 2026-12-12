@@ -36,6 +36,13 @@ import {
   type SpeedSettings,
 } from "./speed";
 import {
+  applyRegeneration as applyRegenerationToWords,
+  revertRegeneration as revertRegenerationInWords,
+  sanitizeRegenerations,
+  type RegenerateTarget,
+  type Regeneration,
+} from "./regenerate";
+import {
   addCustomFillerWithStatus,
   createCustomFillerEntry,
   customFillerLanguageForTranscript,
@@ -221,6 +228,8 @@ interface EditorState {
   sceneBoundaries: SceneBoundary[];
   /** Per-clip and whole-video playback speed (original-media time regions). */
   speed: SpeedSettings;
+  /** Regenerate Speech (Beta): lines whose audio was replaced by a cloned voice. */
+  regenerations: Regeneration[];
   showDeleted: boolean;
   past: EditSnapshot[];
   future: EditSnapshot[];
@@ -405,6 +414,17 @@ interface EditorState {
   setSpeedForAll: (speed: number) => void;
   /** Keep the voice's pitch when playing faster or slower. One undo step. */
   setMaintainPitch: (on: boolean) => void;
+  /**
+   * Regenerate Speech: replace the target's words and audio with a generated
+   * line. One undo step.
+   */
+  applyRegeneration: (
+    target: Pick<RegenerateTarget, "from" | "to" | "replaces">,
+    regen: Omit<Regeneration, "originalWords">,
+    speechSeconds: number
+  ) => void;
+  /** Put the original recording back for one regenerated line. One undo step. */
+  revertRegeneration: (regenId: string) => void;
 }
 
 function bumpAutosave() {
@@ -437,6 +457,7 @@ function snapshotOf(s: {
   removedFillerRecords: RemovedFillerRecord[];
   removedDuplicateWordIds?: number[];
   speed?: SpeedSettings;
+  regenerations?: Regeneration[];
 }): EditSnapshot {
   return {
     words: s.words,
@@ -446,6 +467,7 @@ function snapshotOf(s: {
     removedFillerRecords: s.removedFillerRecords,
     removedDuplicateWordIds: s.removedDuplicateWordIds ?? [],
     speed: s.speed ?? DEFAULT_SPEED_SETTINGS,
+    regenerations: s.regenerations ?? [],
   };
 }
 
@@ -456,7 +478,8 @@ function snapshotsEqual(a: EditSnapshot, b: EditSnapshot): boolean {
     a.manualCuts === b.manualCuts &&
     a.sceneBoundaries === b.sceneBoundaries &&
     a.removedFillerRecords === b.removedFillerRecords &&
-    a.speed === b.speed
+    a.speed === b.speed &&
+    a.regenerations === b.regenerations
   );
 }
 
@@ -481,6 +504,7 @@ function pushEdit(
       | "removedFillerRecords"
       | "removedDuplicateWordIds"
       | "speed"
+      | "regenerations"
       | "selectedClipIndex"
       | "selectedCutIndex"
       | "selectedWordIds"
@@ -540,6 +564,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   manualCuts: [],
   sceneBoundaries: [],
   speed: DEFAULT_SPEED_SETTINGS,
+  regenerations: [],
   showDeleted: true,
   past: [],
   future: [],
@@ -601,6 +626,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       manualCuts: [],
       sceneBoundaries: [],
       speed: DEFAULT_SPEED_SETTINGS,
+      regenerations: [],
       past: [],
       future: [],
       selectedClipIndex: null,
@@ -675,6 +701,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       manualCuts,
       sceneBoundaries,
       speed: sanitizeSpeedSettings(record.speed),
+      regenerations: sanitizeRegenerations(record.regenerations),
       showDeleted: record.showDeleted,
       past: [],
       future: [],
@@ -746,6 +773,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       dismissedReviewKeys: [],
       ignoredDuplicateGroupIds: [],
       manualCuts: [],
+      regenerations: [],
       sceneBoundaries: [],
       past: [],
       future: [],
@@ -1175,6 +1203,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       dismissedReviewKeys: [],
       ignoredDuplicateGroupIds: [],
       manualCuts: [],
+      regenerations: [],
       sceneBoundaries: [],
       past: [],
       future: [],
@@ -1611,6 +1640,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       removedFillerRecords: prev.removedFillerRecords ?? [],
       removedDuplicateWordIds: prev.removedDuplicateWordIds ?? [],
       speed: prev.speed ?? DEFAULT_SPEED_SETTINGS,
+      regenerations: prev.regenerations ?? [],
       projectFillerRules: nextProjectRules,
       fillerPrefsVersion: nextFillerPrefsVersion,
       past: past.slice(0, -1),
@@ -1623,6 +1653,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           removedFillerRecords,
           removedDuplicateWordIds: get().removedDuplicateWordIds,
           speed: get().speed,
+          regenerations: get().regenerations,
           ...(prev.addedCustomFiller
             ? { addedCustomFiller: prev.addedCustomFiller }
             : {}),
@@ -1670,6 +1701,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       removedFillerRecords: next.removedFillerRecords ?? [],
       removedDuplicateWordIds: next.removedDuplicateWordIds ?? [],
       speed: next.speed ?? DEFAULT_SPEED_SETTINGS,
+      regenerations: next.regenerations ?? [],
       projectFillerRules: nextProjectRules,
       fillerPrefsVersion: nextFillerPrefsVersion,
       future: future.slice(1),
@@ -1681,6 +1713,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         removedFillerRecords,
         removedDuplicateWordIds: get().removedDuplicateWordIds,
         speed: get().speed,
+        regenerations: get().regenerations,
         ...(next.addedCustomFiller
           ? { addedCustomFiller: next.addedCustomFiller }
           : {}),
@@ -1744,6 +1777,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     pushEdit(get, set, { speed: { ...current, maintainPitch: on } });
   },
 
+  applyRegeneration: (target, regen, speechSeconds) => {
+    const { words, regenerations } = get();
+    const next = applyRegenerationToWords(words, regenerations, target, regen, speechSeconds);
+    pushEdit(get, set, { ...next, selectedWordIds: [] });
+  },
+  revertRegeneration: (regenId) => {
+    const { words, regenerations } = get();
+    const next = revertRegenerationInWords(words, regenerations, regenId);
+    if (!next) return;
+    pushEdit(get, set, { ...next, selectedWordIds: [] });
+  },
+
   reset: () => {
     const { mediaUrl, videoFile, exportResult } = get();
     if (mediaUrl) URL.revokeObjectURL(mediaUrl);
@@ -1781,6 +1826,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       manualCuts: [],
       sceneBoundaries: [],
       speed: DEFAULT_SPEED_SETTINGS,
+      regenerations: [],
       past: [],
       future: [],
       selectedClipIndex: null,

@@ -1,0 +1,11 @@
+# Regenerate Speech (Beta) local voice engine for HotScript.
+# Chatterbox Multilingual (Resemble AI, MIT): zero-shot voice cloning in 23
+# languages incl. Hindi and English. Kept in its own venv (npm run setup:voice),
+# apart from transcription, because it brings PyTorch.
+# Versions verified on Apple Silicon (M5, MPS) on 12 Dec 2026.
+chatterbox-tts==0.1.7
+torch==2.6.0
+torchaudio==2.6.0
+# chatterbox 0.1.7's watermarker (perth) imports pkg_resources, which
+# setuptools 81 removed: the model fails to construct without this pin.
+setuptools<81

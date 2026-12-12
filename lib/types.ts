@@ -19,6 +19,8 @@ export interface Word {
    * so switching back restores the exact original.
    */
   altText?: string;
+  /** Set on words of a regenerated line: the Regeneration (lib/regenerate.ts) that voices them. */
+  regenId?: string;
 }
 
 /** A half-open time range [start, end) in original media seconds. */
@@ -83,6 +85,8 @@ export interface EditSnapshot {
   removedDuplicateWordIds?: number[];
   /** Playback speed settings (absent in snapshots from before speed existed). */
   speed?: import("./speed").SpeedSettings;
+  /** Regenerated lines (absent in snapshots from before Regenerate Speech). */
+  regenerations?: import("./regenerate").Regeneration[];
   /** Custom filler rule added in this undoable step (removed on undo, re-added on redo). */
   addedCustomFiller?: CustomFillerEntry;
 }

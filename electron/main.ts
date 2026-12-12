@@ -16,6 +16,7 @@ import { initMainSentry, setMainTelemetryEnabled } from "./sentry";
 import { initAutoUpdater } from "./updater";
 import { registerMediaIpc } from "./media";
 import { registerTranscriptionIpc } from "./transcription";
+import { registerVoiceIpc, shutdownVoiceEngine } from "./voice";
 import {
   buildAppMenu,
   setRecentProjects,
@@ -428,10 +429,13 @@ if (!gotLock) {
   registerMediaIpc();
   // Cross-platform local transcription runtime bridge (see ./transcription.ts).
   registerTranscriptionIpc();
+  // Regenerate Speech (Beta) local voice engine (see ./voice.ts).
+  registerVoiceIpc();
 
   app.on("before-quit", () => {
     quitting = true;
   });
+  app.on("will-quit", () => shutdownVoiceEngine());
 
   app.whenReady().then(async () => {
     setDesktopLocale(resolveDesktopLocale(app.getLocale()));

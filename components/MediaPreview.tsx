@@ -5,6 +5,7 @@ import { useEditorStore } from "@/lib/store";
 import { cutRangeAt, PLAYHEAD_EPSILON_S } from "@/lib/edits";
 import { useCutRanges } from "@/hooks/useCutRanges";
 import { speedAt } from "@/lib/speed";
+import { regenerationAt } from "@/lib/regenerate";
 
 /**
  * Owns the <video>/<audio> element and the cut-skipping playback loop.
@@ -32,6 +33,41 @@ export default function MediaPreview() {
     speedRef.current = speed;
   }, [speed]);
 
+  // Regenerate Speech: one <audio> per regenerated line. Over a line's slot the
+  // media element is muted and the line's audio plays in its place, kept in
+  // step with the media clock (cuts, seeks and clip speed included).
+  const regenerations = useEditorStore((s) => s.regenerations);
+  const regensRef = useRef(regenerations);
+  const playersRef = useRef(new Map<string, HTMLAudioElement>());
+  const mutedByVoiceRef = useRef(false);
+  useEffect(() => {
+    regensRef.current = regenerations;
+    const players = playersRef.current;
+    const live = new Set(regenerations.map((r) => r.id));
+    for (const [id, el] of players) {
+      if (live.has(id)) continue;
+      el.pause();
+      URL.revokeObjectURL(el.src);
+      players.delete(id);
+    }
+    for (const r of regenerations) {
+      if (players.has(r.id)) continue;
+      const el = new Audio(URL.createObjectURL(r.audio));
+      el.preload = "auto";
+      players.set(r.id, el);
+    }
+  }, [regenerations]);
+  useEffect(() => {
+    const players = playersRef.current;
+    return () => {
+      for (const el of players.values()) {
+        el.pause();
+        URL.revokeObjectURL(el.src);
+      }
+      players.clear();
+    };
+  }, []);
+
   const refCb = useCallback(
     (el: HTMLMediaElement | null) => {
       mediaRef.current = el;
@@ -39,6 +75,37 @@ export default function MediaPreview() {
     },
     [setVideoEl]
   );
+
+  // Play the regenerated line under the playhead (if any) instead of the media's own audio.
+  const syncVoice = useCallback((media: HTMLMediaElement, t: number, rate: number) => {
+    const players = playersRef.current;
+    const regen = media.paused ? null : regenerationAt(t, regensRef.current);
+    for (const [id, el] of players) {
+      if (id !== regen?.id && !el.paused) el.pause();
+    }
+    if (!regen) {
+      if (mutedByVoiceRef.current) {
+        media.muted = false;
+        mutedByVoiceRef.current = false;
+      }
+      return;
+    }
+    const el = players.get(regen.id);
+    if (!el) return;
+    if (!media.muted) {
+      media.muted = true;
+      mutedByVoiceRef.current = true;
+    }
+    const target = (t - regen.start) * regen.stretch;
+    const voiceRate = rate * regen.stretch;
+    if (Math.abs(el.playbackRate - voiceRate) > 1e-3) el.playbackRate = voiceRate;
+    // A fitted line is sped up with its pitch kept, whatever the clip setting.
+    el.preservesPitch = regen.stretch > 1 + 1e-3 || speedRef.current.maintainPitch;
+    if (el.paused || Math.abs(el.currentTime - target) > 0.12) {
+      el.currentTime = target;
+      if (el.paused) void el.play().catch(() => {});
+    }
+  }, []);
 
   // Playback loop: mirror time into the store and skip over cut ranges.
   useEffect(() => {
@@ -68,6 +135,7 @@ export default function MediaPreview() {
         if (media.preservesPitch !== speedRef.current.maintainPitch) {
           media.preservesPitch = speedRef.current.maintainPitch;
         }
+        syncVoice(media, t, rate);
         const prev = useEditorStore.getState().currentTime;
         if (Math.abs(prev - t) > 0.005) setCurrentTime(t);
       }
@@ -75,7 +143,7 @@ export default function MediaPreview() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [setCurrentTime]);
+  }, [setCurrentTime, syncVoice]);
 
   const togglePlay = useCallback(() => {
     useEditorStore.getState().togglePlayback();

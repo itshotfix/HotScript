@@ -83,6 +83,7 @@ async function writeSnapshot() {
       ignoredDuplicateGroupIds: s.ignoredDuplicateGroupIds,
       removedDuplicateWordIds: s.removedDuplicateWordIds,
       speed: s.speed,
+      regenerations: s.regenerations,
       media: s.videoFile,
       mediaType: s.videoFile.type,
       ...(source

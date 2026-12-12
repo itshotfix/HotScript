@@ -138,6 +138,13 @@ const transcription = {
     ipcRenderer.invoke("transcription:cancel", jobId),
 };
 
+/** Regenerate Speech (Beta): local voice engine (electron/voice.ts). */
+const voice = {
+  getStatus: (refresh = false): Promise<unknown> => ipcRenderer.invoke("voice:status", refresh),
+  generate: (referenceWav: Uint8Array, text: string, language: string): Promise<unknown> =>
+    ipcRenderer.invoke("voice:generate", referenceWav, text, language),
+};
+
 /**
  * Minimal bridge for the renderer. Rescript's UI is still a normal web
  * surface; we only expose host metadata so the page can adapt chrome / skip
@@ -197,4 +204,5 @@ contextBridge.exposeInMainWorld("rescriptDesktop", {
   },
   media,
   transcription,
+  voice,
 });

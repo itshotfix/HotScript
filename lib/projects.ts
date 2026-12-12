@@ -7,6 +7,7 @@
  */
 
 import type { SpeedSettings } from "./speed";
+import type { Regeneration } from "./regenerate";
 import { isTranscriptSource, type TranscriptSource } from "./source";
 import type { TranscriptLanguage } from "./languages";
 import {
@@ -78,6 +79,8 @@ export interface ProjectRecord extends ProjectMeta {
   removedDuplicateWordIds?: number[];
   /** Per-clip / whole-video speed (optional for older saves: 1×). */
   speed?: SpeedSettings;
+  /** Regenerate Speech lines, with their audio (optional for older saves). */
+  regenerations?: Regeneration[];
   /** Original media bytes. */
   media: Blob;
   /** MIME type used when reconstructing a File. */
@@ -235,6 +238,7 @@ export async function putProject(input: ProjectWrite): Promise<string> {
     ignoredDuplicateGroupIds: input.ignoredDuplicateGroupIds ?? [],
     removedDuplicateWordIds: input.removedDuplicateWordIds ?? [],
     ...(input.speed ? { speed: input.speed } : {}),
+    ...(input.regenerations?.length ? { regenerations: input.regenerations } : {}),
     media: input.media,
     mediaType: input.mediaType,
     ...(input.sourcePath

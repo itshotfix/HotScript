@@ -41,6 +41,7 @@ import {
 import { AAF_MAX_CLIPS } from "@/lib/aaf/patchAaf";
 import { videoFrameRateFor } from "@/lib/media";
 import { hasSpeedChange, splitRangesBySpeed, spedUpDuration } from "@/lib/speed";
+import { prepareVoiceExport } from "@/lib/regenerate";
 import { useCutRanges } from "@/hooks/useCutRanges";
 import { useI18n } from "./I18nProvider";
 import { localizeRuntimeMessage } from "@/lib/i18n";
@@ -156,6 +157,7 @@ export default function ExportDialog() {
 
   const cuts = useCutRanges();
   const speed = useEditorStore((s) => s.speed);
+  const regenerations = useEditorStore((s) => s.regenerations);
   const editedDuration = useMemo(
     () =>
       hasSpeedChange(speed)
@@ -269,7 +271,14 @@ export default function ExportDialog() {
     const stillCurrent = () => useEditorStore.getState().videoFile === videoFile;
     try {
       setRenderEngine(await activeMediaEngine());
-      const keeps = splitRangesBySpeed(getKeepRanges(cuts, duration), speed);
+      const speedRanges = splitRangesBySpeed(getKeepRanges(cuts, duration), speed);
+      // Regenerated lines play from a second, voice-only input. A silent video
+      // export has no audio to replace.
+      const withVoice = activeTab === "audio" || hasAudioTrack;
+      const voiced = withVoice
+        ? await prepareVoiceExport(speedRanges, regenerations)
+        : { ranges: speedRanges, voiceTrack: null };
+      const keeps = voiced.ranges;
       const result = await exportMedia(
         videoFile,
         keeps,
@@ -283,7 +292,8 @@ export default function ExportDialog() {
               format: videoFormat,
               resolution,
               maintainPitch: speed.maintainPitch,
-            }
+            },
+        voiced.voiceTrack
       );
       setRenderEngine(result.engine);
       if (!stillCurrent()) {
@@ -327,6 +337,7 @@ export default function ExportDialog() {
     duration,
     editedDuration,
     speed,
+    regenerations,
     audioFormat,
     videoFormat,
     resolution,
