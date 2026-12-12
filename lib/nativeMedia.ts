@@ -204,6 +204,23 @@ export async function nativeExtractAudio(
   }
 }
 
+/**
+ * Same contract as `extractAudioClip` in lib/ffmpeg.ts, run natively. Null
+ * when this desktop build predates the clip call (the caller uses wasm then).
+ */
+export async function nativeExtractClip(
+  file: File,
+  start: number,
+  end: number
+): Promise<Uint8Array | null> {
+  const media = requireBridge();
+  if (!media.extractClip) return null;
+  const mediaId = await mediaIdFor(file);
+  const res = await media.extractClip(mediaId, start, end);
+  if (!res.ok) fail(res, en["error.extractAudio"]);
+  return res.data;
+}
+
 const activeJobs = new Set<string>();
 
 /** A finished native render, waiting in the main process's temp dir. */

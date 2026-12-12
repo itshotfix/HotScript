@@ -21,6 +21,7 @@ import type { TimeRange } from "./types";
 import {
   disableNativeMedia,
   nativeExtractAudio,
+  nativeExtractClip,
   nativeMediaAvailable,
   nativeRenderExport,
   nativeUnavailableReason,
@@ -84,6 +85,28 @@ export async function extractAudio(
     }
   }
   return wasm.extractAudio(file);
+}
+
+/**
+ * [start, end) of `file`'s audio as 24 kHz mono PCM16 WAV, the voice reference
+ * for Regenerate Speech. Native on desktop, so cutting a few seconds never
+ * loads the 1 GiB ffmpeg.wasm core next to everything else.
+ */
+export async function extractAudioClip(
+  file: File,
+  start: number,
+  end: number
+): Promise<Uint8Array> {
+  if ((await activeMediaEngine()) === "native") {
+    try {
+      const clip = await nativeExtractClip(file, start, end);
+      if (clip) return clip;
+    } catch (err) {
+      if (!(err instanceof NativeUnavailableError)) throw err;
+      fallBack(err);
+    }
+  }
+  return wasm.extractAudioClip(file, start, end);
 }
 
 /** Render the edit: keep only `keepRanges` of `file`, re-encoded as `options`. */

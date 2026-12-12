@@ -16,6 +16,7 @@ import {
   buildAudioExport,
   buildVideoExport,
   extractAudioArgs,
+  extractClipArgs,
   parseVideoFrameRate,
   VIDEOTOOLBOX_QUALITY,
   type ExportPlan,
@@ -286,6 +287,18 @@ async function main() {
       assert(JSON.stringify(rate) === '{"num":25,"den":1}', `frame rate read while extracting, got ${JSON.stringify(rate)}`);
       const samples = statSync(pcm).size / 4;
       assert(Math.abs(samples - 96_000) < 1_600, `extracted ~96000 samples, got ${samples}`);
+    }
+
+    // Voice reference clip (Regenerate Speech): 2 s of 24 kHz mono PCM16 WAV
+    // is 96000 data bytes after a 44-byte header.
+    {
+      const clip = join(dir, "clip.wav");
+      const outcome = await runFFmpeg(bin, extractClipArgs(input, clip, 1.5, 3.5));
+      assert(outcome.ok, "clip extraction succeeds");
+      const wav = readFileSync(clip);
+      assert(wav.subarray(0, 4).toString("ascii") === "RIFF", "clip is a WAV file");
+      assert(wav.readUInt32LE(24) === 24_000 && wav.readUInt16LE(22) === 1, "24 kHz mono");
+      assert(Math.abs(wav.length - 44 - 96_000) < 2_000, `~96000 data bytes, got ${wav.length - 44}`);
     }
 
     // No audio track: a job failure (no-audio upstream), not "unavailable".

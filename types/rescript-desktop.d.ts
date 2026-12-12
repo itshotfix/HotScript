@@ -63,6 +63,12 @@ export interface RescriptDesktopMedia {
     length: number
   ) => Promise<NativeMediaResult<{ data: Uint8Array }>>;
   releasePcm: (pcmId: string) => Promise<NativeMediaResult>;
+  /** [start, end) of the audio as 24 kHz mono PCM16 WAV (a voice reference). */
+  extractClip?: (
+    mediaId: string,
+    start: number,
+    end: number
+  ) => Promise<NativeMediaResult<{ data: Uint8Array }>>;
   renderExport: (
     mediaId: string,
     request: ExportRequest,

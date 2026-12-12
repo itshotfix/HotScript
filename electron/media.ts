@@ -31,6 +31,7 @@ import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import {
   copyFile,
   open,
+  readFile,
   rename,
   stat,
   unlink,
@@ -43,6 +44,7 @@ import {
   buildAudioExport,
   buildVideoExport,
   extractAudioArgs,
+  extractClipArgs,
   parseExportRequest,
   parseVideoFrameRate,
   progressRatio,
@@ -81,6 +83,8 @@ type NoAudio = Fail & { code: "no-audio"; frameRate: FrameRate | null };
 
 /** Largest chunk the renderer may stage or read in one IPC message. */
 const MAX_CHUNK_BYTES = 64 * 1024 * 1024;
+/** Voice references are at most 12 s (lib/regenerate.ts); refuse anything far longer. */
+const MAX_CLIP_SECONDS = 60;
 
 /** File.lastModified is integer ms of the same stat; allow for coarse filesystems. */
 const MTIME_TOLERANCE_MS = 2000;
@@ -494,6 +498,50 @@ export function registerMediaIpc(): void {
       return ioFail(err);
     }
   });
+
+  /**
+   * A few seconds of the audio as 24 kHz mono PCM16 WAV: Regenerate Speech's
+   * voice reference. Small enough to return whole, so the page never has to
+   * load the 1 GiB ffmpeg.wasm core just to cut it.
+   */
+  ipcMain.handle(
+    "media:extract-clip",
+    async (event, id: unknown, start: unknown, end: unknown) => {
+      const entry = ownedMedia(event, id);
+      if (
+        !entry ||
+        typeof start !== "number" ||
+        typeof end !== "number" ||
+        !Number.isFinite(start) ||
+        !Number.isFinite(end) ||
+        start < 0 ||
+        end <= start ||
+        end - start > MAX_CLIP_SECONDS
+      ) {
+        return { ok: false, code: "invalid" } satisfies Fail;
+      }
+      const available = await ensureAvailable();
+      if (!available.ok || !binary) return available;
+
+      const out = tempPath(".wav");
+      const jobId = randomUUID();
+      const controller = new AbortController();
+      jobs.set(jobId, { controller, owner: event.sender.id });
+      const outcome = await runFFmpeg(binary, extractClipArgs(entry.path, out, start, end), {
+        signal: controller.signal,
+      });
+      jobs.delete(jobId);
+      try {
+        if (!outcome.ok) return failFromRun(outcome);
+        const buf = await readFile(out);
+        return { ok: true, data: new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) };
+      } catch (err) {
+        return ioFail(err);
+      } finally {
+        await removeQuietly(out);
+      }
+    }
+  );
 
   ipcMain.handle(
     "media:read-pcm",

@@ -15,7 +15,7 @@ import BetaBadge from "./BetaBadge";
 import { useI18n } from "./I18nProvider";
 import { useWordAnchorFloating } from "@/hooks/useWordAnchorFloating";
 import { getCutRanges } from "@/lib/edits";
-import { extractAudioClip } from "@/lib/ffmpeg";
+import { extractAudioClip } from "@/lib/mediaEngine";
 import { isFillerWord } from "@/lib/fillers";
 import {
   encodePcm16Wav,
