@@ -3,7 +3,11 @@ import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { TranscriptLanguage } from "../languages";
+import {
+  requiresIndicEngine,
+  TRANSCRIPT_LANGUAGES,
+  type TranscriptLanguage,
+} from "../languages";
 import {
   createPythonWhisperAdapter,
   PythonTranscriptionProcessError,
@@ -369,6 +373,13 @@ export async function transcribeWavLocally(params: {
     throw new LocalRuntimeUnavailableError(diagnostics);
   }
 
+  if (requiresIndicEngine(params.language) && diagnostics.activeEngine === "whisper-cpp") {
+    // whisper.cpp has no model for this language; only the Python runtime
+    // carries the Indian-language engine.
+    throw new Error(
+      `${TRANSCRIPT_LANGUAGES[params.language].label} needs the Python transcription engine (WhisperX or faster-whisper), but whisper.cpp is selected. Change the engine in transcription settings and try again.`
+    );
+  }
   const adapter = ADAPTERS[diagnostics.activeEngine];
   const tempDir = await mkdtemp(path.join(os.tmpdir(), "hotscript-transcribe-"));
   const stageHistory: Array<{

@@ -123,4 +123,50 @@ assert wx.slice_output_problem(retakes, {"LATIN", "DEVANAGARI"}, None) is None
 tiny = [("मैं", 0, 0.02, .5), ("aim", 0.02, 0.04, .5), ("कर", 0.04, 0.06, .5), ("रहा", 0.06, 0.08, .5), ("हूँ", 0.08, 0.5, .5)]
 assert wx.slice_output_problem(tiny, {"LATIN", "DEVANAGARI"}, None) == "degenerate word timings"
 
+# Aligner language for Indian languages in their own script: native-script
+# segments use the mode's aligner, Latin (spoken English) segments use English.
+assert wx.pick_align_language("இன்று நான் video காட்டுவேன்", "ta", "ta") == "ta"
+assert wx.pick_align_language("today I will show you", "ta", "ta") == "en"
+assert wx.pick_align_language("আজ আমি দেখাবো", "bn", "bn") == "bn"
+assert wx.pick_align_language("ਅੱਜ ਮੈਂ", "pa", "pa") == "pa"
+assert wx.pick_align_language("आज मैं", "hi", "hinglish") == "hi"
+assert wx.pick_align_language("hello there", "hi", "hinglish") == "en"
+assert wx.resolve_mode_language("ml") == "ml"
+
+# Native-script Indian modes fall back to Whisper, with a clear warning, when
+# the IndicConformer runtime is not installed in the Python environment.
+import argparse  # noqa: E402
+import importlib.util as _ilu  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+if _ilu.find_spec("onnx_asr") is None:
+    _w = []
+    assert wx.try_indic_engine(argparse.Namespace(input_file="x.wav"), "ta", "transcribe", _w) is None
+    assert any("onnx-asr" in m for m in _w), _w
+assert "ta" in wx.NATIVE_INDIC_MODES and "hi" not in wx.NATIVE_INDIC_MODES
+if _ilu.find_spec("onnx_asr") is None:
+    _w = []
+    assert wx.try_indic_engine(argparse.Namespace(input_file="x.wav"), "or", "transcribe", _w) is None
+    assert _w and not any("Whisper" in m for m in _w), _w
+
+# Odia has no Whisper model: when the Indian-language engine can't run, the
+# script fails with a clear message instead of decoding with Whisper.
+assert "or" in wx.INDIC_ONLY_MODES and "or" in wx.NATIVE_INDIC_MODES
+import io  # noqa: E402
+import tempfile  # noqa: E402
+_orig_try, _orig_argv, _orig_err = wx.try_indic_engine, sys.argv, sys.stderr
+try:
+    wx.try_indic_engine = lambda a, m, t, w: (w.append("onnx-asr missing."), None)[1]
+    with tempfile.TemporaryDirectory() as _d:
+        _out = os.path.join(_d, "out.json")
+        sys.argv = ["whisperx_transcribe.py", os.path.join(_d, "in.wav"), "--output-json", _out, "--mode", "or", "--device", "cpu"]
+        sys.stderr = io.StringIO()
+        _rc = wx.main()
+        _msg = sys.stderr.getvalue()
+        sys.stderr = _orig_err
+        assert _rc == 3 and "Indian-language engine" in _msg and "onnx-asr missing." in _msg, (_rc, _msg)
+        assert "internet" in _msg, _msg  # a load failure, not a missing package: hint at the download
+        assert not os.path.exists(_out)
+finally:
+    wx.try_indic_engine, sys.argv, sys.stderr = _orig_try, _orig_argv, _orig_err
+
 print("ALL WHISPERX RESCUE TESTS PASSED")

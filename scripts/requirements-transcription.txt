@@ -3,3 +3,7 @@
 # to av.open(), which PyAV 19.x removed.
 faster-whisper>=1.2.1
 av==18.1.0
+# IndicConformer (AI4Bharat, MIT) for Bengali, Tamil, Telugu, Kannada, Malayalam,
+# Gujarati, Punjabi and Assamese: onnx-asr (MIT) on onnxruntime (MIT), CPU.
+# Models download per language on first use from the Hugging Face hub.
+onnx-asr[cpu,hub]>=0.13,<0.14

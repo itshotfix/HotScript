@@ -32,6 +32,7 @@ export const ko: Record<MessageKey, string> = {
   "model.language": "언어",
   "model.transcriptLanguage": "자막 언어",
   "language.indian": "인도 언어",
+  "language.moreIndian": "기타 인도 언어",
   "language.international": "국제 언어",
   "model.importTranscript": "자막 가져오기",
   "upload.recentProjects": "최근 프로젝트",

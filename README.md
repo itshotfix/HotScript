@@ -1,6 +1,6 @@
 <p align="center">
   <img src="assets/logo.png" alt="HotScript logo" width="96" /><br/>
-  <b>Edit video and audio by editing the transcript, in Hinglish, Hindi, Marathi, Urdu and English.</b><br/>
+  <b>Edit video and audio by editing the transcript, in Hinglish, Hindi, Marathi, Urdu, English and 9 more Indian languages.</b><br/>
   Made for India 🇮🇳
 </p>
 
@@ -12,7 +12,7 @@
 > HotScript is an **adaptation of Rescript** with altered and added features designed specifically for **Indian users and multiple Indian languages**, including Hinglish code-switching. It is maintained independently by [HotFix (Harish Thakur)](https://www.instagram.com/itshotfix) and is not an official Rescript release or endorsed by the Rescript team. If you don't need Indian-language features, use [Rescript](https://github.com/wassgha/rescript) itself.
 
 > [!NOTE]
-> **This is HotScript's first version, and it is still in development.** It is being tested with Hindi, Hinglish, Marathi and other Indian languages. If something doesn't work, or your language doesn't transcribe well, please [report it](https://github.com/itshotfix/HotScript/issues/new/choose).
+> **This is HotScript's first version, and it is still in development.** It is being tested with Hindi, Hinglish, Marathi and the other Indian languages listed below. If something doesn't work, or your language doesn't transcribe well, please [report it](https://github.com/itshotfix/HotScript/issues/new/choose).
 
 ![HotScript editor](./screenshots/editor-light.png)
 
@@ -21,6 +21,7 @@ HotScript transcribes your video or audio on your own computer, with a timestamp
 ## What HotScript adds for Indian creators
 
 - 🇮🇳 **Indian languages first.** Hinglish (Hindi + English) is selected by default when you import. Hindi, Marathi, Urdu, English and Auto Detect are one click away; Spanish, French, German, Portuguese, Chinese and Swedish are also available.
+- 🗺️ **9 more Indian languages (Beta):** Bengali (বাংলা), Tamil (தமிழ்), Telugu (తెలుగు), Kannada (ಕನ್ನಡ), Malayalam (മലയാളം), Gujarati (ગુજરાતી), Punjabi (ਪੰਜਾਬੀ), Assamese (অসমীয়া) and Odia (ଓଡ଼ିଆ), each written in its own script. With the local engine they are transcribed by AI4Bharat's IndicConformer, which is faster and far more accurate on these languages than Whisper. Duplicate takes and hum fillers ("hmm") work in every one of them; their word lists are starters that native speakers haven't reviewed yet. See [Indian languages](#indian-languages) for details.
 - 🔤 **English words stay in Latin script.** In Hinglish transcripts, Hindi is written in Devanagari and English and technical words in Latin script, the way people actually type. **Alt+click** any word to switch its script.
 - 🧹 **Indian filler removal.** One-click removal of Hindi and Hinglish fillers as well as English ones like "um" and "uh", with a custom filler dictionary you can edit.
 - 🌬️ **Silence and breath removal.** Cut pauses, dead air and audible breaths in one pass.
@@ -57,6 +58,22 @@ These features come from Rescript and work the same way in HotScript:
 | ![Interface languages](./screenshots/settings-languages.png) | ![Dark home screen](./screenshots/home-dark.png) |
 | Interface in Hindi, Marathi and more | Home screen in dark mode |
 
+## Indian languages
+
+| Language | Script | Engine | Status |
+| --- | --- | --- | --- |
+| Hinglish (Hindi + English) | Devanagari + Latin | Whisper | Stable, default |
+| Hindi | Devanagari | Whisper | Stable |
+| Marathi | Devanagari | Whisper | Stable |
+| Urdu | Urdu | Whisper | Stable |
+| Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Assamese | Each language's own script | IndicConformer (local), Whisper fallback | Beta |
+| Odia | Odia | IndicConformer (local) only | Beta |
+
+- **Use WhisperX Large-v3 in the model menu** for the Beta languages. HotScript then runs IndicConformer on your computer. The first time you use a language it downloads that language's model once (about 140 MB); after that, 4 minutes of speech takes a few seconds.
+- If the IndicConformer engine isn't installed, the first eight fall back to Whisper (slower and less accurate) and Odia stops with a message, because Whisper has no Odia model. **Settings → Local Transcription → Repair Environment** installs it.
+- The browser models can't transcribe Odia.
+- Tested on Google FLEURS read speech (4-minute clips): word error rate about 25% for Tamil, 29% for Telugu, 26% for Bengali and 34% for Odia, against 54–88% for Whisper large-v3. Expect more errors on noisy or fast speech, and please [report](https://github.com/itshotfix/HotScript/issues/new/choose) words it gets wrong.
+
 ## Download
 
 <div align="center">
@@ -90,6 +107,8 @@ npm run setup:transcription               # faster-whisper (lightweight)
 npm run setup:transcription -- --whisperx # WhisperX + wav2vec2 alignment
 ```
 
+Both also install [onnx-asr](https://github.com/istupakov/onnx-asr), which runs IndicConformer for the Beta Indian languages. Set `HOTSCRIPT_INDIC_ENGINE=whisper` to use Whisper for them instead (Odia always needs IndicConformer).
+
 Managed runtime locations:
 
 - **macOS:** `~/Library/Application Support/HotScript/whisperx/.venv/bin/python`
@@ -105,6 +124,7 @@ npm run lint
 npm run build      # production web build
 npm run dist       # unsigned desktop installers in dist/
 npm run test:hinglish
+npm run test:indic
 npm run test:duplicates
 npm run test:i18n
 ```
@@ -142,3 +162,5 @@ Required Notice: Copyright (c) 2026 Wassim Gharbi and Rescript contributors (htt
 Rescript, and therefore HotScript, is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, modify and share HotScript for **noncommercial purposes only**, and you must keep the license and the Required Notice above with any copy. Commercial use, including selling or redistributing the software for a fee, is not permitted. For commercial licensing of Rescript, contact its author. This is not an OSI-approved open-source license.
 
 HotScript's changes are released under the same license. Third-party libraries, speech models, fonts and icons keep their own licenses. See [UPSTREAM-LICENSING.md](UPSTREAM-LICENSING.md).
+
+The Beta Indian languages use [IndicConformer](https://github.com/AI4Bharat/IndicConformerASR) by AI4Bharat (MIT), in the ONNX conversions published by [OpenVoiceOS](https://huggingface.co/collections/OpenVoiceOS/stt-asr-onnx-nemo-conformer) (MIT), run with [onnx-asr](https://github.com/istupakov/onnx-asr) (MIT). The models are downloaded on first use and are not bundled.

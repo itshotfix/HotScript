@@ -32,6 +32,7 @@ export const zhCN: Record<MessageKey, string> = {
   "model.language": "语言",
   "model.transcriptLanguage": "转录语言",
   "language.indian": "印度语言",
+  "language.moreIndian": "更多印度语言",
   "language.international": "国际语言",
   "model.importTranscript": "导入转录文本",
   "upload.recentProjects": "最近项目",

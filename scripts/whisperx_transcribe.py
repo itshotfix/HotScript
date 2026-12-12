@@ -59,6 +59,13 @@ except ImportError:
 
 
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+# Any Brahmic Indian script (Devanagari through Malayalam).
+INDIC_SCRIPT_RE = re.compile(r"[\u0900-\u0D7F]")
+# Indian languages written in their own script (lib/languages.ts, scriptPolicy
+# "indic-native"). Whisper decodes them with their own language code.
+NATIVE_INDIC_MODES = frozenset({"bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"})
+# Whisper has no model for these: the Indian-language engine is the only decoder.
+INDIC_ONLY_MODES = frozenset({"or"})
 PROGRESS_ENABLED = False
 
 
@@ -426,6 +433,12 @@ def pick_align_language(seg_text: str, seg_lang: str, mode: str) -> str:
     if mode == "mr":
         if DEVANAGARI_RE.search(seg_text):
             return "mr"
+        return "en"
+    if mode in NATIVE_INDIC_MODES:
+        # Spoken English inside Tamil, Bengali… comes out in Latin script and
+        # aligns with the English model, like Latin segments in Hindi mode.
+        if INDIC_SCRIPT_RE.search(seg_text):
+            return mode
         return "en"
     if mode == "auto":
         if DEVANAGARI_RE.search(seg_text):
@@ -963,6 +976,70 @@ def run_faster_whisper_pipeline(
     return normalize_segments_nfc(segments_out), reported_lang, speech_segments, active_dev
 
 
+def try_indic_engine(
+    args: argparse.Namespace, mode: str, task: str, warnings_out: list[str]
+) -> dict[str, Any] | None:
+    """IndicConformer for native-script Indian languages; None means use Whisper."""
+    fallback = "" if mode in INDIC_ONLY_MODES else " Whisper was used instead, so accuracy is lower."
+    try:
+        import indic_engine  # sibling module in scripts/
+    except Exception as exc:  # pragma: no cover - packaging problem
+        warnings_out.append(f"Indian-language engine missing ({exc}).{fallback}")
+        return None
+    if not indic_engine.indic_engine_available():
+        warnings_out.append(
+            "The Indian-language engine (onnx-asr) is not installed in this Python environment."
+            f"{fallback} Re-run transcription setup to install it."
+        )
+        return None
+    try:
+        from faster_whisper.audio import decode_audio
+
+        audio = decode_audio(args.input_file, sampling_rate=SAMPLE_RATE)
+        started = _utc_now()
+        t0 = time.perf_counter()
+        segments, speech_segments, model_id = indic_engine.run_indic_pipeline(
+            audio,
+            mode,
+            lambda stage, msg, value=None, partial=None: emit_progress(stage, msg, value, partial),
+            warnings_out,
+        )
+    except Exception as exc:
+        warnings_out.append(f"Indian-language engine failed ({exc}).{fallback}")
+        return None
+    completed = _utc_now()
+    ms = round((time.perf_counter() - t0) * 1000)
+    word_count = sum(len(seg.get("words") or []) for seg in segments)
+    emit_progress("done", "Finalizing transcript…", 0.96)
+    return {
+        "engine": "indicconformer",
+        "mode": mode,
+        "task": task,
+        "language": mode,
+        "device": "cpu",
+        "model": model_id,
+        "segments": normalize_segments_nfc(segments),
+        "speech_segments": speech_segments,
+        "warnings": warnings_out,
+        "stage_timings": {
+            "speech_recognition": {
+                "startedAt": started,
+                "completedAt": completed,
+                "durationMs": ms,
+                "status": "ok",
+                "detail": f"indicconformer segments={len(segments)} words={word_count}",
+            },
+            "word_alignment": {
+                "startedAt": completed,
+                "completedAt": completed,
+                "durationMs": 0,
+                "status": "ok",
+                "detail": f"CTC token timestamps words={word_count}",
+            },
+        },
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="HotScript local WhisperX / faster-whisper runner")
     parser.add_argument("input_file", help="Path to WAV audio file")
@@ -1000,6 +1077,29 @@ def main() -> int:
             "WhisperX package is not installed in this Python environment; using faster-whisper."
         )
         selected_engine = "faster-whisper"
+
+    if mode in NATIVE_INDIC_MODES and (
+        mode in INDIC_ONLY_MODES or os.environ.get("HOTSCRIPT_INDIC_ENGINE", "indicconformer") != "whisper"
+    ):
+        payload = try_indic_engine(args, mode, task, warnings_out)
+        if payload is not None:
+            os.makedirs(os.path.dirname(os.path.abspath(args.output_json)), exist_ok=True)
+            with open(args.output_json, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh, ensure_ascii=False)
+            return 0
+        if mode in INDIC_ONLY_MODES:
+            reason = warnings_out[-1] if warnings_out else "Unknown error."
+            hint = (
+                ""
+                if "not installed" in reason
+                else " If this is the first time, check the internet connection: the model is downloaded once."
+            )
+            print(
+                f"This language can only be transcribed with the Indian-language engine "
+                f"(IndicConformer), and it could not run. {reason}{hint}",
+                file=sys.stderr,
+            )
+            return 3
 
     if selected_engine == "faster-whisper":
         rec_started = _utc_now()

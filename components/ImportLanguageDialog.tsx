@@ -5,12 +5,12 @@ import { ArrowRight, X } from "lucide-react";
 import {
   INDIAN_TRANSCRIPT_LANGUAGE_ORDER,
   INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER,
-  TRANSCRIPT_LANGUAGE_ORDER,
   TRANSCRIPT_LANGUAGES,
   type TranscriptLanguage,
 } from "@/lib/languages";
 import type { MediaKind } from "@/lib/media";
 import type { TranscriptSource } from "@/lib/source";
+import BetaBadge from "./BetaBadge";
 import LanguageGlyph from "./LanguageGlyph";
 import { useI18n } from "./I18nProvider";
 
@@ -22,6 +22,21 @@ interface ImportLanguageDialogProps {
   onCancel: () => void;
   onConfirm: (language: TranscriptLanguage) => void;
 }
+
+/** Full cards for the long-standing languages; the Beta ones sit as chips below. */
+const MAIN_INDIAN = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.filter(
+  (id) => !TRANSCRIPT_LANGUAGES[id].beta,
+);
+const BETA_INDIAN = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.filter(
+  (id) => TRANSCRIPT_LANGUAGES[id].beta,
+);
+/** Reading order of every option: main cards, Beta chips, international chips. */
+const OPTION_ORDER: TranscriptLanguage[] = [
+  ...MAIN_INDIAN,
+  ...BETA_INDIAN,
+  ...INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER,
+  "auto",
+];
 
 const COMPACT_DESCRIPTIONS: Partial<Record<TranscriptLanguage, string>> = {
   hinglish: "Hindi + English",
@@ -57,7 +72,11 @@ export default function ImportLanguageDialog({
       } else if (e.key === "Enter") {
         // Enter on Cancel / Close presses that button, not Start.
         const focused = document.activeElement as HTMLElement | null;
-        if (focused?.tagName === "BUTTON" && focused.getAttribute("role") !== "radio") return;
+        if (
+          focused?.tagName === "BUTTON" &&
+          focused.getAttribute("role") !== "radio"
+        )
+          return;
         e.preventDefault();
         onConfirm(selected);
       } else if (
@@ -66,15 +85,16 @@ export default function ImportLanguageDialog({
         e.key === "ArrowLeft" ||
         e.key === "ArrowUp"
       ) {
-        // Radio-group arrows walk the options in reading order: the Indian
-        // tiles (two per row, so up / down jump a row), then the chips.
+        // Radio-group arrows walk the options in reading order: the main
+        // Indian cards (two per row, so up / down jump a row), then the chips.
         e.preventDefault();
-        const order = TRANSCRIPT_LANGUAGE_ORDER;
+        const order = OPTION_ORDER;
         const i = order.indexOf(selected);
-        const inGrid = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.includes(selected);
+        const inGrid = MAIN_INDIAN.includes(selected);
         const vertical = e.key === "ArrowDown" || e.key === "ArrowUp";
         const size = vertical && inGrid ? 2 : 1;
-        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? size : -size;
+        const step =
+          e.key === "ArrowRight" || e.key === "ArrowDown" ? size : -size;
         const next = order[Math.min(order.length - 1, Math.max(0, i + step))];
         setSelected(next);
         optionRefs.current.get(next)?.focus();
@@ -83,6 +103,46 @@ export default function ImportLanguageDialog({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onCancel, onConfirm, selected]);
+
+  const renderChip = (id: TranscriptLanguage) => {
+    const info = TRANSCRIPT_LANGUAGES[id];
+    const isSelected = selected === id;
+    return (
+      <button
+        key={id}
+        ref={(el) => {
+          if (el) optionRefs.current.set(id, el);
+          else optionRefs.current.delete(id);
+        }}
+        type="button"
+        role="radio"
+        aria-checked={isSelected}
+        tabIndex={isSelected ? 0 : -1}
+        data-language-option={id}
+        title={info.description}
+        onClick={() => setSelected(id)}
+        onDoubleClick={() => onConfirm(id)}
+        className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border pl-1 pr-3 text-[12.5px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-neutral-100/30 ${
+          id === "auto" ? "ml-auto" : ""
+        } ${
+          isSelected
+            ? "border-neutral-950 bg-neutral-950 text-white dark:border-neutral-50 dark:bg-neutral-50 dark:text-neutral-950"
+            : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/60"
+        }`}
+      >
+        <LanguageGlyph
+          id={id}
+          size="sm"
+          className={
+            isSelected
+              ? "bg-white/15 dark:bg-neutral-950/10"
+              : "bg-neutral-100 dark:bg-neutral-800"
+          }
+        />
+        {info.shortLabel}
+      </button>
+    );
+  };
 
   return (
     <div
@@ -127,65 +187,10 @@ export default function ImportLanguageDialog({
             {t("language.indian")}
           </p>
           <div className="grid grid-cols-2 gap-2">
-          {INDIAN_TRANSCRIPT_LANGUAGE_ORDER.map((id) => {
-            const info = TRANSCRIPT_LANGUAGES[id];
-            const isSelected = selected === id;
-            const subtitle = COMPACT_DESCRIPTIONS[id] ?? info.description;
-            return (
-              <button
-                key={id}
-                ref={(el) => {
-                  if (el) optionRefs.current.set(id, el);
-                  else optionRefs.current.delete(id);
-                }}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                tabIndex={isSelected ? 0 : -1}
-                data-language-option={id}
-                onClick={() => setSelected(id)}
-                onDoubleClick={() => onConfirm(id)}
-                className={`flex min-h-[64px] cursor-pointer items-center gap-3 rounded-2xl border px-3 py-2.5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-neutral-100/30 ${
-                  isSelected
-                    ? "border-neutral-950 bg-neutral-950 text-white dark:border-neutral-50 dark:bg-neutral-50 dark:text-neutral-950"
-                    : "border-neutral-200 bg-white text-neutral-900 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/60"
-                }`}
-              >
-                <LanguageGlyph
-                  id={id}
-                  className={
-                    isSelected
-                      ? "bg-white/15 dark:bg-neutral-950/10"
-                      : "bg-neutral-100 dark:bg-neutral-800"
-                  }
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold leading-tight">
-                    {info.shortLabel}
-                  </span>
-                  <span
-                    className={`mt-0.5 block truncate text-[11px] ${
-                      isSelected
-                        ? "text-white/70 dark:text-neutral-950/60"
-                        : "text-neutral-500 dark:text-neutral-400"
-                    }`}
-                  >
-                    {subtitle}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-          </div>
-
-          <p className="mb-2 mt-5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
-            {t("language.international")}
-          </p>
-          {/* Smaller chips: the international list is the long tail. */}
-          <div className="flex flex-wrap gap-1.5">
-            {[...INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER, "auto" as const].map((id) => {
+            {MAIN_INDIAN.map((id) => {
               const info = TRANSCRIPT_LANGUAGES[id];
               const isSelected = selected === id;
+              const subtitle = COMPACT_DESCRIPTIONS[id] ?? info.description;
               return (
                 <button
                   key={id}
@@ -198,35 +203,63 @@ export default function ImportLanguageDialog({
                   aria-checked={isSelected}
                   tabIndex={isSelected ? 0 : -1}
                   data-language-option={id}
-                  title={info.description}
                   onClick={() => setSelected(id)}
                   onDoubleClick={() => onConfirm(id)}
-                  className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border pl-1 pr-3 text-[12.5px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-neutral-100/30 ${
-                    id === "auto" ? "ml-auto" : ""
-                  } ${
+                  className={`flex min-h-[64px] cursor-pointer items-center gap-3 rounded-2xl border px-3 py-2.5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-neutral-100/30 ${
                     isSelected
                       ? "border-neutral-950 bg-neutral-950 text-white dark:border-neutral-50 dark:bg-neutral-50 dark:text-neutral-950"
-                      : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/60"
+                      : "border-neutral-200 bg-white text-neutral-900 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800/60"
                   }`}
                 >
                   <LanguageGlyph
                     id={id}
-                    size="sm"
                     className={
                       isSelected
                         ? "bg-white/15 dark:bg-neutral-950/10"
                         : "bg-neutral-100 dark:bg-neutral-800"
                     }
                   />
-                  {info.shortLabel}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold leading-tight">
+                      {info.shortLabel}
+                    </span>
+                    <span
+                      className={`mt-0.5 block truncate text-[11px] ${
+                        isSelected
+                          ? "text-white/70 dark:text-neutral-950/60"
+                          : "text-neutral-500 dark:text-neutral-400"
+                      }`}
+                    >
+                      {subtitle}
+                    </span>
+                  </span>
                 </button>
               );
             })}
           </div>
+
+          <p className="mb-2 mt-4 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
+            {t("language.moreIndian")}
+            <BetaBadge />
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {BETA_INDIAN.map(renderChip)}
+          </div>
+
+          <p className="mb-2 mt-4 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
+            {t("language.international")}
+          </p>
+          {/* Smaller chips: the international list is the long tail. */}
+          <div className="flex flex-wrap gap-1.5">
+            {[...INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER, "auto" as const].map(
+              renderChip,
+            )}
+          </div>
         </div>
 
         <p className="px-6 pt-4 text-xs text-neutral-500 dark:text-neutral-400">
-          Original speech, no translation. Hinglish keeps Hindi in Devanagari and English words in Latin script.
+          Original speech, no translation. Hinglish keeps Hindi in Devanagari
+          and English words in Latin script.
         </p>
 
         {/* Secondary action first, primary last and rightmost (macOS order). */}

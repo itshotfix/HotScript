@@ -9,6 +9,7 @@
 import type { TranscriptLanguage } from "./languages";
 import { normalizeUnicodeNFC } from "./unicode";
 import { convertUrduTokenToDevanagari, hasUrduScript } from "./urduToDevanagari";
+import { brahmicToDevanagari, NON_DEVANAGARI_INDIC_RE } from "./indicScripts";
 
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
 
@@ -105,11 +106,14 @@ const RAW_INCOMPLETE_TRAILING_WORDS: readonly string[] = [
 const DEVA_VOWELS: Record<string, string> = {
   "अ": "a", "आ": "aa", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u",
   "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऑ": "o", "ऍ": "e",
+  // Short e / o, reached by folding Dravidian scripts onto Devanagari.
+  "ऎ": "e", "ऒ": "o", "ऌ": "li",
 };
 
 const DEVA_MATRAS: Record<string, string> = {
   "ा": "aa", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "ृ": "ri",
   "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o", "ॅ": "e",
+  "ॆ": "e", "ॊ": "o", "ॢ": "li",
 };
 
 const DEVA_CONSONANTS: Record<string, string> = {
@@ -122,6 +126,8 @@ const DEVA_CONSONANTS: Record<string, string> = {
   "श": "sh", "ष": "sh", "स": "s", "ह": "h",
   // Precomposed nukta forms
   "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh", "फ़": "f", "य़": "y",
+  // Dravidian / Marathi letters (Tamil ன ற ழ, Marathi and Dravidian ळ).
+  "ऩ": "n", "ऱ": "r", "ळ": "l", "ऴ": "l",
 };
 
 const HALANT = "\u094D";
@@ -241,6 +247,11 @@ export function canonicalizePhoneticToken(rawToken: string): string {
         ? converted.text
         : normalizeArabicScript(core);
   }
+  // Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam
+  // fold onto Devanagari by Unicode block offset, then share its phonetic path.
+  if (NON_DEVANAGARI_INDIC_RE.test(source)) {
+    source = brahmicToDevanagari(source);
+  }
   const isDeva = DEVANAGARI_RE.test(source);
   let text = isDeva ? transliterateDevanagariToPhonetic(source) : foldLatinDiacritics(source);
 
@@ -248,8 +259,8 @@ export function canonicalizePhoneticToken(rawToken: string): string {
   text = text.replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "");
   if (!text) return "";
 
-  // If pure non-Devanagari Indic script (Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi),
-  // keep NFC normalized script form directly without damaging characters.
+  // Anything still outside Latin (Arabic letters the Urdu lexicon couldn't
+  // convert, rare Indic signs) keeps its NFC script form unchanged.
   if (/[^\u0000-\u024F]/.test(text)) {
     return text;
   }
@@ -313,7 +324,12 @@ export interface CanonicalWordPiece {
 
 /** True for pieces whose canonical tokens are phonetic forms of an Indic script. */
 export function isIndicPhoneticPiece(piece: Pick<CanonicalWordPiece, "script">): boolean {
-  return piece.script === "Devanagari" || piece.script === "Mixed" || piece.script === "Urdu";
+  return (
+    piece.script === "Devanagari" ||
+    piece.script === "Mixed" ||
+    piece.script === "Urdu" ||
+    piece.script === "OtherIndic"
+  );
 }
 
 // Latin . ! ?, Devanagari danda, Urdu full stop / question mark, CJK full-width marks.
@@ -408,9 +424,15 @@ export function stringSimilarity(a: string, b: string): number {
   return 1 - dist / Math.max(la, lb);
 }
 
+const VOWEL_START_RE = /^[aeiou]/;
+
 export function tokensRoughlyEqual(a: string, b: string): boolean {
   if (a === b) return true;
   if (Math.min(a.length, b.length) < 3) return false;
+  // Deictic vowel prefixes change meaning, not spelling: Kannada/Tamil/
+  // Telugu "idu/adu/edu" (this/that/which), Hindi "iska/uska", Bengali
+  // "eta/ota". Words that differ in their opening vowel are different words.
+  if (a[0] !== b[0] && VOWEL_START_RE.test(a) && VOWEL_START_RE.test(b)) return false;
   return stringSimilarity(a, b) >= 0.78;
 }
 
@@ -443,7 +465,9 @@ export const INCOMPLETE_TRAILING_WORDS: ReadonlySet<string> = buildCanonicalSet(
 // is a content word in another (German "das" vs Hindi "दस" = "ten").
 // ---------------------------------------------------------------------------
 
-type ProfileLang = "es" | "fr" | "de" | "pt" | "sv" | "mr" | "ur" | "zh";
+type ProfileLang =
+  | "es" | "fr" | "de" | "pt" | "sv" | "mr" | "ur" | "zh"
+  | "bn" | "ta" | "te" | "kn" | "ml" | "gu" | "pa" | "as" | "or";
 
 const EXTRA_STOPWORDS: Record<ProfileLang, readonly string[]> = {
   es: ["el", "la", "los", "las", "un", "una", "unos", "unas", "lo", "al", "del", "de", "y", "e", "o", "u", "que", "en", "con", "por", "para", "es", "son", "era", "fue", "ser", "estar", "esta", "este", "esto", "eso", "ese", "esa", "mi", "mis", "tu", "tus", "su", "sus", "yo", "nos", "les", "le", "se", "me", "te", "muy", "mas", "pero", "como", "ya", "no", "si", "hay", "voy", "vamos", "va"],
@@ -454,6 +478,17 @@ const EXTRA_STOPWORDS: Record<ProfileLang, readonly string[]> = {
   mr: ["आहे", "आहेत", "होता", "होती", "होते", "आणि", "व", "हे", "ही", "हा", "तो", "ती", "ते", "मी", "तू", "आम्ही", "तुम्ही", "आपण", "ला", "ना", "ने", "चा", "ची", "चे", "च्या", "मध्ये", "पण", "किंवा", "की", "तर", "नाही", "म्हणून", "काय", "एक", "तर", "पण", "सुद्धा", "पण", "हो", "जे", "जो", "जी"],
   ur: ["ہے", "ہیں", "تھا", "تھی", "تھے", "کا", "کی", "کے", "کو", "سے", "میں", "پر", "اور", "یا", "یہ", "وہ", "تو", "بھی", "نہیں", "کہ", "ہم", "آپ", "تم", "ہو", "کر", "گا", "گی", "گے", "ایک", "جو", "اب", "آج"],
   zh: ["的", "了", "是", "我", "你", "他", "她", "它", "们", "在", "和", "就", "也", "都", "这", "那", "一", "个", "有", "不", "吧", "吗", "呢", "啊", "把", "给", "跟", "很", "会", "要", "说", "着", "过", "还", "又", "到", "对", "让", "被", "从"],
+  // Starter lists for native-script Indian languages: written without a
+  // published source and NOT yet checked by native speakers (keep small).
+  bn: ["আমি", "তুমি", "আপনি", "সে", "আমরা", "তোমরা", "ও", "এবং", "আর", "কিন্তু", "বা", "যে", "এই", "সেই", "ওই", "এটা", "সেটা", "হয়", "হচ্ছে", "ছিল", "আছে", "না", "নয়", "তো", "কি", "কী", "একটা", "একটি", "এর", "কে", "থেকে", "দিয়ে", "জন্য", "মধ্যে"],
+  ta: ["நான்", "நீ", "நீங்க", "நீங்கள்", "அவன்", "அவள்", "அவர்", "நாம்", "நாங்க", "இது", "அது", "இந்த", "அந்த", "ஒரு", "மற்றும்", "ஆனா", "ஆனால்", "என்று", "இல்லை", "தான்", "கூட", "எல்லாம்", "இருக்கு"],
+  te: ["నేను", "నువ్వు", "మీరు", "అతను", "ఆమె", "మనం", "మేము", "ఇది", "అది", "ఈ", "ఆ", "ఒక", "మరియు", "కానీ", "అని", "లేదు", "కూడా", "ఉంది", "ఉన్నాయి", "చాలా", "నా", "మీ"],
+  kn: ["ನಾನು", "ನೀನು", "ನೀವು", "ಅವನು", "ಅವಳು", "ಅವರು", "ನಾವು", "ಇದು", "ಅದು", "ಈ", "ಆ", "ಒಂದು", "ಮತ್ತು", "ಆದರೆ", "ಅಂತ", "ಇಲ್ಲ", "ಕೂಡ", "ಇದೆ", "ತುಂಬಾ", "ನನ್ನ", "ನಿಮ್ಮ"],
+  ml: ["ഞാൻ", "നീ", "നിങ്ങൾ", "അവൻ", "അവൾ", "അവർ", "നമ്മൾ", "ഞങ്ങൾ", "ഇത്", "അത്", "ഈ", "ആ", "ഒരു", "പക്ഷേ", "എന്ന്", "ഇല്ല", "ആണ്", "ഉണ്ട്", "എന്റെ", "നിങ്ങളുടെ", "വളരെ"],
+  gu: ["હું", "તું", "તમે", "તે", "અમે", "આપણે", "આ", "એ", "એક", "અને", "પણ", "કે", "છે", "હતું", "હતો", "હતી", "નથી", "ના", "મારું", "તમારું", "માં", "થી", "નો", "ની", "નું", "ને", "તો"],
+  pa: ["ਮੈਂ", "ਤੂੰ", "ਤੁਸੀਂ", "ਉਹ", "ਅਸੀਂ", "ਇਹ", "ਇੱਕ", "ਅਤੇ", "ਤੇ", "ਪਰ", "ਕਿ", "ਹੈ", "ਹਨ", "ਸੀ", "ਨਹੀਂ", "ਦਾ", "ਦੀ", "ਦੇ", "ਨੂੰ", "ਤੋਂ", "ਵਿੱਚ", "ਮੇਰਾ", "ਤੁਹਾਡਾ", "ਵੀ", "ਤਾਂ"],
+  as: ["মই", "তুমি", "আপুনি", "সি", "তাই", "আমি", "এইটো", "সেইটো", "এই", "সেই", "এটা", "আৰু", "কিন্তু", "যে", "আছে", "আছিল", "নাই", "নহয়", "মোৰ", "আপোনাৰ", "ত", "পৰা", "বাবে"],
+  or: ["ମୁଁ", "ତୁମେ", "ଆପଣ", "ସେ", "ଆମେ", "ଏହି", "ସେହି", "ଏକ", "ଏବଂ", "ଓ", "କିନ୍ତୁ", "ଯେ", "ଅଛି", "ନାହିଁ", "ମୋର", "ଆପଣଙ୍କ", "ରେ", "ରୁ", "ପାଇଁ"],
 };
 
 const EXTRA_INCOMPLETE_TRAILING: Record<ProfileLang, readonly string[]> = {
@@ -465,6 +500,17 @@ const EXTRA_INCOMPLETE_TRAILING: Record<ProfileLang, readonly string[]> = {
   mr: ["आणि", "की", "ला", "चा", "ची", "चे", "च्या", "मध्ये", "पण", "तर", "एक", "माझा", "माझी", "माझे", "कारण"],
   ur: ["اور", "کہ", "کا", "کی", "کے", "کو", "سے", "میں", "پر", "ایک", "میرا", "میری", "کیونکہ", "اگر"],
   zh: ["的", "和", "在", "是", "把", "给", "跟", "就", "我", "因为", "所以", "如果", "一个", "这个", "那个"],
+  // Starter lists for native-script Indian languages: written without a
+  // published source and NOT yet checked by native speakers (keep small).
+  bn: ["এবং", "আর", "কিন্তু", "যে", "এর", "কে", "থেকে", "জন্য", "একটা", "আমার", "কারণ"],
+  ta: ["ஒரு", "இந்த", "அந்த", "மற்றும்", "ஆனா", "என்று", "என்", "உங்க", "ஏன்னா"],
+  te: ["ఒక", "ఈ", "ఆ", "మరియు", "కానీ", "అని", "నా", "మీ", "ఎందుకంటే"],
+  kn: ["ಒಂದು", "ಈ", "ಆ", "ಮತ್ತು", "ಆದರೆ", "ನನ್ನ", "ನಿಮ್ಮ", "ಯಾಕಂದ್ರೆ"],
+  ml: ["ഒരു", "ഈ", "ആ", "പക്ഷേ", "എന്റെ", "നിങ്ങളുടെ", "കാരണം"],
+  gu: ["અને", "કે", "એક", "મારું", "તમારું", "માં", "નો", "ની", "નું", "ને", "કારણ"],
+  pa: ["ਅਤੇ", "ਕਿ", "ਇੱਕ", "ਦਾ", "ਦੀ", "ਦੇ", "ਨੂੰ", "ਤੋਂ", "ਵਿੱਚ", "ਮੇਰਾ", "ਕਿਉਂਕਿ"],
+  as: ["আৰু", "কিন্তু", "যে", "এটা", "মোৰ", "আপোনাৰ", "কাৰণ"],
+  or: ["ଏବଂ", "ଓ", "କିନ୍ତୁ", "ଯେ", "ଏକ", "ମୋର", "ଆପଣଙ୍କ", "କାରଣ"],
 };
 
 const BASE_CLAUSE_JOINERS = ["and", "or", "aur", "but", "then", "phir", "fir", "lekin", "ya", "so"];
@@ -477,6 +523,17 @@ const EXTRA_CLAUSE_JOINERS: Record<ProfileLang, readonly string[]> = {
   mr: ["आणि", "व", "पण", "किंवा", "मग", "नंतर"],
   ur: ["اور", "یا", "لیکن", "پھر", "مگر"],
   zh: ["和", "然后", "但是", "还有", "或者", "而且", "所以"],
+  // Starter lists for native-script Indian languages: written without a
+  // published source and NOT yet checked by native speakers (keep small).
+  bn: ["এবং", "আর", "কিন্তু", "তারপর", "তখন", "বা"],
+  ta: ["மற்றும்", "ஆனா", "ஆனால்", "அப்புறம்", "பிறகு"],
+  te: ["మరియు", "కానీ", "తర్వాత", "లేదా"],
+  kn: ["ಮತ್ತು", "ಆದರೆ", "ಆಮೇಲೆ", "ಅಥವಾ"],
+  ml: ["പക്ഷേ", "പിന്നെ", "അല്ലെങ്കിൽ", "എന്നിട്ട്"],
+  gu: ["અને", "પણ", "પછી", "અથવા"],
+  pa: ["ਅਤੇ", "ਤੇ", "ਪਰ", "ਫਿਰ", "ਜਾਂ"],
+  as: ["আৰু", "কিন্তু", "তাৰপিছত", "নাইবা"],
+  or: ["ଏବଂ", "ଓ", "କିନ୍ତୁ", "ତାପରେ", "କିମ୍ବା"],
 };
 
 /**
@@ -494,6 +551,17 @@ const EXTRA_CORRECTION_MARKERS: Record<ProfileLang, readonly string[]> = {
   mr: ["नाही", "सॉरी", "म्हणजे", "चुकलं", "चुकले"],
   ur: ["نہیں", "سوری", "مطلب", "یعنی", "غلط"],
   zh: ["不对", "不是", "我是说", "应该是", "对不起", "说错了"],
+  // Starter lists for native-script Indian languages: written without a
+  // published source and NOT yet checked by native speakers (keep small).
+  bn: ["না", "সরি", "মানে", "ভুল"],
+  ta: ["இல்ல", "இல்லை", "சாரி", "அதாவது", "தப்பு"],
+  te: ["కాదు", "లేదు", "సారీ", "అంటే", "తప్పు"],
+  kn: ["ಇಲ್ಲ", "ಅಲ್ಲ", "ಸಾರಿ", "ಅಂದ್ರೆ", "ತಪ್ಪು"],
+  ml: ["അല്ല", "ഇല്ല", "സോറി", "അതായത്", "തെറ്റി"],
+  gu: ["ના", "નહીં", "સોરી", "એટલે", "ખોટું"],
+  pa: ["ਨਹੀਂ", "ਸੌਰੀ", "ਮਤਲਬ", "ਗਲਤ"],
+  as: ["নহয়", "নাই", "ছৰী", "মানে", "ভুল"],
+  or: ["ନା", "ନାହିଁ", "ସରି", "ମାନେ", "ଭୁଲ"],
 };
 
 export interface DuplicateLanguageProfile {
@@ -523,6 +591,16 @@ function extrasFor(language: TranscriptLanguage): ProfileLang[] {
     case "sv":
     case "zh":
       return [language];
+    case "bn":
+    case "ta":
+    case "te":
+    case "kn":
+    case "ml":
+    case "gu":
+    case "pa":
+    case "as":
+    case "or":
+      return [language];
     case "auto":
     default:
       return ["es", "fr", "de", "pt", "sv", "mr", "ur", "zh"];
@@ -540,7 +618,9 @@ export function getDuplicateLanguageProfile(
   const extras = extrasFor(language);
   // Hindi function words collide with words of other languages once
   // canonicalized ("app" = "aap", "das" = "दस"), so only Indic-language and
-  // mixed/auto transcripts use them.
+  // mixed/auto transcripts use them. Native-script Indian languages (bn, ta,
+  // te, kn, ml, gu, pa, as) fold to the same phonetic keys, so they take the
+  // English base (spoken English is common there) plus their own list only.
   const indic = ["hinglish", "hi", "mr", "ur", "auto"].includes(language);
   const collect = (base: readonly string[], table: Record<ProfileLang, readonly string[]>) =>
     buildCanonicalSet([...base, ...extras.flatMap((l) => table[l])]);

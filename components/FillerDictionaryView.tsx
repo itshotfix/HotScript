@@ -15,6 +15,7 @@ import {
   CUSTOM_FILLER_LANGUAGES,
   addCustomFiller,
   createCustomFillerEntry,
+  customFillerLanguageForTranscript,
   formatScopeLabel,
   loadCustomFillers,
   removeCustomFiller,
@@ -48,16 +49,9 @@ export default function FillerDictionaryView() {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"personal" | "builtin">("personal");
 
+  const scopedLang = customFillerLanguageForTranscript(transcriptLanguage);
   const defaultLang: CustomFillerLanguage =
-    transcriptLanguage === "hi"
-      ? "hi"
-      : transcriptLanguage === "mr"
-        ? "mr"
-        : transcriptLanguage === "ur"
-          ? "ur"
-          : transcriptLanguage === "en"
-            ? "en"
-            : "hinglish";
+    scopedLang && scopedLang !== "other" ? scopedLang : "hinglish";
 
   const [exprInput, setExprInput] = useState("");
   const [langInput, setLangInput] = useState<CustomFillerLanguage>(defaultLang);

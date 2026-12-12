@@ -25,10 +25,11 @@
     "test:speed": "tsx tests/speed-test.ts",
     "test:audio-gaps": "tsx tests/audio-gaps-test.ts",
     "test:loanwords": "tsx tests/loanwords-test.ts",
+    "test:indic": "tsx tests/indic-languages-test.ts && tsx tests/languages-test.ts && tsx tests/duplicate-takes-multilingual-test.ts",
     "test:ffmpeg": "tsx tests/ffmpeg-watchdog-test.ts && tsx tests/ffmpeg-core-test.ts && tsx tests/sab-fallback-test.ts && tsx tests/export-args-test.ts && tsx tests/native-ffmpeg-test.ts",
     "test:isolation": "tsx tests/sab-fallback-test.ts && tsx tests/browser-isolation-e2e-test.ts",
     "test:transcription-runtime": "tsx tests/transcription-runtime-test.ts",
-    "test:rescue": "python3 tests/whisperx_rescue_test.py",
+    "test:rescue": "python3 tests/whisperx_rescue_test.py && python3 tests/indic_engine_test.py",
     "setup:transcription": "node scripts/setup-transcription.mjs",
     "postinstall": "patch-package && node scripts/copy-assets.mjs",
     "build:electron": "node scripts/build-electron.mjs",
@@ -120,6 +121,7 @@
         "to": "transcription",
         "filter": [
           "whisperx_transcribe.py",
+          "indic_engine.py",
           "requirements-transcription.txt",
           "setup-transcription.mjs"
         ]

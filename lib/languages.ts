@@ -1,3 +1,5 @@
+import type { IndicScript } from "./indicScripts";
+
 export type TranscriptLanguage =
   | "hinglish"
   | "hi"
@@ -10,7 +12,20 @@ export type TranscriptLanguage =
   | "de"
   | "pt"
   | "zh"
-  | "sv";
+  | "sv"
+  // Indian languages in their own (non-Devanagari) scripts (Beta). The local
+  // runtime decodes them with IndicConformer, falling back to Whisper.
+  | "bn"
+  | "ta"
+  | "te"
+  | "kn"
+  | "ml"
+  | "gu"
+  | "pa"
+  | "as"
+  // Odia: Whisper has no Odia, so it decodes only with the Indian-language
+  // engine (IndicConformer) on the local Python runtime.
+  | "or";
 
 export type ScriptPolicy =
   | "hinglish"
@@ -18,6 +33,7 @@ export type ScriptPolicy =
   | "urdu"
   | "latin"
   | "cjk"
+  | "indic-native"
   | "auto";
 
 export interface TranscriptLanguageInfo {
@@ -42,6 +58,12 @@ export interface TranscriptLanguageInfo {
   /** Where the language is listed: Indian languages lead, the rest are
    *  "International languages", and auto-detect stands apart. */
   group: "indian" | "international" | "detect";
+  /** Native script for Indian languages written outside Devanagari/Urdu. */
+  script?: IndicScript;
+  /** Shown as Beta: word lists are unreviewed starters. */
+  beta?: boolean;
+  /** Only the local Indian-language engine can transcribe it (no Whisper fallback). */
+  indicEngineOnly?: boolean;
 }
 
 const LANGUAGE_STORAGE_KEY = "hotscript.transcript-language";
@@ -113,6 +135,133 @@ export const TRANSCRIPT_LANGUAGES: Record<
     scriptPolicy: "urdu",
     supportsCodeSwitching: true,
     group: "indian",
+  },
+  bn: {
+    label: "Bengali",
+    nativeLabel: "বাংলা (Bengali)",
+    shortLabel: "Bengali",
+    glyph: "বা",
+    code: "BN",
+    description: "Bengali speech in Bengali script (Beta).",
+    whisperLanguage: "bn",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Bengali",
+    beta: true,
+  },
+  ta: {
+    label: "Tamil",
+    nativeLabel: "தமிழ் (Tamil)",
+    shortLabel: "Tamil",
+    glyph: "த",
+    code: "TA",
+    description: "Tamil speech in Tamil script (Beta).",
+    whisperLanguage: "ta",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Tamil",
+    beta: true,
+  },
+  te: {
+    label: "Telugu",
+    nativeLabel: "తెలుగు (Telugu)",
+    shortLabel: "Telugu",
+    glyph: "తె",
+    code: "TE",
+    description: "Telugu speech in Telugu script (Beta).",
+    whisperLanguage: "te",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Telugu",
+    beta: true,
+  },
+  kn: {
+    label: "Kannada",
+    nativeLabel: "ಕನ್ನಡ (Kannada)",
+    shortLabel: "Kannada",
+    glyph: "ಕ",
+    code: "KN",
+    description: "Kannada speech in Kannada script (Beta).",
+    whisperLanguage: "kn",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Kannada",
+    beta: true,
+  },
+  ml: {
+    label: "Malayalam",
+    nativeLabel: "മലയാളം (Malayalam)",
+    shortLabel: "Malayalam",
+    glyph: "മ",
+    code: "ML",
+    description: "Malayalam speech in Malayalam script (Beta).",
+    whisperLanguage: "ml",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Malayalam",
+    beta: true,
+  },
+  gu: {
+    label: "Gujarati",
+    nativeLabel: "ગુજરાતી (Gujarati)",
+    shortLabel: "Gujarati",
+    glyph: "ગુ",
+    code: "GU",
+    description: "Gujarati speech in Gujarati script (Beta).",
+    whisperLanguage: "gu",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Gujarati",
+    beta: true,
+  },
+  pa: {
+    label: "Punjabi",
+    nativeLabel: "ਪੰਜਾਬੀ (Punjabi)",
+    shortLabel: "Punjabi",
+    glyph: "ਪੰ",
+    code: "PA",
+    description: "Punjabi speech in Gurmukhi script (Beta).",
+    whisperLanguage: "pa",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Gurmukhi",
+    beta: true,
+  },
+  as: {
+    label: "Assamese",
+    nativeLabel: "অসমীয়া (Assamese)",
+    shortLabel: "Assamese",
+    glyph: "অ",
+    code: "AS",
+    description: "Assamese speech in Assamese (Bengali-Assamese) script (Beta).",
+    whisperLanguage: "as",
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Bengali",
+    beta: true,
+  },
+  or: {
+    label: "Odia",
+    nativeLabel: "ଓଡ଼ିଆ (Odia)",
+    shortLabel: "Odia",
+    glyph: "ଓ",
+    code: "OR",
+    description: "Odia speech in Odia script (Beta). Needs the local transcription engine.",
+    whisperLanguage: null,
+    scriptPolicy: "indic-native",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Odia",
+    beta: true,
+    indicEngineOnly: true,
   },
   auto: {
     label: "Auto Detect",
@@ -207,6 +356,15 @@ export const INDIAN_TRANSCRIPT_LANGUAGE_ORDER: TranscriptLanguage[] = [
   "hi",
   "mr",
   "ur",
+  "bn",
+  "ta",
+  "te",
+  "kn",
+  "ml",
+  "gu",
+  "pa",
+  "as",
+  "or",
 ];
 
 /** Everything else, grouped under "International languages". */
@@ -233,6 +391,16 @@ export function isTranscriptLanguage(
     typeof value === "string" &&
     Object.prototype.hasOwnProperty.call(TRANSCRIPT_LANGUAGES, value)
   );
+}
+
+/** True when only the local Indian-language engine can transcribe this language. */
+export function requiresIndicEngine(language: TranscriptLanguage): boolean {
+  return TRANSCRIPT_LANGUAGES[language].indicEngineOnly === true;
+}
+
+/** Shown when a language that needs the local Indian-language engine is sent elsewhere. */
+export function INDIC_ENGINE_ONLY_MESSAGE(label: string): string {
+  return `${label} can only be transcribed with HotScript's local transcription engine (WhisperX Large-v3). Select it in the model menu and try again.`;
 }
 
 /** Map a UI language mode to the Whisper decoder language (undefined = auto). */
