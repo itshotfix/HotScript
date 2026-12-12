@@ -169,4 +169,35 @@ try:
 finally:
     wx.try_indic_engine, sys.argv, sys.stderr = _orig_try, _orig_argv, _orig_err
 
+# Apple GPU (MPS) is picked only on Apple Silicon with a CTranslate2 that has it,
+# only for "auto"/"mps", and never overrides CUDA or an explicit "cpu".
+_orig = (wx.sys.platform, wx.platform.machine, getattr(wx.ctranslate2, "get_supported_compute_types", None), os.environ.get("HOTSCRIPT_WHISPER_MPS"))
+try:
+    os.environ.pop("HOTSCRIPT_WHISPER_MPS", None)
+    wx.sys.platform, wx.platform.machine = "darwin", lambda: "arm64"
+    wx.ctranslate2.get_supported_compute_types = lambda dev: {"float16", "float32"} if dev == "mps" else {"int8"}
+    assert wx.resolve_fw_device("auto", "cpu") == "mps"
+    assert wx.resolve_fw_device("mps", "cpu") == "mps"
+    assert wx.resolve_fw_device("cpu", "cpu") == "cpu"
+    assert wx.resolve_fw_device("auto", "cuda") == "cuda"
+    os.environ["HOTSCRIPT_WHISPER_MPS"] = "0"
+    assert wx.resolve_fw_device("auto", "cpu") == "cpu"
+    os.environ.pop("HOTSCRIPT_WHISPER_MPS")
+    def _no_mps(dev):
+        raise ValueError("unsupported device mps")
+    wx.ctranslate2.get_supported_compute_types = _no_mps  # older CTranslate2
+    assert wx.resolve_fw_device("auto", "cpu") == "cpu"
+    wx.ctranslate2.get_supported_compute_types = lambda dev: {"float16"}
+    for plat, mach in (("darwin", "x86_64"), ("linux", "aarch64"), ("win32", "AMD64")):
+        wx.sys.platform, wx.platform.machine = plat, (lambda m=mach: m)
+        assert wx.resolve_fw_device("auto", "cpu") == "cpu", plat
+finally:
+    wx.sys.platform, wx.platform.machine = _orig[0], _orig[1]
+    if _orig[2] is None:
+        del wx.ctranslate2.get_supported_compute_types
+    else:
+        wx.ctranslate2.get_supported_compute_types = _orig[2]
+    if _orig[3] is not None:
+        os.environ["HOTSCRIPT_WHISPER_MPS"] = _orig[3]
+
 print("ALL WHISPERX RESCUE TESTS PASSED")

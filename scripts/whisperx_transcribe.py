@@ -807,6 +807,39 @@ def make_slice_transcriber(
     return transcribe_slice
 
 
+def _ct2_mps_usable() -> bool:
+    """True on Apple Silicon when CTranslate2 ships its Metal (MPS) backend.
+
+    CTranslate2 >= 4.7 on macOS arm64 runs Whisper on the Apple GPU; older
+    builds, Intel Macs, Windows and Linux report no "mps" device and stay on
+    their usual path. HOTSCRIPT_WHISPER_MPS=0 opts out.
+    """
+    if os.environ.get("HOTSCRIPT_WHISPER_MPS", "1") == "0":
+        return False
+    if sys.platform != "darwin" or platform.machine() != "arm64":
+        return False
+    try:
+        return "float16" in ctranslate2.get_supported_compute_types("mps")
+    except Exception:
+        return False
+
+
+def resolve_fw_device(requested: str, asr_device: str) -> str:
+    """faster-whisper device: the Apple GPU when asked for ("auto", "mps") and usable."""
+    if asr_device == "cpu" and requested in ("auto", "mps") and _ct2_mps_usable():
+        return "mps"
+    return asr_device
+
+
+# Batched decoding (HOTSCRIPT_WHISPER_BATCHED=1) sends several VAD chunks
+# through the model at once: 2-3x faster again, but on real Hinglish clips it
+# dropped some back-to-back retakes that sequential decoding keeps (IMG_9843),
+# and duplicate-take cutting depends on those. So it is opt-in. Chunks must
+# stay short: at 30 s the batched decoder dropped whole stretches of speech.
+FW_BATCH_CHUNK_S = int(os.environ.get("HOTSCRIPT_WHISPER_CHUNK_S", "10"))
+FW_BATCH_SIZE = {"cuda": 16, "mps": 8, "cpu": 8}
+
+
 def run_faster_whisper_pipeline(
     input_file: str,
     model_name: str,
@@ -816,156 +849,190 @@ def run_faster_whisper_pipeline(
     cpu_threads: int,
     warnings_out: list[str],
 ) -> tuple[list[dict[str, Any]], str, list[list[float]], str]:
-    """Cross-platform faster-whisper transcription with word timestamps + VAD."""
+    """Cross-platform faster-whisper transcription with word timestamps + VAD.
+
+    Runs on CUDA, the Apple GPU (MPS) or the CPU. Any failure on a GPU, while
+    loading or mid-decode, falls back to a fresh CPU pass.
+    """
     whisper_lang = resolve_mode_language(mode)
     initial_prompt = PROMPTS.get(mode)
     cpu_beam = int(os.environ.get("HOTSCRIPT_WHISPERX_CPU_BEAM_SIZE", "1"))
+    batched = os.environ.get("HOTSCRIPT_WHISPER_BATCHED", "0") == "1"
 
-    def load_fw(target_dev: str) -> tuple[WhisperModel, str]:
-        compute_candidates = (
-            ["float16", "int8_float16"] if target_dev == "cuda" else ["int8", "float32"]
-        )
+    def load_fw(target_dev: str) -> WhisperModel:
+        compute_candidates = {
+            "cuda": ["float16", "int8_float16"],
+            "mps": ["float16", "float32"],
+        }.get(target_dev, ["int8", "float32"])
         last_exc: Exception | None = None
         for ct in compute_candidates:
             for cached_only in (True, False):
                 try:
-                    return (
-                        WhisperModel(
-                            model_name,
-                            device=target_dev,
-                            compute_type=ct,
-                            cpu_threads=cpu_threads,
-                            local_files_only=cached_only,
-                        ),
-                        target_dev,
+                    return WhisperModel(
+                        model_name,
+                        device=target_dev,
+                        compute_type=ct,
+                        cpu_threads=cpu_threads,
+                        local_files_only=cached_only,
                     )
                 except Exception as exc:
                     last_exc = exc
         raise last_exc or RuntimeError(f"Unable to load faster-whisper model on {target_dev}")
 
-    dev_label = (
-        "Apple Silicon CPU"
-        if asr_device == "cpu" and sys.platform == "darwin" and platform.machine() == "arm64"
-        else asr_device.upper()
-    )
-    emit_progress("loading", f"Loading Faster-Whisper {model_name} ({dev_label})…", 0.10)
+    def dev_label(dev: str) -> str:
+        if dev == "mps":
+            return "Apple GPU"
+        if dev == "cpu" and sys.platform == "darwin" and platform.machine() == "arm64":
+            return "Apple Silicon CPU"
+        return dev.upper()
 
-    active_dev = asr_device
-    try:
-        fw_model, active_dev = load_fw(asr_device)
-    except Exception as cuda_exc:
-        if asr_device == "cuda":
-            warnings_out.append(f"CUDA execution fell back to CPU: {cuda_exc}")
-            emit_progress("loading", f"Retrying Faster-Whisper {model_name} on CPU…", 0.14)
-            fw_model, active_dev = load_fw("cpu")
-        else:
-            raise
+    def decode_beam(dev: str) -> int:
+        # The Apple GPU is closer to a fast CPU than to CUDA: keep greedy decoding.
+        return max(1, min(beam_size, cpu_beam)) if dev in ("cpu", "mps") else max(1, beam_size)
 
-    eff_beam = max(1, min(beam_size, cpu_beam)) if active_dev == "cpu" else max(1, beam_size)
-    cpu_decode_opts: dict[str, Any] = (
-        {
-            "best_of": 1,
-            "temperature": (0.0, 0.2),
-            "vad_parameters": {"max_speech_duration_s": 15},
+    def run_pass(
+        fw_model: WhisperModel, dev: str
+    ) -> tuple[list[dict[str, Any]], list[list[float]], str]:
+        eff_beam = decode_beam(dev)
+        common: dict[str, Any] = {
+            "task": "transcribe",
+            "beam_size": eff_beam,
+            "word_timestamps": True,
+            "vad_filter": True,
+            "condition_on_previous_text": False,
         }
-        if active_dev == "cpu"
-        else {}
-    )
-    emit_progress("transcribe", "Transcribing speech with word timestamps…", 0.22)
+        if batched:
+            from faster_whisper import BatchedInferencePipeline
 
-    raw_segments, info = fw_model.transcribe(
-        input_file,
-        language=whisper_lang,
-        task="transcribe",
-        beam_size=eff_beam,
-        word_timestamps=True,
-        vad_filter=True,
-        condition_on_previous_text=False,
-        initial_prompt=initial_prompt,
-        **cpu_decode_opts,
-    )
+            pipeline = BatchedInferencePipeline(model=fw_model)
 
-    total_duration = float(getattr(info, "duration", 0.0) or 0.0)
-    reported_lang = str(getattr(info, "language", None) or whisper_lang or "auto")
-    if mode == "auto" and reported_lang == "ur":
-        top_prob = float(getattr(info, "language_probability", 1.0) or 0.0)
-        lang_probs = dict(getattr(info, "all_language_probs", None) or [])
-        hi_prob = float(lang_probs.get("hi", 0.0) or 0.0)
-        if hi_prob >= 0.12 or top_prob < 0.85:
-            raw_segments, info = fw_model.transcribe(
-                input_file,
-                language="hi",
-                task="transcribe",
-                beam_size=eff_beam,
-                word_timestamps=True,
-                vad_filter=True,
-                condition_on_previous_text=False,
-                initial_prompt=PROMPTS.get("hinglish"),
-                **cpu_decode_opts,
+            def transcribe(lang: str | None, prompt: str | None) -> Any:
+                return pipeline.transcribe(
+                    input_file,
+                    language=lang,
+                    initial_prompt=prompt,
+                    batch_size=FW_BATCH_SIZE.get(dev, 8),
+                    chunk_length=FW_BATCH_CHUNK_S,
+                    **common,
+                )
+
+        else:
+            extra: dict[str, Any] = (
+                {
+                    "best_of": 1,
+                    "temperature": (0.0, 0.2),
+                    "vad_parameters": {"max_speech_duration_s": 15},
+                }
+                if dev in ("cpu", "mps")
+                else {}
             )
-            reported_lang = "hi"
 
-    segments_out: list[dict[str, Any]] = []
-    speech_segments: list[list[float]] = []
-    partial = ""
+            def transcribe(lang: str | None, prompt: str | None) -> Any:
+                return fw_model.transcribe(
+                    input_file, language=lang, initial_prompt=prompt, **common, **extra
+                )
 
-    for seg in raw_segments:
-        seg_start = round(float(seg.start), 3)
-        seg_end = round(float(seg.end), 3)
-        seg_text = unicodedata.normalize("NFC", (seg.text or "").strip())
-        if seg_end > seg_start:
-            speech_segments.append([seg_start, seg_end])
+        emit_progress("transcribe", "Transcribing speech with word timestamps…", 0.22)
+        raw_segments, info = transcribe(whisper_lang, initial_prompt)
 
-        words_list: list[dict[str, Any]] = []
-        for w in getattr(seg, "words", None) or []:
-            w_text = unicodedata.normalize("NFC", (getattr(w, "word", "") or "").replace("\ufffd", "").strip())
-            if not w_text:
-                continue
-            w_start = round(float(getattr(w, "start", seg_start)), 3)
-            w_end = round(float(getattr(w, "end", max(w_start + 0.02, seg_end))), 3)
-            entry: dict[str, Any] = {
-                "word": w_text,
-                "start": w_start,
-                "end": max(w_end, round(w_start + 0.02, 3)),
-            }
-            prob = getattr(w, "probability", None)
-            if isinstance(prob, (int, float)):
-                entry["score"] = round(float(prob), 4)
-            words_list.append(entry)
+        reported_lang = str(getattr(info, "language", None) or whisper_lang or "auto")
+        if mode == "auto" and reported_lang == "ur":
+            top_prob = float(getattr(info, "language_probability", 1.0) or 0.0)
+            lang_probs = dict(getattr(info, "all_language_probs", None) or [])
+            hi_prob = float(lang_probs.get("hi", 0.0) or 0.0)
+            if hi_prob >= 0.12 or top_prob < 0.85:
+                raw_segments, info = transcribe("hi", PROMPTS.get("hinglish"))
+                reported_lang = "hi"
+        total_duration = float(getattr(info, "duration", 0.0) or 0.0)
 
-        segments_out.append(
-            {
-                "start": seg_start,
-                "end": max(seg_end, round(seg_start + 0.02, 3)),
-                "text": seg_text,
-                "language": reported_lang,
-                "words": words_list,
-            }
-        )
+        segments_out: list[dict[str, Any]] = []
+        speech_segments: list[list[float]] = []
+        partial = ""
 
-        if seg_text:
-            partial = f"{partial} {seg_text}".strip() if partial else seg_text
-            if len(partial) > 360:
-                partial = "…" + partial[-350:]
-        frac = min(1.0, seg_end / total_duration) if total_duration > 0 else 0.5
-        emit_progress(
-            "transcribe",
-            f"Transcribing speech ({len(segments_out)} segments)…",
-            0.22 + 0.72 * frac,
-            partial or None,
-        )
+        for seg in raw_segments:
+            seg_start = round(float(seg.start), 3)
+            seg_end = round(float(seg.end), 3)
+            seg_text = unicodedata.normalize("NFC", (seg.text or "").strip())
+            if seg_end > seg_start:
+                speech_segments.append([seg_start, seg_end])
+
+            words_list: list[dict[str, Any]] = []
+            for w in getattr(seg, "words", None) or []:
+                w_text = unicodedata.normalize(
+                    "NFC", (getattr(w, "word", "") or "").replace("�", "").strip()
+                )
+                if not w_text:
+                    continue
+                w_start = round(float(getattr(w, "start", seg_start)), 3)
+                w_end = round(float(getattr(w, "end", max(w_start + 0.02, seg_end))), 3)
+                entry: dict[str, Any] = {
+                    "word": w_text,
+                    "start": w_start,
+                    "end": max(w_end, round(w_start + 0.02, 3)),
+                }
+                prob = getattr(w, "probability", None)
+                if isinstance(prob, (int, float)):
+                    entry["score"] = round(float(prob), 4)
+                words_list.append(entry)
+
+            segments_out.append(
+                {
+                    "start": seg_start,
+                    "end": max(seg_end, round(seg_start + 0.02, 3)),
+                    "text": seg_text,
+                    "language": reported_lang,
+                    "words": words_list,
+                }
+            )
+
+            if seg_text:
+                partial = f"{partial} {seg_text}".strip() if partial else seg_text
+                if len(partial) > 360:
+                    partial = "…" + partial[-350:]
+            frac = min(1.0, seg_end / total_duration) if total_duration > 0 else 0.5
+            emit_progress(
+                "transcribe",
+                f"Transcribing speech ({len(segments_out)} segments)…",
+                0.22 + 0.72 * frac,
+                partial or None,
+            )
+        return segments_out, speech_segments, reported_lang
+
+    emit_progress(
+        "loading", f"Loading Faster-Whisper {model_name} ({dev_label(asr_device)})…", 0.10
+    )
+    active_dev = asr_device
+    fw_model: WhisperModel | None = None
+    try:
+        fw_model = load_fw(asr_device)
+        segments_out, speech_segments, reported_lang = run_pass(fw_model, asr_device)
+    except Exception as gpu_exc:
+        if asr_device == "cpu":
+            raise
+        label = "CUDA" if asr_device == "cuda" else "Apple GPU"
+        warnings_out.append(f"{label} execution fell back to CPU: {gpu_exc}")
+        fw_model = None
+        gc.collect()
+        active_dev = "cpu"
+        emit_progress("loading", f"Retrying Faster-Whisper {model_name} on CPU…", 0.14)
+        fw_model = load_fw("cpu")
+        segments_out, speech_segments, reported_lang = run_pass(fw_model, "cpu")
 
     if os.environ.get("HOTSCRIPT_RESCUE_LONG_WORDS", "1") != "0" and find_oversized_words(segments_out):
         try:
             from faster_whisper.audio import decode_audio
 
             slice_lang = whisper_lang or (reported_lang if reported_lang != "auto" else None)
+            # Full beam even where the main pass is greedy: on IMG_9843 a greedy
+            # re-check recovered far fewer retakes (436 vs 521 words on CPU). On the
+            # Apple GPU the full beam costs only ~30 s more.
+            slice_beam = max(1, beam_size)
             segments_out = rescue_oversized_words(
                 segments_out,
                 decode_audio(input_file, sampling_rate=SAMPLE_RATE),
-                make_slice_transcriber(fw_model, slice_lang, initial_prompt, max(1, beam_size)),
+                make_slice_transcriber(fw_model, slice_lang, initial_prompt, slice_beam),
                 warnings_out,
-                fallback_slice=make_slice_transcriber(fw_model, slice_lang, None, max(1, beam_size)),
+                fallback_slice=make_slice_transcriber(fw_model, slice_lang, None, slice_beam),
                 prompt=initial_prompt,
             )
         except Exception as exc:
@@ -1109,7 +1176,7 @@ def main() -> int:
                 input_file=args.input_file,
                 model_name=args.model,
                 mode=mode,
-                asr_device=asr_device,
+                asr_device=resolve_fw_device(args.device, asr_device),
                 beam_size=args.beam_size,
                 cpu_threads=cpu_threads,
                 warnings_out=warnings_out,
