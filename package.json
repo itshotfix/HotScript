@@ -110,6 +110,7 @@
       "out/**/*",
       "package.json",
       "!electron-dist/**/*.map",
+      "!out/**/*.map",
       "!**/node_modules/**"
     ],
     "asar": true,
