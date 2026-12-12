@@ -3,6 +3,7 @@ import {
   generateVoiceLine,
   getVoiceStatus,
   shutdownVoiceEngine,
+  startVoiceInstall,
   VoiceEngineError,
 } from "../lib/voice/service";
 
@@ -14,6 +15,8 @@ export function registerVoiceIpc(): void {
   ipcMain.handle("voice:status", (_event, refresh?: unknown) =>
     getVoiceStatus({ refresh: refresh === true })
   );
+
+  ipcMain.handle("voice:install", () => startVoiceInstall());
 
   ipcMain.handle(
     "voice:generate",

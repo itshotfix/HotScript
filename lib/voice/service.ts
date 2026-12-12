@@ -2,7 +2,7 @@
  * Regenerate Speech (Beta): the local voice engine, server side.
  *
  * Runs `scripts/voice_regenerate.py --serve` in its own managed Python venv
- * (set up with `npm run setup:voice`, separate from the transcription venv so
+ * (set up with `npm run setup:voice` or the in-app Install button, separate from the transcription venv so
  * PyTorch never disturbs faster-whisper). One long-lived worker keeps the
  * model loaded between lines; it exits after IDLE_MS without work. Requests
  * run one at a time.
@@ -27,6 +27,9 @@ import {
 
 export const VOICE_SCRIPT = "voice_regenerate.py";
 export const VOICE_SETUP_COMMAND = "npm run setup:voice";
+export const VOICE_SETUP_SCRIPT = "setup-voice.mjs";
+/** PyTorch + Chatterbox (~1 GB) and the model weights (~3 GB) on a slow line. */
+const INSTALL_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 /** Languages the engine speaks (mirrors lib/regenerate.ts VOICE_LANGUAGE_FOR values). */
 const ENGINE_LANGUAGES = new Set(["hi", "en", "es", "fr", "de", "pt", "zh", "sv"]);
 export const MAX_REFERENCE_BYTES = 10 * 1024 * 1024;
@@ -86,14 +89,106 @@ function scriptPath(pEnv: PlatformEnv): string {
   return path.join(getTranscriptionScriptsDir(pEnv), VOICE_SCRIPT);
 }
 
+function setupScriptPath(pEnv: PlatformEnv): string {
+  return path.join(getTranscriptionScriptsDir(pEnv), VOICE_SETUP_SCRIPT);
+}
+
 let statusCache: { at: number; value: VoiceStatus } | null = null;
+
+/** One install at a time: two pip runs into the same venv would corrupt it. */
+const install: { running: boolean; error: string | null } = { running: false, error: null };
+
+/** setup-voice.mjs ends a failed run with "[setup:voice] ERROR: <reason>". */
+function setupFailureReason(output: string): string {
+  const marked = output
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.includes("[setup:voice] ERROR:"))
+    .pop();
+  if (marked) return marked.replace(/^.*\[setup:voice\] ERROR:\s*/, "");
+  const last = output.trim().split("\n").pop()?.trim();
+  return last || "Voice engine setup failed.";
+}
+
+/**
+ * Install (or finish installing) the voice engine in the background by running
+ * the bundled setup-voice.mjs, the same script `npm run setup:voice` runs.
+ * Returns at once; callers poll getVoiceStatus() until `installing` clears.
+ *
+ * Inside Electron, process.execPath is the HotScript app itself, so it is told
+ * to behave as plain Node (as repairManagedRuntime does); otherwise this would
+ * open a second window.
+ */
+export function startVoiceInstall(): VoiceStatus {
+  const pEnv = createHostPlatformEnv();
+  const current = getVoiceStatus();
+  if (install.running || current.ready || !current.canInstall) return current;
+
+  install.running = true;
+  install.error = null;
+  statusCache = null;
+  let output = "";
+  const keep = (chunk: Buffer | string) => {
+    output = (output + chunk.toString()).slice(-16_000);
+  };
+  const finish = (error: string | null) => {
+    if (!install.running) return;
+    clearTimeout(timer);
+    install.running = false;
+    install.error = error;
+    statusCache = null;
+    if (error) console.error("[HotScript:voice] setup failed:", output.slice(-4000));
+  };
+
+  const scriptsDir = getTranscriptionScriptsDir(pEnv);
+  let child: ReturnType<typeof spawn>;
+  try {
+    child = spawn(process.execPath, [setupScriptPath(pEnv)], {
+      cwd: scriptsDir,
+      env: process.versions.electron ? { ...process.env, ELECTRON_RUN_AS_NODE: "1" } : process.env,
+      windowsHide: true,
+      shell: false,
+    });
+  } catch (err) {
+    install.running = false;
+    install.error = err instanceof Error ? err.message : String(err);
+    return getVoiceStatus({ refresh: true });
+  }
+  const timer = setTimeout(() => {
+    child.kill();
+    finish("Voice engine setup took too long and was stopped. Try again.");
+  }, INSTALL_TIMEOUT_MS);
+  child.stdout?.on("data", keep);
+  child.stderr?.on("data", keep);
+  child.on("error", (err) => finish(err.message));
+  child.on("close", (code) => finish(code === 0 ? null : setupFailureReason(output)));
+  return getVoiceStatus();
+}
 
 /** Is the voice engine installed? Cached for a minute (the check imports torch). */
 export function getVoiceStatus({ refresh = false } = {}): VoiceStatus {
-  if (!refresh && statusCache && Date.now() - statusCache.at < 60_000) return statusCache.value;
   const pEnv = createHostPlatformEnv();
+  const canInstall = existsSync(setupScriptPath(pEnv)) && !pEnv.env.HOTSCRIPT_VOICE_PYTHON?.trim();
+  if (install.running) {
+    // The venv is half-built while setup runs: don't try to start it.
+    return {
+      engine: "chatterbox-multilingual",
+      python: null,
+      setupCommand: VOICE_SETUP_COMMAND,
+      ready: false,
+      canInstall,
+      installing: true,
+    };
+  }
+  if (!refresh && statusCache && Date.now() - statusCache.at < 60_000) return statusCache.value;
   const python = resolvePython(pEnv);
-  const base = { engine: "chatterbox-multilingual", python, setupCommand: VOICE_SETUP_COMMAND };
+  const base = {
+    engine: "chatterbox-multilingual",
+    python,
+    setupCommand: VOICE_SETUP_COMMAND,
+    canInstall,
+    ...(install.error ? { installError: install.error } : {}),
+  };
   let value: VoiceStatus;
   if (!python) {
     value = { ...base, ready: false, reason: "The voice engine isn't installed yet." };
@@ -253,6 +348,9 @@ export async function generateVoiceLine({
   }
   if (!(referenceWav instanceof Uint8Array) || referenceWav.byteLength > MAX_REFERENCE_BYTES || !isWav(referenceWav)) {
     throw new VoiceEngineError("bad-reference", "The voice reference audio is invalid.");
+  }
+  if (install.running) {
+    throw new VoiceEngineError("installing", "The voice engine is still installing. Try again when it finishes.");
   }
   const pEnv = createHostPlatformEnv();
   const python = resolvePython(pEnv);

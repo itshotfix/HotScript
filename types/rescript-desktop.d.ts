@@ -122,6 +122,8 @@ export interface RescriptDesktop {
 /** Local voice engine bridge (electron/voice.ts). */
 export interface RescriptDesktopVoice {
   getStatus: (refresh?: boolean) => Promise<import("../lib/voice/types").VoiceStatusInfo>;
+  /** Start installing the voice engine in the background; poll getStatus. */
+  install: () => Promise<import("../lib/voice/types").VoiceStatusInfo>;
   generate: (
     referenceWav: Uint8Array,
     text: string,

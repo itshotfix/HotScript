@@ -115,7 +115,7 @@ function main() {
       );
       if (!base) {
         throw new Error(
-          `Python ${PYTHON_VERSION} (or uv) was not found. Install uv (https://docs.astral.sh/uv/) or Python ${PYTHON_VERSION}, then run \`npm run setup:voice\` again.`
+          `Python ${PYTHON_VERSION} (or uv) was not found. Install uv (https://docs.astral.sh/uv/) or Python ${PYTHON_VERSION}, then try again.`
         );
       }
       runOrFail(base, ["-m", "venv", ...(recreate ? ["--clear"] : []), venvDir], `Creating environment with ${base}`);

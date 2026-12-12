@@ -6,4 +6,10 @@ export interface VoiceStatusInfo {
   device?: string;
   reason?: string;
   setupCommand: string;
+  /** The app can install the engine itself (bundled setup script found). */
+  canInstall?: boolean;
+  /** An in-app install is running. */
+  installing?: boolean;
+  /** Why the last in-app install failed. */
+  installError?: string;
 }

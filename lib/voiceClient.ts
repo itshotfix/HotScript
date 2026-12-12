@@ -49,6 +49,22 @@ export async function fetchVoiceStatus(refresh = false): Promise<VoiceStatusInfo
   }
 }
 
+/** Start the in-app voice engine install; poll fetchVoiceStatus until `installing` clears. */
+export async function installVoiceEngine(): Promise<VoiceStatusInfo> {
+  const desktop = typeof window !== "undefined" ? window.rescriptDesktop : undefined;
+  if (desktop) {
+    if (!desktop.voice) return UNAVAILABLE;
+    return desktop.voice.install();
+  }
+  try {
+    const res = await fetch("/api/voice/install", { method: "POST", cache: "no-store" });
+    if (!res.ok) return UNAVAILABLE;
+    return (await res.json()) as VoiceStatusInfo;
+  } catch {
+    return UNAVAILABLE;
+  }
+}
+
 export async function generateLine(
   referenceWav: Uint8Array,
   text: string,

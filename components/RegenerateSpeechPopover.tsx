@@ -31,7 +31,7 @@ import {
   type SelectionProblem,
 } from "@/lib/regenerate";
 import { useEditorStore } from "@/lib/store";
-import { fetchVoiceStatus, generateLine, VoiceClientError } from "@/lib/voiceClient";
+import { fetchVoiceStatus, generateLine, installVoiceEngine, VoiceClientError } from "@/lib/voiceClient";
 import type { VoiceStatusInfo } from "@/lib/voice/types";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 
@@ -109,6 +109,26 @@ export default function RegenerateSpeechPopover({
       live = false;
       abortRef.current?.abort();
     };
+  }, []);
+
+  // While the engine installs (here or from an earlier popover), check every few seconds.
+  const installing = status?.installing === true;
+  useEffect(() => {
+    if (!installing) return;
+    let live = true;
+    const timer = setInterval(() => {
+      void fetchVoiceStatus().then((s) => {
+        if (live) setStatus(s);
+      });
+    }, 5000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [installing]);
+
+  const install = useCallback(async () => {
+    setStatus(await installVoiceEngine());
   }, []);
 
   const { setFloating, floatingStyles } = useWordAnchorFloating({
@@ -269,7 +289,33 @@ export default function RegenerateSpeechPopover({
           </p>
         )}
 
-        {notInstalled && (
+        {notInstalled && installing && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-neutral-600 dark:text-neutral-300">
+            <Loader2 size={12} className="shrink-0 animate-spin" />
+            {t("regen.installing")}
+          </p>
+        )}
+
+        {notInstalled && !installing && status.canInstall && (
+          <div className="mt-1.5 text-[11.5px] text-neutral-600 dark:text-neutral-300">
+            {status.installError && (
+              <p className="mb-1 text-red-600 dark:text-red-400">
+                {t("regen.installFailed")} {status.installError}
+              </p>
+            )}
+            <p>
+              {status.reason ?? ""} {t("regen.installNote")}
+            </p>
+            <button
+              onClick={() => void install()}
+              className="mt-1.5 flex h-7 cursor-pointer items-center rounded-full border border-neutral-300 px-3 text-[12px] font-medium text-neutral-800 transition hover:bg-neutral-100 dark:border-neutral-600 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            >
+              {t("regen.install")}
+            </button>
+          </div>
+        )}
+
+        {notInstalled && !installing && !status.canInstall && (
           <p className="mt-1.5 text-[11.5px] text-neutral-600 dark:text-neutral-300">
             {status.reason ?? ""} {t("regen.notInstalled", { command: status.setupCommand })}
           </p>

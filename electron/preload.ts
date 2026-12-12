@@ -141,6 +141,7 @@ const transcription = {
 /** Regenerate Speech (Beta): local voice engine (electron/voice.ts). */
 const voice = {
   getStatus: (refresh = false): Promise<unknown> => ipcRenderer.invoke("voice:status", refresh),
+  install: (): Promise<unknown> => ipcRenderer.invoke("voice:install"),
   generate: (referenceWav: Uint8Array, text: string, language: string): Promise<unknown> =>
     ipcRenderer.invoke("voice:generate", referenceWav, text, language),
 };
