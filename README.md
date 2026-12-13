@@ -26,6 +26,9 @@
 - **Duplicate takes (Beta).** Finds repeated lines and keeps the best take.
 - **Regenerate speech (Beta).** Select a line, type new words, and HotScript says them in the same speaker's voice.
 - **Faster transcription on Apple Silicon.** WhisperX runs on the Mac's GPU, about twice as fast as before.
+- **Live transcript.** Long videos show the transcript as it is made, not only at the end.
+- **Feature tour.** New users get a short tour of the editor while the first transcript is made.
+- **Faster editing and export.** Export time stays flat with many cuts, and saved projects reopen without decoding the audio again.
 - **Per-clip speed** that keeps the voice pitch.
 - **Hindi and Marathi interface**, plus light and dark mode.
 
