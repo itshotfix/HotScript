@@ -560,6 +560,8 @@ def expected_word_seconds(text: str) -> float:
 def find_oversized_words(
     segments: list[dict[str, Any]],
     skip: set[tuple[str, float, float]] | None = None,
+    max_spans: int = RESCUE_MAX_SPANS,
+    max_total_s: float = RESCUE_MAX_TOTAL_S,
 ) -> list[tuple[int, int]]:
     found: list[tuple[int, int, float]] = []
     for si, seg in enumerate(segments):
@@ -577,7 +579,7 @@ def find_oversized_words(
     picked: list[tuple[int, int]] = []
     total = 0.0
     for si, wi, dur in found:
-        if len(picked) >= RESCUE_MAX_SPANS or total + dur > RESCUE_MAX_TOTAL_S:
+        if len(picked) >= max_spans or total + dur > max_total_s:
             break
         picked.append((si, wi))
         total += dur
@@ -668,8 +670,18 @@ def rescue_oversized_words(
     fallback_slice: Any = None,
     prompt: str | None = None,
     max_passes: int = 2,
+    attempted: set[tuple[str, float, float]] | None = None,
+    budget: dict[str, float] | None = None,
+    allowed_scripts: set[str] | None = None,
+    announce: bool = True,
 ) -> list[dict[str, Any]]:
     """Replace oversized words with the words re-transcribed from their audio.
+
+    Run once over a whole transcript, or segment by segment while decoding
+    streams (see rescue_segment_inline): then `attempted` and `budget`
+    ({"spans", "seconds"} left, shared by every call) carry over between
+    calls so the same RESCUE_MAX_SPANS / RESCUE_MAX_TOTAL_S limits hold for
+    the whole file.
 
     `transcribe_slice(samples)` returns [(text, start, end, prob)] relative to
     the slice. When its output looks untrustworthy (`slice_output_problem`),
@@ -678,24 +690,93 @@ def rescue_oversized_words(
     words; never changes any other word. A spliced-in word that is itself still
     oversized gets one more pass (`max_passes`).
     """
-    allowed_scripts = transcript_scripts(segments)
-    attempted: set[tuple[str, float, float]] = set()
+    if allowed_scripts is None:
+        allowed_scripts = transcript_scripts(segments)
+    if attempted is None:
+        attempted = set()
     rescued_spans = 0
     for pass_idx in range(max(1, max_passes)):
-        targets = find_oversized_words(segments, attempted)
+        if budget is not None:
+            targets = find_oversized_words(
+                segments, attempted, int(budget["spans"]), float(budget["seconds"])
+            )
+        else:
+            targets = find_oversized_words(segments, attempted)
         if not targets:
             break
-        if pass_idx == 0:
+        if budget is not None:
+            budget["spans"] -= len(targets)
+            budget["seconds"] -= sum(
+                float(segments[si]["words"][wi]["end"]) - float(segments[si]["words"][wi]["start"])
+                for si, wi in targets
+            )
+        if pass_idx == 0 and announce:
             emit_progress("align", f"Re-checking {len(targets)} long word(s) for missed speech…", 0.95)
         rescued_spans += _rescue_pass(
             segments, audio, targets, transcribe_slice, fallback_slice, prompt,
             allowed_scripts, attempted, warnings_out,
         )
-    if rescued_spans:
-        warnings_out.append(
-            f"Recovered speech hidden in {rescued_spans} over-long word(s); review those spans."
-        )
+    if budget is not None:
+        budget["rescued"] = budget.get("rescued", 0) + rescued_spans
+    elif rescued_spans:
+        warnings_out.append(rescue_summary_warning(rescued_spans))
     return segments
+
+
+def rescue_summary_warning(rescued_spans: int) -> str:
+    return f"Recovered speech hidden in {rescued_spans} over-long word(s); review those spans."
+
+
+# Scripts a language mode is written in, so a segment re-checked before the
+# rest of the transcript exists still accepts them (see rescue_segment_inline).
+MODE_SCRIPTS: dict[str, set[str]] = {
+    "hinglish": {"DEVANAGARI"},
+    "hi": {"DEVANAGARI"},
+    "mr": {"DEVANAGARI"},
+    "ur": {"ARABIC"},
+}
+
+
+def new_inline_rescue_state() -> dict[str, Any]:
+    return {
+        "attempted": set(),
+        "budget": {"spans": RESCUE_MAX_SPANS, "seconds": RESCUE_MAX_TOTAL_S, "rescued": 0},
+        "scripts": {"LATIN"},
+    }
+
+
+def rescue_segment_inline(
+    seg: dict[str, Any],
+    audio: np.ndarray,
+    transcribe_slice: Any,
+    fallback_slice: Any,
+    prompt: str | None,
+    mode: str,
+    state: dict[str, Any],
+    warnings_out: list[str],
+) -> dict[str, Any]:
+    """Re-check one just-decoded segment's oversized words before it is shown.
+
+    Same checks as the whole-file pass, with limits shared through `state`
+    (from new_inline_rescue_state). Allowed scripts are those seen so far,
+    this segment's, and the mode's own, since later segments don't exist yet.
+    """
+    state["scripts"] |= transcript_scripts([seg]) | MODE_SCRIPTS.get(mode, set())
+    if not find_oversized_words([seg], state["attempted"]):
+        return seg
+    rescue_oversized_words(
+        [seg],
+        audio,
+        transcribe_slice,
+        warnings_out,
+        fallback_slice=fallback_slice,
+        prompt=prompt,
+        attempted=state["attempted"],
+        budget=state["budget"],
+        allowed_scripts=set(state["scripts"]),
+        announce=False,
+    )
+    return seg
 
 
 def _rescue_pass(
@@ -962,6 +1043,19 @@ def run_faster_whisper_pipeline(
         speech_segments: list[list[float]] = []
         partial = ""
 
+        # Long-word re-check, one segment at a time as decoding streams, so
+        # the live preview already holds the recovered retakes and nothing is
+        # left to do when decoding ends. Fresh state per pass: a GPU-to-CPU
+        # restart re-checks from the start.
+        rescue_state = new_inline_rescue_state() if rescue_enabled else None
+        slice_lang = whisper_lang or (reported_lang if reported_lang != "auto" else None)
+        # Full beam even where the main pass is greedy: on IMG_9843 a greedy
+        # re-check recovered far fewer retakes (436 vs 521 words on CPU). On the
+        # Apple GPU the full beam costs only ~30 s more.
+        slice_beam = max(1, beam_size)
+        main_slice = make_slice_transcriber(fw_model, slice_lang, initial_prompt, slice_beam)
+        bare_slice = make_slice_transcriber(fw_model, slice_lang, None, slice_beam)
+
         for seg in raw_segments:
             seg_start = round(float(seg.start), 3)
             seg_end = round(float(seg.end), 3)
@@ -995,10 +1089,26 @@ def run_faster_whisper_pipeline(
                 "language": reported_lang,
                 "words": words_list,
             }
+            if rescue_state is not None and find_oversized_words([seg_entry], rescue_state["attempted"]):
+                try:
+                    rescue_segment_inline(
+                        seg_entry,
+                        rescue_audio(),
+                        main_slice,
+                        bare_slice,
+                        initial_prompt,
+                        mode,
+                        rescue_state,
+                        warnings_out,
+                    )
+                except Exception as exc:
+                    warnings_out.append(f"Long-word re-check skipped at {seg_start:.2f}s: {exc}")
+                seg_entry["text"] = unicodedata.normalize("NFC", seg_entry["text"])
             segments_out.append(seg_entry)
 
-            if seg_text:
-                partial = f"{partial} {seg_text}".strip() if partial else seg_text
+            shown_text = seg_entry["text"]
+            if shown_text:
+                partial = f"{partial} {shown_text}".strip() if partial else shown_text
                 if len(partial) > 360:
                     partial = "…" + partial[-350:]
             frac = min(1.0, seg_end / total_duration) if total_duration > 0 else 0.5
@@ -1009,7 +1119,20 @@ def run_faster_whisper_pipeline(
                 partial or None,
                 segment=seg_entry,
             )
+        if rescue_state is not None and rescue_state["budget"]["rescued"]:
+            warnings_out.append(rescue_summary_warning(int(rescue_state["budget"]["rescued"])))
         return segments_out, speech_segments, reported_lang
+
+    rescue_enabled = os.environ.get("HOTSCRIPT_RESCUE_LONG_WORDS", "1") != "0"
+    decoded_audio: list[np.ndarray] = []
+
+    def rescue_audio() -> np.ndarray:
+        """The whole file at 16 kHz, decoded once and only if a word needs a re-check."""
+        if not decoded_audio:
+            from faster_whisper.audio import decode_audio
+
+            decoded_audio.append(decode_audio(input_file, sampling_rate=SAMPLE_RATE))
+        return decoded_audio[0]
 
     emit_progress(
         "loading", f"Loading Faster-Whisper {model_name} ({dev_label(asr_device)})…", 0.10
@@ -1035,26 +1158,6 @@ def run_faster_whisper_pipeline(
         )
         fw_model = load_fw("cpu")
         segments_out, speech_segments, reported_lang = run_pass(fw_model, "cpu")
-
-    if os.environ.get("HOTSCRIPT_RESCUE_LONG_WORDS", "1") != "0" and find_oversized_words(segments_out):
-        try:
-            from faster_whisper.audio import decode_audio
-
-            slice_lang = whisper_lang or (reported_lang if reported_lang != "auto" else None)
-            # Full beam even where the main pass is greedy: on IMG_9843 a greedy
-            # re-check recovered far fewer retakes (436 vs 521 words on CPU). On the
-            # Apple GPU the full beam costs only ~30 s more.
-            slice_beam = max(1, beam_size)
-            segments_out = rescue_oversized_words(
-                segments_out,
-                decode_audio(input_file, sampling_rate=SAMPLE_RATE),
-                make_slice_transcriber(fw_model, slice_lang, initial_prompt, slice_beam),
-                warnings_out,
-                fallback_slice=make_slice_transcriber(fw_model, slice_lang, None, slice_beam),
-                prompt=initial_prompt,
-            )
-        except Exception as exc:
-            warnings_out.append(f"Long-word re-check skipped: {exc}")
 
     del fw_model
     gc.collect()
