@@ -1,6 +1,6 @@
 {
   "name": "hotscript",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "HotScript — local-first, transcript-based video and audio editor.",
   "private": true,
   "author": "HotFix (Harish Thakur)",
