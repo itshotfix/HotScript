@@ -9,7 +9,24 @@ permissions:
   contents: write
 
 jobs:
+  # Create the draft release once, before the matrix starts. Otherwise the Mac
+  # and Windows jobs can each create their own draft for the same tag at the
+  # same moment, and the installers end up split across two drafts.
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${{ github.repository }}" \
+              --draft --title "${TAG#v}" --notes ""
+          fi
+
   release:
+    needs: draft
     runs-on: ${{ matrix.os }}
     # Job-level so every build step bakes the DSN into both bundles, and so the
     # `if:` below can test whether the upload is configured at all.

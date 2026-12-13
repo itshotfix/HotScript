@@ -16,6 +16,7 @@ import { initMainSentry, setMainTelemetryEnabled } from "./sentry";
 import { initAutoUpdater } from "./updater";
 import { registerMediaIpc } from "./media";
 import { registerTranscriptionIpc } from "./transcription";
+import { startPluginBridgeServer, stopPluginBridgeServer } from "./pluginBridge";
 import { registerVoiceIpc, shutdownVoiceEngine } from "./voice";
 import { buildAppMenu, setRecentProjects, type MenuCommand, type RecentProject } from "./menu";
 import { isDesktopLocale, resolveDesktopLocale, setDesktopLocale } from "./locale";
@@ -434,9 +435,13 @@ if (!gotLock) {
   app.on("before-quit", () => {
     quitting = true;
   });
-  app.on("will-quit", () => shutdownVoiceEngine());
+  app.on("will-quit", () => {
+    shutdownVoiceEngine();
+    stopPluginBridgeServer();
+  });
 
   app.whenReady().then(async () => {
+    startPluginBridgeServer();
     setDesktopLocale(resolveDesktopLocale(app.getLocale()));
     if (!isDev) {
       await clearCachesIfUpdated();
