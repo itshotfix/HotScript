@@ -22,7 +22,6 @@ spec = importlib.util.spec_from_file_location("wx", os.path.join(ROOT, "scripts"
 wx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wx)
 
-os.environ["HOTSCRIPT_RESCUE_LONG_WORDS"] = "0"
 wx.PROGRESS_ENABLED = True
 
 
@@ -102,8 +101,54 @@ kinds = [k for k in kinds if k]
 assert kinds == ["seg", "reset", "seg", "seg"], kinds
 assert len(segments) == 2, segments
 
-# 3. With progress off nothing is written.
+# 3. A stretched word is re-checked as its segment streams: the segment sent
+#    to the app already holds the recovered words, and limits are shared.
+import numpy as np  # noqa: E402
+
+audio_mod = types.ModuleType("faster_whisper.audio")
+audio_mod.decode_audio = lambda *_a, **_k: np.zeros(16000 * 40, dtype=np.float32)
+sys.modules["faster_whisper.audio"] = audio_mod
+
+SLICE_CALLS = []
+
+
+class RescueModel(FakeModel):
+    def transcribe(self, audio, *_args, **kwargs):
+        if isinstance(audio, np.ndarray):  # a long-word re-check slice
+            SLICE_CALLS.append(kwargs.get("initial_prompt"))
+            words = [W("मैंने", 0.3, 0.8), W("मम्मी", 0.9, 1.5), W("को", 1.6, 1.9)]
+            return iter([S(0.0, 2.0, " मैंने मम्मी को", words)]), INFO
+        return iter([
+            S(0.0, 2.0, " नमस्ते दोस्तों", [W(" नमस्ते", 0.0, 0.8), W(" दोस्तों", 0.8, 2.0)]),
+            # "guys" stretched over 9 s of retakes the first pass skipped.
+            S(3.0, 12.5, " guys आज", [W(" guys", 3.0, 12.0), W(" आज", 12.0, 12.5)]),
+        ]), INFO
+
+
+wx.WhisperModel = RescueModel
+(segments, _lang, _speech, dev), events = run("cpu")
+sent = [e["segment"] for e in events if "segment" in e]
+assert [w["word"] for w in sent[1]["words"]] == ["मैंने", "मम्मी", "को", "आज"], sent[1]
+assert sent == segments, "the streamed segments are the final segments"
+assert len(SLICE_CALLS) == 1, SLICE_CALLS
+assert not any(e.get("stage") == "align" for e in events), "no separate re-check pass at the end"
+
+state = wx.new_inline_rescue_state()
+state["budget"]["spans"] = 1
+slice_fn = lambda _s: [("एक", 0.3, 0.8, 0.9), ("दो", 0.9, 1.5, 0.9)]
+segs = [
+    {"start": 0.0, "end": 9.0, "text": "", "words": [{"word": "हाँ", "start": 0.0, "end": 9.0}]},
+    {"start": 10.0, "end": 19.0, "text": "", "words": [{"word": "ठीक", "start": 10.0, "end": 19.0}]},
+]
+for sg in segs:
+    wx.rescue_segment_inline(sg, np.zeros(16000 * 20, dtype=np.float32), slice_fn, None, None, "hinglish", state, [])
+assert [w["word"] for w in segs[0]["words"]] == ["एक", "दो"], segs[0]
+assert [w["word"] for w in segs[1]["words"]] == ["ठीक"], "the shared span limit holds across segments"
+assert state["budget"]["rescued"] == 1, state
+
+# 4. With progress off nothing is written.
 wx.PROGRESS_ENABLED = False
+wx.WhisperModel = FakeModel
 FakeModel.fail_on = None
 _, events = run("cpu")
 assert events == [], events
