@@ -710,7 +710,7 @@ export default function Timeline() {
   return (
     // A floating card under the workspace cards (Paper layout), same radius,
     // border and gutter, so the editor reads as three or four calm surfaces.
-    <footer className="mx-3 mb-3 flex h-48 shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] sm:mx-4 sm:mb-4 sm:h-52 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+    <footer data-tour="timeline" className="mx-3 mb-3 flex h-48 shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] sm:mx-4 sm:mb-4 sm:h-52 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
       {/* Mobile wraps the transport onto its own row; from `sm` up it is
           absolutely centred so it stays put as the side groups change width. */}
       <div className="relative flex shrink-0 flex-wrap items-center gap-x-2 border-b border-neutral-100 px-2.5 sm:h-10 sm:flex-nowrap dark:border-neutral-800">

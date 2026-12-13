@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import {
   BookOpen,
+  Compass,
   Cpu,
   ExternalLink,
   Bug,
@@ -22,6 +23,7 @@ import {
   subscribeCustomFillers,
 } from "@/lib/customFillers";
 import { useEditorStore } from "@/lib/store";
+import { useTourStore } from "@/lib/tour";
 import { buildReportIssueUrl } from "@/lib/reportIssue";
 import { isElectron } from "@/lib/platform";
 import { TRANSCRIPT_LANGUAGES } from "@/lib/languages";
@@ -54,6 +56,9 @@ export default function SettingsMenu() {
   const [customCount, setCustomCount] = useState(() => loadCustomFillers().length);
   const projectRuleCount = useEditorStore((s) => s.projectFillerRules.length);
   const transcriptLanguage = useEditorStore((s) => s.transcriptLanguage);
+  // The tour points at editor parts, so it can only replay inside a project.
+  const inEditor = useEditorStore((s) => s.status !== "idle");
+  const startTour = useTourStore((s) => s.start);
   // Built when the menu opens so it reads the live user agent (client only).
   const reportIssueUrl = open
     ? buildReportIssueUrl({
@@ -99,6 +104,7 @@ export default function SettingsMenu() {
           <button
             type="button"
             aria-label={t("common.settings")}
+            data-tour="settings"
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={panelId}
@@ -185,6 +191,21 @@ export default function SettingsMenu() {
               label={t("settings.reportIssue")}
               onNavigate={() => setOpen(false)}
             />
+            {inEditor && (
+              <button
+                type="button"
+                data-testid="settings-replay-tour"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => {
+                  setOpen(false);
+                  startTour();
+                }}
+                className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 text-left text-[12.5px] text-neutral-700 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+              >
+                <Compass size={14} className="shrink-0 text-neutral-500 dark:text-neutral-400" />
+                <span className="flex-1 truncate">Replay tour</span>
+              </button>
+            )}
             <LinkRow
               href={REPOSITORY_URL}
               icon={GithubIcon}

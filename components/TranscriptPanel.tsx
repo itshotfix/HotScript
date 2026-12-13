@@ -19,6 +19,7 @@ import {
   AudioLines,
   VolumeOff,
   X,
+  Zap,
 } from "lucide-react";
 import { FloatingPortal } from "@floating-ui/react";
 import { useEditorStore } from "@/lib/store";
@@ -724,10 +725,10 @@ export default function TranscriptPanel() {
   return (
     // min-h-0 keeps this pane from growing to the transcript's full height —
     // without it the panel wrapper scrolls instead of the list below.
-    <section className="@container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+    <section data-tour="transcript" className="@container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
       {/* Floats above the scroller rather than sticking inside it, so the
           rubber-band overscroll only carries the transcript, not the bar. */}
-      <div className="absolute inset-x-0 top-0 z-10 flex h-10 items-center gap-2 border-b border-neutral-100/80 bg-white/75 px-3 backdrop-blur-md sm:px-4 dark:border-neutral-800/80 dark:bg-neutral-900/75">
+      <div data-tour="transcript-header" className="absolute inset-x-0 top-0 z-10 flex h-10 items-center gap-2 border-b border-neutral-100/80 bg-white/75 px-3 backdrop-blur-md sm:px-4 dark:border-neutral-800/80 dark:bg-neutral-900/75">
         <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
           {t("transcript.header")}
         </span>
@@ -762,6 +763,7 @@ export default function TranscriptPanel() {
             <button
               type="button"
               data-testid="duplicates-panel-toggle"
+              data-tour="duplicates"
               onClick={() =>
                 setActiveToolPanel(
                   activeToolPanel === "duplicates" ? null : "duplicates"
@@ -788,6 +790,37 @@ export default function TranscriptPanel() {
                 </span>
               )}
             </button>
+          )}
+          {busy && (
+            // Greyed stand-ins while the transcript is made, so people (and the
+            // first-run tour) can see what unlocks once it is ready.
+            <>
+              <button
+                type="button"
+                disabled
+                data-tour="duplicates"
+                data-testid="duplicates-panel-toggle-pending"
+                title="Duplicates unlock when the transcript is ready"
+                className="flex h-7 cursor-not-allowed items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-neutral-400 opacity-60 dark:text-neutral-500"
+              >
+                <Layers size={13} />
+                <span className="hidden @lg:inline">Duplicates</span>
+                <span className="hidden @xl:inline-flex">
+                  <BetaBadge />
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled
+                data-tour="tools"
+                data-testid="transcript-tools-trigger-pending"
+                title="Tools unlock when the transcript is ready"
+                className="flex h-7 cursor-not-allowed items-center gap-1.5 rounded-full px-2.5 text-xs text-neutral-400 opacity-60 dark:text-neutral-500"
+              >
+                <Zap size={14} />
+                <span className="hidden @xl:inline">{t("common.tools")}</span>
+              </button>
+            </>
           )}
           {status === "ready" && <TranscriptToolsMenu />}
           {(status === "ready" || status === "error" || status === "transcribing") && (
