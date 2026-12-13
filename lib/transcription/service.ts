@@ -9,6 +9,8 @@ import {
   PythonTranscriptionProcessError,
 } from "./adapters/pythonWhisperAdapter";
 import { whisperCppAdapter } from "./adapters/whisperCppAdapter";
+import { detectSpeakers, labelSpeakers } from "./speakers";
+import { en } from "../i18n/messages/en";
 import { saveTranscriptionConfig } from "./configStore";
 import {
   createErrorId,
@@ -398,6 +400,32 @@ export async function transcribeWavLocally(params: {
       onProgress: params.onProgress,
       onStageDiagnostic: logStage,
     });
+
+    // The Python engines return no speakers; detect them here. Never fatal.
+    if (diagnostics.activeEngine !== "whisper-cpp" && result.words.length > 0) {
+      const speakersBefore = new Set(result.words.map((w) => w.speaker)).size;
+      if (speakersBefore <= 1) {
+        params.onProgress?.({ stage: "speakers", message: en["progress.speakers"], value: null });
+        try {
+          const windows = await detectSpeakers({
+            pythonExe: diagnostics.activeExecutable,
+            scriptsDir: path.dirname(diagnostics.runnerScript),
+            inputWavPath,
+            outputJsonPath: path.join(tempDir, "speakers.json"),
+            signal: params.signal,
+          });
+          if (windows.length > 0) {
+            labelSpeakers(result.words, windows);
+            labelSpeakers(result.rawWords, windows);
+          }
+        } catch (err) {
+          if (params.signal?.aborted) throw err;
+          logTranscriptionDiagnostic("speaker-detection", err);
+          result.warnings.push("Speaker detection was skipped; all words are on one speaker.");
+        }
+      }
+    }
+
     lastFailureReport = null;
     return result;
   } catch (err) {

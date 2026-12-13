@@ -25,6 +25,7 @@
     "test:hinglish": "tsx tests/languages-test.ts && tsx tests/models-test.ts && tsx tests/hinglish-transcription-test.ts && tsx tests/hinglish-fillers-test.ts && tsx tests/unicode-test.ts && tsx tests/notes-dictionary-test.ts && tsx tests/duplicate-takes-test.ts",
     "test:timeline": "tsx tests/serialize-timeline-test.ts && tsx tests/blend-test.ts",
     "test:speed": "tsx tests/speed-test.ts",
+    "test:speakers": "tsx tests/diarize-test.ts && tsx tests/speaker-detection-test.ts",
     "test:tour": "tsx tests/tour-test.ts",
     "test:memo": "tsx tests/memoize-last-test.ts",
     "test:regenerate": "tsx tests/regenerate-test.ts",
@@ -140,6 +141,7 @@
         "filter": [
           "whisperx_transcribe.py",
           "indic_engine.py",
+          "diarize_speakers.py",
           "requirements-transcription.txt",
           "setup-transcription.mjs",
           "voice_regenerate.py",
