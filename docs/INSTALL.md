@@ -24,22 +24,17 @@ HotScript is free and is not sold through the Mac App Store or Microsoft Store. 
 
 **Updates on Windows** download in the background. HotScript asks you to restart when one is ready.
 
-## Linux
-
-- **AppImage:** download `HotScript-linux.AppImage`, make it executable (`chmod +x HotScript-linux.AppImage`), and run it.
-- **Debian / Ubuntu:** download `HotScript-linux.deb` and install it with `sudo apt install ./HotScript-linux.deb`.
-
 ## First transcription
 
 The first time you transcribe, HotScript downloads the speech model you picked (for example Whisper Base) from Hugging Face and keeps it on your computer. Later transcriptions work offline. Your media never leaves your computer.
 
-**WhisperX Large-v3** (best for Hinglish) runs through Python, so it needs Python 3.11/3.12 or [uv](https://docs.astral.sh/uv/) installed on your computer first. Then open the local transcription runtime settings in HotScript and click **Repair Environment**: HotScript creates its own Python environment with the packages it needs.
+**WhisperX Large-v3** (best for Hinglish) runs through Python. You don't need to install Python: open the local transcription runtime settings in HotScript and click **Repair Environment**. HotScript downloads Python and the packages it needs into its own folder.
 
 **Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Assamese and Odia (Beta)** also use **WhisperX Large-v3** in the model menu. HotScript transcribes them with AI4Bharat's IndicConformer, downloading each language's model (about 140 MB) the first time you use it. If you set up HotScript before these languages were added, click **Repair Environment** once to install the engine. Odia works only with this engine, not with the browser models.
 
 ## Regenerate speech (Beta)
 
-Select a line in the transcript and click **Regenerate**. The first time, click **Install voice engine**. It needs Python 3.11 or [uv](https://docs.astral.sh/uv/), downloads about 4 GB once, and can take 10 to 30 minutes. You can keep editing while it installs.
+Select a line in the transcript and click **Regenerate**. The first time, click **Install voice engine**. It downloads about 4 GB once (Python included), and can take 10 to 30 minutes. You can keep editing while it installs.
 
 ## Something not working?
 
