@@ -224,6 +224,23 @@ function main() {
   eq(progressRatio(-1, 3), 0, "progress ratio clamps low");
   eq(progressRatio(1, 0), 1, "zero duration does not divide by zero");
 
+  // Many ranges: trims read from about √n coarse groups, with exact bounds.
+  {
+    const many = Array.from({ length: 100 }, (_, i) => ({ start: i * 2 + 0.25, end: i * 2 + 1.5 }));
+    const v = buildVideoExport(many, { withAudio: true });
+    const coarseV = v.filter.match(/\[0:v\]trim=[^;]*split=\d+/g) ?? [];
+    const coarseA = v.filter.match(/\[0:a\]atrim=[^;]*asplit=\d+/g) ?? [];
+    assert(coarseV.length === 10 && coarseA.length === 10, `10 coarse groups each, got ${coarseV.length}/${coarseA.length}`);
+    assert(!/\[0:v\]trim=start=2\.250/.test(v.filter), "fine trims no longer read the input directly");
+    assert(v.filter.includes("[vg1_10]trim=start=20.250:end=21.500,setpts=PTS-STARTPTS[v10]"), "fine trim keeps its exact bounds");
+    assert(coarseV[0].startsWith("[0:v]trim=start=0.250:end=19.500,split=10"), `first group spans its ranges: ${coarseV[0]}`);
+    const withVoice = many.map((r, i) => (i === 3 ? { ...r, voice: { offset: 0, stretch: 1 } } : r));
+    const a = buildAudioExport(withVoice, { format: "wav" });
+    assert(a.filter.includes("[1:a]atrim=") && !a.filter.includes("[ag0_3]"), "a voice range reads the voice track, not a group");
+    const few = buildVideoExport(many.slice(0, 5), { withAudio: true });
+    assert(!few.filter.includes("split="), "short cut lists keep direct trims");
+  }
+
   console.log("ALL EXPORT ARGS TESTS PASSED");
 }
 
