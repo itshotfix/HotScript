@@ -42,7 +42,7 @@ import {
 {
   // Indian languages lead; everything else is "International languages";
   // auto-detect comes last, on its own.
-  if (INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",") !== "hinglish,hi,mr,ur,bn,ta,te,kn,ml,gu,pa,as,or") {
+  if (INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",") !== "hinglish,hi,marathish,mr,ur,telugish,te,tanglish,ta,kannadish,kn,manglish,ml,bengalish,bn,gujaratish,gu,punjabish,pa,as,odish,or") {
     throw new Error(
       `unexpected Indian language order: ${INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",")}`
     );
@@ -65,7 +65,7 @@ import {
   );
   if (
     labels.join(",") !==
-    "Hinglish (हिन्दी + English),हिन्दी (Hindi),मराठी (Marathi),اردو (Urdu),বাংলা (Bengali),தமிழ் (Tamil),తెలుగు (Telugu),ಕನ್ನಡ (Kannada),മലയാളം (Malayalam),ગુજરાતી (Gujarati),ਪੰਜਾਬੀ (Punjabi),অসমীয়া (Assamese),ଓଡ଼ିଆ (Odia),English,Español,Français,Deutsch,Português,中文,Svenska,Auto Detect"
+    "Hinglish (हिन्दी + English),हिन्दी (Hindi),Marathish (मराठी + English),मराठी (Marathi),اردو (Urdu),Telugish (తెలుగు + English),తెలుగు (Telugu),Tanglish (தமிழ் + English),தமிழ் (Tamil),Kannadish (ಕನ್ನಡ + English),ಕನ್ನಡ (Kannada),Manglish (മലയാളം + English),മലയാളം (Malayalam),Bengalish (বাংলা + English),বাংলা (Bengali),Gujaratish (ગુજરાતી + English),ગુજરાતી (Gujarati),Punjabish (ਪੰਜਾਬੀ + English),ਪੰਜਾਬੀ (Punjabi),অসমীয়া (Assamese),Odish (ଓଡ଼ିଆ + English),ଓଡ଼ିଆ (Odia),English,Español,Français,Deutsch,Português,中文,Svenska,Auto Detect"
   ) {
     throw new Error(`unexpected language order: ${labels.join(",")}`);
   }

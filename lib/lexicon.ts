@@ -8,6 +8,8 @@
  */
 
 import { normalizeUnicodeNFC } from "./unicode";
+import { indicRomanModeFor, isTranscriptLanguage } from "./languages";
+import { transliterateBrahmicToRoman } from "./indicRoman";
 
 export type LinguisticCategory =
   | "filled-pause"
@@ -369,11 +371,86 @@ const NATIVE_INDIC_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = (
   reviewed: false,
 }));
 
+/**
+ * Romanized (<Lang>ish) starter discourse markers for Indian languages.
+ * Two sources, both contextual ("possible") only:
+ * - the common colloquial spellings people and ASR write ("vandhu", "mane");
+ * - every native-script starter word above, run through the same
+ *   transliterator the <Lang>ish modes use, so a transcript that HotScript
+ *   romanized itself ("வந்து" -> "vantu") still matches.
+ * They live in their own map (ROMAN_INDIC_CONTEXTUAL_MAP), not the shared
+ * contextual map, and only match a transcript in that exact <Lang>ish mode:
+ * "mane", "sari", "alle" or "ante" are ordinary words in other languages.
+ */
+const ROMAN_INDIC_COLLOQUIAL: Array<[string, string, LinguisticCategory]> = [
+  // Marathish (no native Marathi starter list, so the romanized forms of
+  // म्हणजे / बघ are listed here too)
+  ["mhanje", "marathish", "hesitation-marker"],
+  ["mhanaje", "marathish", "hesitation-marker"],
+  ["bagha", "marathish", "hesitation-marker"],
+  ["bagh", "marathish", "hesitation-marker"],
+  ["khara", "marathish", "interjection"],
+  // Telugish
+  ["ante", "telugish", "hesitation-marker"],
+  ["entante", "telugish", "hesitation-marker"],
+  ["mari", "telugish", "hesitation-marker"],
+  ["kadha", "telugish", "interjection"],
+  ["asalu", "telugish", "hesitation-marker"],
+  // Tanglish
+  ["vandhu", "tanglish", "hesitation-marker"],
+  ["adhavadhu", "tanglish", "hesitation-marker"],
+  ["appuram", "tanglish", "hesitation-marker"],
+  ["apdiya", "tanglish", "interjection"],
+  ["sari", "tanglish", "interjection"],
+  // Kannadish
+  ["andre", "kannadish", "hesitation-marker"],
+  ["andare", "kannadish", "hesitation-marker"],
+  ["haudu", "kannadish", "interjection"],
+  // Manglish
+  ["athayathu", "manglish", "hesitation-marker"],
+  ["pinne", "manglish", "hesitation-marker"],
+  ["alle", "manglish", "interjection"],
+  // Bengalish
+  ["mane", "bengalish", "hesitation-marker"],
+  ["asole", "bengalish", "hesitation-marker"],
+  ["iye", "bengalish", "hesitation-marker"],
+  // Gujaratish
+  ["etle", "gujaratish", "hesitation-marker"],
+  // Punjabish
+  ["haanji", "punjabish", "interjection"],
+  // Odish
+  ["arthat", "odish", "hesitation-marker"],
+];
+
+const ROMAN_INDIC_DERIVED: Array<[string, string, LinguisticCategory]> =
+  NATIVE_INDIC_CONTEXTUAL_LEXICON.flatMap((e) => {
+    const ish = isTranscriptLanguage(e.language) ? indicRomanModeFor(e.language) : undefined;
+    if (!ish) return [];
+    return [[transliterateBrahmicToRoman(e.expression), ish, e.category] as [string, string, LinguisticCategory]];
+  });
+
+const ROMAN_INDIC_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = (() => {
+  const seen = new Set<string>();
+  const out: LexiconEntry[] = [];
+  for (const [expr, lang, category] of [...ROMAN_INDIC_COLLOQUIAL, ...ROMAN_INDIC_DERIVED]) {
+    const entry = {
+      ...makeEntry(expr, lang, "Latin", category, "possible", "HotScript starter", STARTER_REF, STARTER_NOTE),
+      reviewed: false,
+    };
+    const key = `${lang}:${entry.normalized}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry);
+  }
+  return out;
+})();
+
 export const BUILTIN_LEXICON: readonly LexiconEntry[] = [
   ...BUILTIN_CONFIRMED_LEXICON,
   ...MORE_CONFIRMED_ENTRIES,
   ...BUILTIN_CONTEXTUAL_LEXICON,
   ...NATIVE_INDIC_CONTEXTUAL_LEXICON,
+  ...ROMAN_INDIC_CONTEXTUAL_LEXICON,
 ];
 
 export const BUILTIN_CONFIRMED_SET = new Set<string>(
@@ -381,11 +458,25 @@ export const BUILTIN_CONFIRMED_SET = new Set<string>(
 );
 
 export const BUILTIN_CONTEXTUAL_SINGLE_MAP: Record<string, LexiconEntry> = Object.fromEntries(
-  [...BUILTIN_CONTEXTUAL_LEXICON, ...NATIVE_INDIC_CONTEXTUAL_LEXICON].filter((e) => !e.normalized.includes(" ")).map((e) => [
-    e.normalized,
-    e,
-  ])
+  [...BUILTIN_CONTEXTUAL_LEXICON, ...NATIVE_INDIC_CONTEXTUAL_LEXICON]
+    .filter((e) => !e.normalized.includes(" "))
+    .map((e) => [e.normalized, e])
 );
+
+/** Romanized <Lang>ish markers by normalized form; one word can belong to several languages. */
+export const ROMAN_INDIC_CONTEXTUAL_MAP: Readonly<Record<string, readonly LexiconEntry[]>> =
+  ROMAN_INDIC_CONTEXTUAL_LEXICON.reduce<Record<string, LexiconEntry[]>>((map, e) => {
+    (map[e.normalized] ??= []).push(e);
+    return map;
+  }, {});
+
+/** The <Lang>ish starter entry for `normalized` in exactly `language`, if any. */
+export function romanIndicContextualEntry(
+  normalized: string,
+  language: string
+): LexiconEntry | undefined {
+  return ROMAN_INDIC_CONTEXTUAL_MAP[normalized]?.find((e) => e.language === language);
+}
 
 export const BUILTIN_CONTEXTUAL_BIGRAM_MAP: Record<string, LexiconEntry> = Object.fromEntries(
   BUILTIN_CONTEXTUAL_LEXICON.filter((e) => e.normalized.includes(" ")).map((e) => [

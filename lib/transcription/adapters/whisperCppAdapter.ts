@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildWordsFromWhisperX, type WhisperXJsonInput } from "../../hinglish";
-import type { TranscriptLanguage } from "../../languages";
+import { resolveAsrLanguageMode, type TranscriptLanguage } from "../../languages";
 import type {
   LocalTranscriptionAdapter,
   TranscriptionJobResult,
@@ -27,9 +27,10 @@ interface WhisperCppOutput {
 }
 
 function resolveWhisperCppLang(mode: TranscriptLanguage): string {
-  if (mode === "hinglish" || mode === "hi") return "hi";
-  if (mode === "auto") return "auto";
-  return mode;
+  const base = resolveAsrLanguageMode(mode);
+  if (base === "hinglish" || base === "hi") return "hi";
+  if (base === "auto") return "auto";
+  return base;
 }
 
 function whisperCppPrompt(mode: TranscriptLanguage): string | null {

@@ -6,7 +6,7 @@
  * and bridges Devanagari ↔ Romanized Hindi phonetically without translation.
  */
 
-import type { TranscriptLanguage } from "./languages";
+import { resolveAsrLanguageMode, type TranscriptLanguage } from "./languages";
 import { normalizeUnicodeNFC } from "./unicode";
 import { convertUrduTokenToDevanagari, hasUrduScript } from "./urduToDevanagari";
 import { brahmicToDevanagari, NON_DEVANAGARI_INDIC_RE } from "./indicScripts";
@@ -573,7 +573,8 @@ export interface DuplicateLanguageProfile {
 }
 
 function extrasFor(language: TranscriptLanguage): ProfileLang[] {
-  switch (language) {
+  const base = resolveAsrLanguageMode(language);
+  switch (base) {
     case "hinglish":
     case "hi":
       // Hinglish ASR sometimes writes Urdu script; Urdu words fold into Hindi.
@@ -590,7 +591,7 @@ function extrasFor(language: TranscriptLanguage): ProfileLang[] {
     case "pt":
     case "sv":
     case "zh":
-      return [language];
+      return [base];
     case "bn":
     case "ta":
     case "te":
@@ -600,7 +601,7 @@ function extrasFor(language: TranscriptLanguage): ProfileLang[] {
     case "pa":
     case "as":
     case "or":
-      return [language];
+      return [base];
     case "auto":
     default:
       return ["es", "fr", "de", "pt", "sv", "mr", "ur", "zh"];
@@ -621,7 +622,9 @@ export function getDuplicateLanguageProfile(
   // mixed/auto transcripts use them. Native-script Indian languages (bn, ta,
   // te, kn, ml, gu, pa, as) fold to the same phonetic keys, so they take the
   // English base (spoken English is common there) plus their own list only.
-  const indic = ["hinglish", "hi", "mr", "ur", "auto"].includes(language);
+  const indic = ["hinglish", "hi", "mr", "ur", "auto"].includes(
+    resolveAsrLanguageMode(language)
+  );
   const collect = (base: readonly string[], table: Record<ProfileLang, readonly string[]>) =>
     buildCanonicalSet([...base, ...extras.flatMap((l) => table[l])]);
   const profile: DuplicateLanguageProfile = {

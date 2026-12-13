@@ -25,7 +25,18 @@ export type TranscriptLanguage =
   | "as"
   // Odia: Whisper has no Odia, so it decodes only with the Indian-language
   // engine (IndicConformer) on the local Python runtime.
-  | "or";
+  | "or"
+  // Romanized Indian + English (<Lang>ish) modes: decoded in native script
+  // first, then transliterated to Roman with English loanwords preserved.
+  | "marathish"
+  | "bengalish"
+  | "tanglish"
+  | "telugish"
+  | "kannadish"
+  | "manglish"
+  | "gujaratish"
+  | "punjabish"
+  | "odish";
 
 export type ScriptPolicy =
   | "hinglish"
@@ -34,6 +45,7 @@ export type ScriptPolicy =
   | "latin"
   | "cjk"
   | "indic-native"
+  | "indic-roman"
   | "auto";
 
 export interface TranscriptLanguageInfo {
@@ -263,6 +275,133 @@ export const TRANSCRIPT_LANGUAGES: Record<
     beta: true,
     indicEngineOnly: true,
   },
+  marathish: {
+    label: "Marathish (Marathi + English)",
+    nativeLabel: "Marathish (मराठी + English)",
+    shortLabel: "Marathish",
+    glyph: "Aa म",
+    code: "MR+EN",
+    description: "Marathi in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "mr",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Devanagari",
+    beta: true,
+  },
+  bengalish: {
+    label: "Bengalish (Bengali + English)",
+    nativeLabel: "Bengalish (বাংলা + English)",
+    shortLabel: "Bengalish",
+    glyph: "Aa বা",
+    code: "BN+EN",
+    description: "Bengali in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "bn",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Bengali",
+    beta: true,
+  },
+  tanglish: {
+    label: "Tanglish (Tamil + English)",
+    nativeLabel: "Tanglish (தமிழ் + English)",
+    shortLabel: "Tanglish",
+    glyph: "Aa த",
+    code: "TA+EN",
+    description: "Tamil in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "ta",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Tamil",
+    beta: true,
+  },
+  telugish: {
+    label: "Telugish (Telugu + English)",
+    nativeLabel: "Telugish (తెలుగు + English)",
+    shortLabel: "Telugish",
+    glyph: "Aa తె",
+    code: "TE+EN",
+    description: "Telugu in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "te",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Telugu",
+    beta: true,
+  },
+  kannadish: {
+    label: "Kannadish (Kannada + English)",
+    nativeLabel: "Kannadish (ಕನ್ನಡ + English)",
+    shortLabel: "Kannadish",
+    glyph: "Aa ಕ",
+    code: "KN+EN",
+    description: "Kannada in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "kn",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Kannada",
+    beta: true,
+  },
+  manglish: {
+    label: "Manglish (Malayalam + English)",
+    nativeLabel: "Manglish (മലയാളം + English)",
+    shortLabel: "Manglish",
+    glyph: "Aa മ",
+    code: "ML+EN",
+    description: "Malayalam in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "ml",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Malayalam",
+    beta: true,
+  },
+  gujaratish: {
+    label: "Gujaratish (Gujarati + English)",
+    nativeLabel: "Gujaratish (ગુજરાતી + English)",
+    shortLabel: "Gujaratish",
+    glyph: "Aa ગુ",
+    code: "GU+EN",
+    description: "Gujarati in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "gu",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Gujarati",
+    beta: true,
+  },
+  punjabish: {
+    label: "Punjabish (Punjabi + English)",
+    nativeLabel: "Punjabish (ਪੰਜਾਬੀ + English)",
+    shortLabel: "Punjabish",
+    glyph: "Aa ਪੰ",
+    code: "PA+EN",
+    description: "Punjabi in Roman letters with English words preserved (Beta).",
+    whisperLanguage: "pa",
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Gurmukhi",
+    beta: true,
+  },
+  odish: {
+    label: "Odish (Odia + English)",
+    nativeLabel: "Odish (ଓଡ଼ିଆ + English)",
+    shortLabel: "Odish",
+    glyph: "Aa ଓ",
+    code: "OR+EN",
+    description: "Odia in Roman letters with English words preserved (Beta). Needs the local transcription engine.",
+    whisperLanguage: null,
+    scriptPolicy: "indic-roman",
+    supportsCodeSwitching: true,
+    group: "indian",
+    script: "Odia",
+    beta: true,
+    indicEngineOnly: true,
+  },
   auto: {
     label: "Auto Detect",
     nativeLabel: "Auto Detect",
@@ -354,18 +493,65 @@ export const TRANSCRIPT_LANGUAGES: Record<
 export const INDIAN_TRANSCRIPT_LANGUAGE_ORDER: TranscriptLanguage[] = [
   "hinglish",
   "hi",
+  "marathish",
   "mr",
   "ur",
-  "bn",
-  "ta",
+  "telugish",
   "te",
+  "tanglish",
+  "ta",
+  "kannadish",
   "kn",
+  "manglish",
   "ml",
+  "bengalish",
+  "bn",
+  "gujaratish",
   "gu",
+  "punjabish",
   "pa",
   "as",
+  "odish",
   "or",
 ];
+
+const INDIC_ROMAN_BASE_LANGUAGE: Partial<Record<TranscriptLanguage, TranscriptLanguage>> = {
+  marathish: "mr",
+  bengalish: "bn",
+  tanglish: "ta",
+  telugish: "te",
+  kannadish: "kn",
+  manglish: "ml",
+  gujaratish: "gu",
+  punjabish: "pa",
+  odish: "or",
+};
+
+/**
+ * Underlying base language code passed to ASR backends (`whisperx_transcribe.py`,
+ * `indic_engine.py`, `whisper.cpp`). Keeps `"hinglish"` intact for its custom
+ * WhisperX prompt while mapping `<lang>ish` modes to their native ISO code.
+ */
+export function resolveAsrLanguageMode(
+  language: TranscriptLanguage
+): TranscriptLanguage {
+  return INDIC_ROMAN_BASE_LANGUAGE[language] ?? language;
+}
+
+/** The `<Lang>ish` mode written over a native base language (`"ta"` -> `"tanglish"`), if any. */
+export function indicRomanModeFor(
+  base: TranscriptLanguage
+): TranscriptLanguage | undefined {
+  for (const [ish, b] of Object.entries(INDIC_ROMAN_BASE_LANGUAGE)) {
+    if (b === base) return ish as TranscriptLanguage;
+  }
+  return undefined;
+}
+
+/** True when `language` outputs Romanized Indian script + English (`<Lang>ish`). */
+export function isIndicRomanLanguage(language: TranscriptLanguage): boolean {
+  return TRANSCRIPT_LANGUAGES[language].scriptPolicy === "indic-roman";
+}
 
 /** Everything else, grouped under "International languages". */
 export const INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER: TranscriptLanguage[] = [

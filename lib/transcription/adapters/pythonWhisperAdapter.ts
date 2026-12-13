@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildWordsFromWhisperX, type WhisperXJsonInput } from "../../hinglish";
-import type { TranscriptLanguage } from "../../languages";
+import { resolveAsrLanguageMode, type TranscriptLanguage } from "../../languages";
 import { createStageTracker, type StageDiagnosticEntry } from "../diagnostics";
 import type {
   ComputeDeviceOption,
@@ -226,6 +226,7 @@ export function createPythonWhisperAdapter(
       const jsonPath = path.join(outputDir, "audio.json");
       const pyDevice = mapDeviceForPython(device);
       const batchSize = pyDevice === "cpu" ? "2" : "8";
+      const asrMode = resolveAsrLanguageMode(language);
       const args = [
         runnerScript,
         inputWavPath,
@@ -234,7 +235,7 @@ export function createPythonWhisperAdapter(
         "--engine",
         kind,
         "--mode",
-        language,
+        asrMode,
         "--model",
         model,
         "--device",

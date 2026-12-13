@@ -28,6 +28,7 @@ import {
   BUILTIN_CONFIRMED_SET,
   BUILTIN_CONTEXTUAL_BIGRAM_MAP,
   BUILTIN_CONTEXTUAL_SINGLE_MAP,
+  romanIndicContextualEntry,
   HINDI_LEXICAL_REDUPLICATIONS,
   PROTECTED_HINDI_WORDS,
   normalizeFillerToken,
@@ -422,7 +423,9 @@ export function detectFillerCandidates({
       }
     }
 
-    const singleEntry = BUILTIN_CONTEXTUAL_SINGLE_MAP[n1];
+    // Romanized <Lang>ish markers only match a transcript in that exact mode.
+    const singleEntry =
+      BUILTIN_CONTEXTUAL_SINGLE_MAP[n1] ?? romanIndicContextualEntry(n1, transcriptLanguage);
     if (singleEntry) {
       // Never flag Hindi grammatical "तो" as English or English "to" as Hindi
       if (n1 === "to" || (singleEntry.language === "en" && transcriptLanguage === "hi" && singleEntry.script === "Latin" && n1 === "ok")) {

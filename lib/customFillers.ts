@@ -3,26 +3,37 @@
  *
  * Stored purely locally (`localStorage` under `hotscript.customFillers.v1` for
  * global/language-scoped entries, plus project-scoped rules inside the active
- * project store & IndexedDB record). Never sent to any cloud service.
+ * project store & IndexedDB record). Nothing leaves the device unless the
+ * person presses Share in the dictionary (see lib/fillerContribution.ts), which
+ * sends only the word, its language, script and category.
  */
 
-import type { TranscriptLanguage } from "./languages";
+import { resolveAsrLanguageMode, type TranscriptLanguage } from "./languages";
 import { normalizeFillerToken, type LinguisticCategory } from "./lexicon";
 
 export type CustomFillerLanguage =
   | "hinglish"
   | "hi"
-  | "en"
+  | "marathish"
   | "mr"
+  | "en"
   | "ur"
+  | "tanglish"
   | "ta"
+  | "telugish"
   | "te"
+  | "bengalish"
   | "bn"
+  | "gujaratish"
   | "gu"
+  | "kannadish"
   | "kn"
+  | "manglish"
   | "ml"
+  | "punjabish"
   | "pa"
   | "as"
+  | "odish"
   | "or"
   | "other";
 
@@ -56,17 +67,26 @@ export const CUSTOM_FILLER_LANGUAGES: Array<{
 }> = [
   { value: "hinglish", label: "Hinglish" },
   { value: "hi", label: "Hindi (हिन्दी)" },
+  { value: "marathish", label: "Marathish" },
   { value: "mr", label: "Marathi (मराठी)" },
   { value: "en", label: "English" },
   { value: "ur", label: "Urdu (اردو)" },
-  { value: "ta", label: "Tamil (தமிழ்)" },
+  { value: "telugish", label: "Telugish" },
   { value: "te", label: "Telugu (తెలుగు)" },
-  { value: "bn", label: "Bengali (বাংলা)" },
-  { value: "gu", label: "Gujarati (ગુજરાતી)" },
+  { value: "tanglish", label: "Tanglish" },
+  { value: "ta", label: "Tamil (தமிழ்)" },
+  { value: "kannadish", label: "Kannadish" },
   { value: "kn", label: "Kannada (ಕನ್ನಡ)" },
+  { value: "manglish", label: "Manglish" },
   { value: "ml", label: "Malayalam (മലയാളം)" },
+  { value: "bengalish", label: "Bengalish" },
+  { value: "bn", label: "Bengali (বাংলা)" },
+  { value: "gujaratish", label: "Gujaratish" },
+  { value: "gu", label: "Gujarati (ગુજરાતી)" },
+  { value: "punjabish", label: "Punjabish" },
   { value: "pa", label: "Punjabi (ਪੰਜਾਬੀ)" },
   { value: "as", label: "Assamese (অসমীয়া)" },
+  { value: "odish", label: "Odish" },
   { value: "or", label: "Odia (ଓଡ଼ିଆ)" },
   { value: "other", label: "Other language" },
 ];
@@ -113,8 +133,10 @@ export function normalizeCustomExpression(expression: string): {
  */
 /** Transcript languages that have their own personal-dictionary scope. */
 const SCOPED_TRANSCRIPT_LANGUAGES: ReadonlySet<TranscriptLanguage> = new Set<TranscriptLanguage>([
-  "hinglish", "hi", "mr", "en", "ur",
-  "bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or",
+  "hinglish", "hi", "marathish", "mr", "en", "ur",
+  "bengalish", "bn", "tanglish", "ta", "telugish", "te",
+  "kannadish", "kn", "manglish", "ml", "gujaratish", "gu",
+  "punjabish", "pa", "as", "odish", "or",
 ]);
 
 function scopedLanguage(lang: TranscriptLanguage): CustomFillerLanguage | null {
@@ -151,7 +173,14 @@ export function scopeMatchesTranscriptLanguage(
       scope === "ur"
     );
   }
-  return scope === transcriptLanguage;
+  if (scope === transcriptLanguage) return true;
+  if (scope !== "other" && SCOPED_TRANSCRIPT_LANGUAGES.has(scope as TranscriptLanguage)) {
+    return (
+      resolveAsrLanguageMode(scope as TranscriptLanguage) ===
+      resolveAsrLanguageMode(transcriptLanguage)
+    );
+  }
+  return false;
 }
 
 /** Strict script compatibility check so English `"to"` never matches Devanagari etc. */

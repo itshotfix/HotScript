@@ -1,4 +1,13 @@
-import type { TranscriptLanguage } from "./languages";
+import {
+  isIndicRomanLanguage,
+  TRANSCRIPT_LANGUAGES,
+  type TranscriptLanguage,
+} from "./languages";
+import {
+  BRAHMIC_INDIC_RE,
+  brahmicToDevanagari,
+} from "./indicScripts";
+import { transliterateBrahmicToRoman } from "./indicRoman";
 import type { Word } from "./types";
 import { inspectAndNormalizeText } from "./unicode";
 import { applyLatinForEnglish } from "./loanwords";
@@ -18,7 +27,8 @@ export interface WordNormalization {
     | "brand-case"
     | "roman-hindi"
     | "urdu-to-devanagari"
-    | "english-latin";
+    | "english-latin"
+    | "indic-roman";
 }
 
 export interface HinglishNormalizationResult {
@@ -374,11 +384,13 @@ export function normalizeHinglishWords(
     };
   });
 
+  const indicRoman = isIndicRomanLanguage(mode);
   if (
     mode !== "hinglish" &&
     mode !== "hi" &&
     mode !== "mr" &&
-    mode !== "auto"
+    mode !== "auto" &&
+    !indicRoman
   ) {
     return { words: inspected, changes: [] };
   }
@@ -397,7 +409,30 @@ export function normalizeHinglishWords(
     let rule: WordNormalization["rule"] | null = null;
     let markScriptReview = false;
 
-    if (
+    if (indicRoman) {
+      if (BRAHMIC_INDIC_RE.test(core)) {
+        const deva = brahmicToDevanagari(core);
+        if (DEVANAGARI_BRAND_TERMS[deva]) {
+          nextCore = DEVANAGARI_BRAND_TERMS[deva];
+          rule = "brand-devanagari";
+        } else if (DEVANAGARI_ENGLISH_WORDS[deva]) {
+          nextCore = DEVANAGARI_ENGLISH_WORDS[deva];
+          rule = "loanword-devanagari";
+        } else {
+          nextCore = transliterateBrahmicToRoman(
+            core,
+            TRANSCRIPT_LANGUAGES[mode].script
+          );
+          rule = "indic-roman";
+        }
+      } else if (ASCII_WORD_RE.test(core)) {
+        const lower = core.toLowerCase();
+        if (LATIN_BRAND_CASE[lower] && core !== LATIN_BRAND_CASE[lower]) {
+          nextCore = LATIN_BRAND_CASE[lower];
+          rule = "brand-case";
+        }
+      }
+    } else if (
       (mode === "hinglish" || mode === "hi" || mode === "mr") &&
       hasUrduScript(core)
     ) {
@@ -481,11 +516,18 @@ export function normalizeHinglishWords(
       after,
       rule,
     });
-    // English written in Latin keeps its Devanagari form for Alt+click.
+    // English/Romanized words written in Latin keep their native-script form for Alt+click.
     const keepsOriginal =
-      (rule === "brand-devanagari" || rule === "loanword-devanagari") && !word.altText;
+      (rule === "brand-devanagari" ||
+        rule === "loanword-devanagari" ||
+        rule === "indic-roman") &&
+      !word.altText;
     return keepsOriginal ? { ...word, text: after, altText: word.text } : { ...word, text: after };
   });
+
+  if (indicRoman) {
+    return { words: normalized, changes };
+  }
 
   // English words still in Devanagari ("ट्रांसक्रिप्ट", "वीडियोस") go to Latin
   // script by default in every Devanagari mode.
