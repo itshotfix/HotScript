@@ -18,10 +18,14 @@ jobs:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
       SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+      # Public URL of the filler relay Worker (relay/), baked into the desktop
+      # bundle. A repository variable, not a secret: the token stays in the Worker.
+      NEXT_PUBLIC_FILLER_RELAY_URL: ${{ vars.FILLER_RELAY_URL }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        # Installers ship for macOS (Apple Silicon + Intel) and Windows only.
+        os: [macos-latest, windows-latest]
 
     steps:
       - name: Checkout
@@ -61,7 +65,7 @@ jobs:
       # build. --strict still makes a misconfigured upload loud in the log rather
       # than silently uploading nothing.
       - name: Upload source maps to Sentry
-        if: matrix.os == 'ubuntu-latest' && env.SENTRY_AUTH_TOKEN != ''
+        if: matrix.os == 'macos-latest' && env.SENTRY_AUTH_TOKEN != ''
         continue-on-error: true
         run: |
           VERSION="${GITHUB_REF_NAME#v}"

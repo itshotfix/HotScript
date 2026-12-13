@@ -2,14 +2,14 @@ export const isElectron =
   typeof navigator !== "undefined" && /electron/i.test(navigator.userAgent);
 
 /**
- * Desktop platforms the app ships builds for. "mobile" is local to this app:
+ * Desktop platforms the app ships builds for (macOS and Windows only; Linux
+ * falls under "unknown" and gets the releases page). "mobile" is local to this app:
  * the in-app banner must not pitch a desktop build to a phone.
  */
 export type Platform =
   | "mac-arm"
   | "mac-intel"
   | "windows"
-  | "linux"
   | "mobile"
   | "unknown";
 
@@ -31,7 +31,6 @@ export function detectPlatform(): Platform {
 
   if (isMobile(ua)) return "mobile";
   if (ua.includes("win") || platform.includes("win")) return "windows";
-  if (ua.includes("linux") || platform.includes("linux")) return "linux";
   if (ua.includes("mac") || platform.includes("mac")) {
     // Apple Silicon is the common default for recent Macs; the download page
     // offers Intel as the alternate.
@@ -45,15 +44,13 @@ export const DOWNLOAD_PAGE_URL =
 
 /**
  * Installer file names come from `artifactName` in package.json `build`
- * (mac: HotScript-mac-<arch>.dmg, win: HotScript-Setup.exe, linux:
- * HotScript-linux.<ext>). GitHub serves the newest release's copy at
+ * (mac: HotScript-mac-<arch>.dmg, win: HotScript-Setup.exe). GitHub serves the newest release's copy at
  * `releases/latest/download/<name>`.
  */
 const INSTALLER_FILE: Partial<Record<Platform, string>> = {
   "mac-arm": "HotScript-mac-arm64.dmg",
   "mac-intel": "HotScript-mac-x64.dmg",
   windows: "HotScript-Setup.exe",
-  linux: "HotScript-linux.AppImage",
 };
 
 export function downloadUrlFor(platform: Platform): string {
@@ -65,7 +62,6 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
   "mac-arm": "Mac",
   "mac-intel": "Mac",
   windows: "Windows",
-  linux: "Linux",
   mobile: "",
   unknown: "",
 };

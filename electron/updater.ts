@@ -8,8 +8,8 @@ const CHECK_INTERVAL_MS = 60 * 60 * 1000; // hourly
 /**
  * macOS builds are only ad-hoc signed (no Apple Developer ID), and Squirrel.Mac
  * refuses to install an update that isn't signed by a real identity. So on Mac
- * the updater only *checks*, then offers to open the release page; Windows and
- * Linux keep downloading and installing in the background.
+ * the updater only *checks*, then offers to open the release page; Windows
+ * keeps downloading and installing in the background.
  */
 const CAN_SELF_INSTALL = process.platform !== "darwin";
 const RELEASES_URL = "https://github.com/itshotfix/HotScript/releases/latest";

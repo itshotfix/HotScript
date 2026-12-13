@@ -2,7 +2,7 @@
 
 Releases are built and published automatically by GitHub Actions
 (`.github/workflows/release.yml`) whenever you push a `v*.*.*` tag. Each platform
-runs on its own runner (macOS / Ubuntu / Windows), and electron-builder uploads
+runs on its own runner (macOS / Windows), and electron-builder uploads
 the installers **and** the `latest-*.yml` update manifests to a GitHub Release.
 The app's auto-updater (`electron/updater.ts`) reads those manifests straight
 from the release — there is no separate update server to maintain.
@@ -50,9 +50,9 @@ certificate, so the workflow needs no signing secrets:
   **System Settings → Privacy & Security → Open Anyway** (`docs/INSTALL.md`).
 - **Mac updates:** Squirrel.Mac only installs updates signed with a real
   Developer ID, so `electron/updater.ts` only *checks* on macOS and offers a
-  **Download** button that opens the latest release. Windows and Linux keep
+  **Download** button that opens the latest release. Windows keeps
   downloading and installing updates in the background.
-- **Windows / Linux:** unsigned. Windows SmartScreen shows "Windows protected
+- **Windows:** unsigned. Windows SmartScreen shows "Windows protected
   your PC"; users click **More info → Run anyway**.
 
 To sign later, set `mac.identity` back to a Developer ID (or remove it), turn
@@ -105,7 +105,7 @@ made long and high-resolution desktop exports fail.
 `npm run dist` / `npm run release` run `npm run fetch:ffmpeg` first, which
 downloads the pinned [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static)
 release for every arch the current OS builds (mac: x64 + arm64; win: x64, also
-used for arm64 under emulation; linux: x64), checks it against the SHA-256
+used for arm64 under emulation; linux: x64, used only by CI tests), checks it against the SHA-256
 digests in `scripts/fetch-ffmpeg.mjs`, and writes it to
 `build/ffmpeg/<os>-<arch>/` (gitignored). `build.extraResources` copies the
 matching one into `resources/ffmpeg/`, and `scripts/after-pack.cjs` fails the
@@ -124,7 +124,7 @@ On macOS, exports use VideoToolbox: hardware decoding for HEVC / ProRes / AV1
 sources (software stays faster for H.264) and the hardware H.264 encoder for
 MP4. If a hardware attempt fails, the same job re-runs in software and the
 failure is reported as `stage=native-hw-fallback`. `RESCRIPT_MEDIA_HW=0`
-turns hardware off. Windows and Linux render in software for now.
+turns hardware off. Windows renders in software for now.
 
 ## Testing the build locally
 

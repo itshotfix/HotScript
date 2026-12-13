@@ -28,7 +28,7 @@
     "test:regenerate": "tsx tests/regenerate-test.ts",
     "test:audio-gaps": "tsx tests/audio-gaps-test.ts",
     "test:loanwords": "tsx tests/loanwords-test.ts",
-    "test:indic": "tsx tests/indic-languages-test.ts && tsx tests/languages-test.ts && tsx tests/duplicate-takes-multilingual-test.ts",
+    "test:indic": "tsx tests/indic-languages-test.ts && tsx tests/languages-test.ts && tsx tests/duplicate-takes-multilingual-test.ts && tsx tests/indic-roman-test.ts && tsx tests/filler-relay-test.ts",
     "test:ffmpeg": "tsx tests/ffmpeg-watchdog-test.ts && tsx tests/ffmpeg-core-test.ts && tsx tests/sab-fallback-test.ts && tsx tests/export-args-test.ts && tsx tests/native-ffmpeg-test.ts",
     "test:isolation": "tsx tests/sab-fallback-test.ts && tsx tests/browser-isolation-e2e-test.ts",
     "test:transcription-runtime": "tsx tests/transcription-runtime-test.ts",
@@ -38,12 +38,13 @@
     "postinstall": "patch-package && node scripts/copy-assets.mjs",
     "build:electron": "node scripts/build-electron.mjs",
     "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+    "fetch:uv": "node scripts/fetch-uv.mjs",
     "typecheck:electron": "tsc -p electron/tsconfig.json --noEmit",
     "electron:dev": "npm run fetch:ffmpeg -- --host && npm run build:electron && concurrently -k -n next,electron -c cyan,magenta \"next dev -H 127.0.0.1\" \"node scripts/electron-dev.mjs\"",
     "export:web": "cross-env STATIC_EXPORT=1 next build",
     "export:desktop": "cross-env STATIC_EXPORT=1 NEXT_PUBLIC_ELECTRON=1 next build",
-    "dist": "npm run export:desktop && npm run build:electron && npm run fetch:ffmpeg && electron-builder --config.npmRebuild=false",
-    "release": "npm run export:desktop && npm run build:electron && npm run fetch:ffmpeg && electron-builder --publish always --config.npmRebuild=false",
+    "dist": "npm run export:desktop && npm run build:electron && npm run fetch:ffmpeg && npm run fetch:uv && electron-builder --config.npmRebuild=false",
+    "release": "npm run export:desktop && npm run build:electron && npm run fetch:ffmpeg && npm run fetch:uv && electron-builder --publish always --config.npmRebuild=false",
     "cut:patch": "npm version patch -m \"Release v%s\" && git push --follow-tags",
     "cut:minor": "npm version minor -m \"Release v%s\" && git push --follow-tags",
     "cut:major": "npm version major -m \"Release v%s\" && git push --follow-tags",
@@ -122,6 +123,15 @@
         "to": "ffmpeg"
       },
       {
+        "from": "build/uv/${os}-${arch}",
+        "to": "uv",
+        "filter": [
+          "uv",
+          "uv.exe",
+          "LICENSE-uv.txt"
+        ]
+      },
+      {
         "from": "scripts",
         "to": "transcription",
         "filter": [
@@ -195,15 +205,6 @@
       ],
       "multiLanguageInstaller": true,
       "artifactName": "${productName}-Setup.${ext}"
-    },
-    "linux": {
-      "target": [
-        "AppImage",
-        "deb"
-      ],
-      "category": "AudioVideo",
-      "artifactName": "${productName}-linux.${ext}",
-      "maintainer": "HotFix (Harish Thakur) <25654723+itshotfix@users.noreply.github.com>"
     }
   }
 }

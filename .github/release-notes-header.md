@@ -9,7 +9,6 @@ HotScript is an adaptation of [Rescript](https://github.com/wassgha/rescript) by
 | Mac with Apple Silicon (M1 or later) | `HotScript-mac-arm64.dmg` |
 | Mac with Intel | `HotScript-mac-x64.dmg` |
 | Windows (x64 or ARM) | `HotScript-Setup.exe` |
-| Linux | `HotScript-linux.AppImage` or `HotScript-linux.deb` |
 
 These installers aren't signed with a paid Apple or Microsoft certificate, so your computer asks once before opening HotScript:
 
