@@ -19,7 +19,10 @@ import {
   USER_TRANSCRIPTION_FAILED_BODY,
   USER_TRANSCRIPTION_FAILED_TITLE,
 } from "../lib/transcriptionProgress";
-import { PythonTranscriptionProcessError } from "../lib/transcription/adapters/pythonWhisperAdapter";
+import {
+  parseRunnerProgressLine,
+  PythonTranscriptionProcessError,
+} from "../lib/transcription/adapters/pythonWhisperAdapter";
 import { convertWhisperCppJson } from "../lib/transcription/adapters/whisperCppAdapter";
 import {
   createErrorId,
@@ -647,6 +650,62 @@ function makeMockEnv(
   assert(
     serviceSrc.includes("ELECTRON_RUN_AS_NODE"),
     "repair runs the setup script with Electron in Node mode, not as a second app window"
+  );
+}
+
+// Live preview: the runner's progress lines carry finished segments.
+{
+  const line = (obj: unknown) => `HOTSCRIPT_PROGRESS:${JSON.stringify(obj)}`;
+  assert(parseRunnerProgressLine("some python warning", "hinglish") === null, "non-progress lines are ignored");
+  assert(parseRunnerProgressLine("HOTSCRIPT_PROGRESS:{oops", "hinglish") === null, "malformed lines are ignored");
+
+  const plain = parseRunnerProgressLine(line({ stage: "transcribe", message: "x", value: 0.5 }), "hinglish");
+  assert(plain && plain.value === 0.5 && !plain.previewWords && !plain.previewReset, "plain progress has no preview");
+
+  const seg = parseRunnerProgressLine(
+    line({
+      stage: "transcribe",
+      message: "x",
+      value: 0.4,
+      segment: {
+        start: 1,
+        end: 2.5,
+        text: "नमस्ते दोस्तों",
+        words: [
+          { word: "नमस्ते", start: 1, end: 1.6, score: 0.9 },
+          { word: "दोस्तों", start: 1.6, end: 2.5, score: 0.8 },
+        ],
+      },
+    }),
+    "hinglish"
+  );
+  assert(seg?.previewWords?.length === 2, "a segment becomes two preview words");
+  assert(
+    seg.previewWords[0].text === "नमस्ते" && seg.previewWords[1].start === 1.6 && seg.previewWords[1].end === 2.5,
+    "preview words keep text and timings"
+  );
+  const final = buildWordsFromWhisperX(
+    { segments: [{ start: 1, end: 2.5, text: "नमस्ते दोस्तों", words: [
+      { word: "नमस्ते", start: 1, end: 1.6 },
+      { word: "दोस्तों", start: 1.6, end: 2.5 },
+    ] }] },
+    "hinglish"
+  ).words;
+  assert(
+    final.map((w) => w.text).join(" ") === seg.previewWords.map((w) => w.text).join(" "),
+    "preview text matches the final conversion of the same segment"
+  );
+
+  const bad = parseRunnerProgressLine(line({ stage: "transcribe", message: "x", segment: { words: "nope" } }), "hinglish");
+  assert(bad && !bad.previewWords, "a malformed segment drops only the preview");
+
+  const reset = parseRunnerProgressLine(line({ stage: "loading", message: "retry", reset_segments: true }), "hinglish");
+  assert(reset?.previewReset === true, "reset_segments becomes previewReset");
+
+  const routeSrc = readFileSync(path.join(process.cwd(), "app", "api", "transcribe", "route.server.ts"), "utf8");
+  assert(
+    routeSrc.includes("previewWords: ev.previewWords") && routeSrc.includes("previewReset: ev.previewReset"),
+    "the HTTP stream forwards the live preview"
   );
 }
 

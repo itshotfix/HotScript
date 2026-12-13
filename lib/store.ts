@@ -198,6 +198,12 @@ interface EditorState {
   progress: ProgressInfo;
   /** Streaming partial transcript text while transcribing. */
   partialText: string;
+  /**
+   * Read-only words shown while a local engine is still transcribing (one
+   * finished segment at a time). Display-only: never edited, saved or used
+   * for cuts; the finished transcript replaces them through setWords.
+   */
+  previewWords: Word[];
   error: string | null;
   /** Developer-readable sanitized diagnostic report for the most recent transcription failure. */
   lastTranscriptionFailure: TranscriptionFailureReport | null;
@@ -291,6 +297,9 @@ interface EditorState {
   setStatus: (s: EditorStatus) => void;
   setProgress: (p: ProgressInfo) => void;
   setPartialText: (t: string) => void;
+  /** Append one finished segment's words to the live preview (ids are renumbered). */
+  appendPreviewWords: (words: Word[]) => void;
+  clearPreviewWords: () => void;
   setError: (message: string) => void;
   setTranscriptionFailure: (report: TranscriptionFailureReport | null) => void;
   setWords: (words: Word[], speakers?: SpeakerInfo[]) => void;
@@ -551,6 +560,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   status: "idle",
   progress: { message: "", value: null },
   partialText: "",
+  previewWords: [],
   error: null,
   lastTranscriptionFailure: null,
 
@@ -643,6 +653,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       nextBoundaryId: 1,
       gestureActive: false,
       partialText: "",
+      previewWords: [],
       error: null,
       currentTime: 0,
       exportResult: null,
@@ -721,6 +732,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       nextManualCutId: maxId(manualCuts, 1),
       nextBoundaryId: maxId(sceneBoundaries, 1),
       partialText: "",
+      previewWords: [],
       error: null,
       currentTime: 0,
       playing: false,
@@ -772,6 +784,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   setProgress: (progress) => set({ progress }),
   setPartialText: (partialText) => set({ partialText }),
+  appendPreviewWords: (words) =>
+    set((s) => {
+      if (words.length === 0) return {};
+      const base = s.previewWords.length;
+      return {
+        previewWords: s.previewWords.concat(
+          words.map((w, i) => ({ ...w, id: base + i, deleted: false }))
+        ),
+      };
+    }),
+  clearPreviewWords: () =>
+    set((s) => (s.previewWords.length === 0 ? {} : { previewWords: [] })),
   setError: (message) => set({ status: "error", error: message }),
   setTranscriptionFailure: (lastTranscriptionFailure) =>
     set({ lastTranscriptionFailure }),
@@ -795,6 +819,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       selectedCutIndex: null,
       selectedWordIds: [],
       lastTranscriptionFailure: null,
+      previewWords: [],
     });
     if (get().status === "ready") bumpAutosave();
   },
@@ -1225,6 +1250,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       selectedCutIndex: null,
       selectedWordIds: [],
       partialText: "",
+      previewWords: [],
       error: null,
       status: "ready",
       progress: { message: "", value: null },
@@ -1824,6 +1850,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       status: "idle",
       progress: { message: "", value: null },
       partialText: "",
+      previewWords: [],
       error: null,
       words: [],
       speakers: [],

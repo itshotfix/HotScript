@@ -112,6 +112,10 @@ export interface TranscriptionProgressEvent {
   message: string;
   value?: number | null;
   partial?: string;
+  /** Words of one segment the engine just finished, for the live preview. */
+  previewWords?: Word[];
+  /** Drop the preview so far (the engine restarted, e.g. GPU -> CPU). */
+  previewReset?: boolean;
 }
 
 export interface TranscriptionJobResult {

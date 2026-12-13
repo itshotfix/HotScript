@@ -32,6 +32,7 @@ import { useFillerDetection } from "@/hooks/useFillerDetection";
 import { duplicateBadgeCount, planDuplicateRemoval } from "@/lib/duplicateTakes";
 import { useDuplicateTakes } from "@/hooks/useDuplicateTakes";
 import TranscriptToolsMenu from "./TranscriptToolsMenu";
+import { LiveTranscriptPreview } from "./LiveTranscriptPreview";
 import {
   isTranscriptFile,
   parseTranscriptFile,
@@ -862,6 +863,8 @@ export default function TranscriptPanel() {
               </div>
             </div>
           )}
+
+          {status === "transcribing" && <LiveTranscriptPreview />}
 
           {showSuccessBanner && status === "ready" && (
             <div

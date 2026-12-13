@@ -225,6 +225,8 @@ export async function POST(request: NextRequest) {
                   message: ev.message,
                   value: ev.value ?? null,
                   partial: ev.partial,
+                  previewWords: ev.previewWords,
+                  previewReset: ev.previewReset,
                 });
               },
             });
