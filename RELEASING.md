@@ -8,8 +8,8 @@ The app's auto-updater (`electron/updater.ts`) reads those manifests straight
 from the release — there is no separate update server to maintain.
 
 The desktop build packages the Next.js **static export** (`out/`) inside Electron.
-The GitHub Pages web app continues to deploy from `main` via
-`.github/workflows/deploy.yml` and is unaffected by desktop releases.
+There is no hosted web build at the moment; `vercel.json` and `npm run export:web`
+are ready if one is set up later.
 
 ## Cutting a release
 

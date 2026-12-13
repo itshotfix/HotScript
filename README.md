@@ -109,7 +109,7 @@ npm run dev
 
 Open http://127.0.0.1:3000 in your browser.
 
-Optional, for the local speech engine (WhisperX and the Beta Indian languages) and for Regenerate speech. These need Python 3.12 or [uv](https://docs.astral.sh/uv/):
+Optional, for the local speech engine (WhisperX and the Beta Indian languages) and for Regenerate speech. These need [uv](https://docs.astral.sh/uv/), or Python 3.12 for speech and Python 3.11 for the voice engine:
 
 ```bash
 npm run setup:transcription
