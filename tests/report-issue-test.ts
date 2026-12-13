@@ -16,12 +16,20 @@ assert(describeEnvironment(win) === "Windows · Electron 33", describeEnvironmen
 assert(describeEnvironment(safari) === "macOS · Safari 18", describeEnvironment(safari));
 
 const url = new URL(
-  buildReportIssueUrl({ version: "1.2.5", app: "Web app", userAgent: mac, transcriptLanguage: "Hinglish" })
+  buildReportIssueUrl({
+    version: "1.2.5",
+    app: "Web app",
+    userAgent: mac,
+    transcriptLanguage: "Hinglish",
+  })
 );
 assert(url.origin + url.pathname === "https://github.com/itshotfix/HotScript/issues/new", url.href);
 assert(url.searchParams.get("template") === "bug_report.yml", "uses the bug form");
 assert(url.searchParams.get("version") === "1.2.5", "prefills version");
-assert(url.searchParams.get("environment") === "Web app · macOS · Chrome 131", "prefills environment");
+assert(
+  url.searchParams.get("environment") === "Web app · macOS · Chrome 131",
+  "prefills environment"
+);
 assert(url.searchParams.get("language") === "Hinglish", "prefills language");
 assert(!url.href.includes("@"), "no email address in the link");
 

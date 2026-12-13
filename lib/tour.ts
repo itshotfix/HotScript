@@ -47,13 +47,7 @@ export function markTourSeen(store: StorageLike | null = storage()): void {
 
 /** Value of the `data-tour` attribute a step spotlights. */
 export type TourAnchor =
-  | "transcript"
-  | "transcript-header"
-  | "tools"
-  | "duplicates"
-  | "timeline"
-  | "settings"
-  | "export";
+  "transcript" | "transcript-header" | "tools" | "duplicates" | "timeline" | "settings" | "export";
 
 export type TourStep = {
   id: string;
@@ -121,10 +115,7 @@ export function tourStepsFor(ctx: TourContext): TourStep[] {
 }
 
 /** First anchor element present in `root`, or null (card shows centred). */
-export function findTourAnchor(
-  step: TourStep,
-  root: ParentNode = document
-): HTMLElement | null {
+export function findTourAnchor(step: TourStep, root: ParentNode = document): HTMLElement | null {
   for (const anchor of step.anchors) {
     const el = root.querySelector<HTMLElement>(`[data-tour="${anchor}"]`);
     if (el && el.getClientRects().length > 0) return el;

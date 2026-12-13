@@ -24,9 +24,7 @@ import type {
   TranscriptionConfig,
 } from "@/lib/transcription/types";
 
-export async function fetchLocalRuntimeStatus(
-  refresh = false
-): Promise<RuntimeDiagnostics | null> {
+export async function fetchLocalRuntimeStatus(refresh = false): Promise<RuntimeDiagnostics | null> {
   if (typeof window === "undefined") return null;
   if (window.rescriptDesktop?.transcription) {
     return window.rescriptDesktop.transcription.getStatus(refresh);
@@ -86,13 +84,7 @@ const ENGINE_OPTIONS: Array<{ value: PreferredEngineOption; label: string }> = [
   { value: "whisper-cpp", label: "whisper.cpp (Native CLI)" },
 ];
 
-const MODEL_OPTIONS = [
-  "large-v3",
-  "large-v3-turbo",
-  "medium",
-  "small",
-  "base",
-];
+const MODEL_OPTIONS = ["large-v3", "large-v3-turbo", "medium", "small", "base"];
 
 const DEVICE_OPTIONS: Array<{ value: ComputeDeviceOption; label: string }> = [
   { value: "auto", label: "Auto" },
@@ -118,15 +110,12 @@ export default function TranscriptionRuntimeDialog({
   const [copiedReport, setCopiedReport] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [preferredEngine, setPreferredEngine] =
-    useState<PreferredEngineOption>("auto");
+  const [preferredEngine, setPreferredEngine] = useState<PreferredEngineOption>("auto");
   const [preferredModel, setPreferredModel] = useState("large-v3");
-  const [preferredDevice, setPreferredDevice] =
-    useState<ComputeDeviceOption>("auto");
+  const [preferredDevice, setPreferredDevice] = useState<ComputeDeviceOption>("auto");
   const [customPythonPath, setCustomPythonPath] = useState("");
   const [customBinaryPath, setCustomBinaryPath] = useState("");
-  const [customWhisperCppModelPath, setCustomWhisperCppModelPath] =
-    useState("");
+  const [customWhisperCppModelPath, setCustomWhisperCppModelPath] = useState("");
 
   const applyDiagnostics = useCallback(
     (next: RuntimeDiagnostics | null) => {
@@ -156,9 +145,7 @@ export default function TranscriptionRuntimeDialog({
         }
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : "Could not inspect local transcription runtime."
+          err instanceof Error ? err.message : "Could not inspect local transcription runtime."
         );
       } finally {
         setLoading(false);
@@ -181,9 +168,7 @@ export default function TranscriptionRuntimeDialog({
       .catch((err) => {
         if (cancelled) return;
         setError(
-          err instanceof Error
-            ? err.message
-            : "Could not inspect local transcription runtime."
+          err instanceof Error ? err.message : "Could not inspect local transcription runtime."
         );
       })
       .finally(() => {
@@ -204,14 +189,11 @@ export default function TranscriptionRuntimeDialog({
         preferredDevice,
         customPythonPath: customPythonPath.trim() || undefined,
         customBinaryPath: customBinaryPath.trim() || undefined,
-        customWhisperCppModelPath:
-          customWhisperCppModelPath.trim() || undefined,
+        customWhisperCppModelPath: customWhisperCppModelPath.trim() || undefined,
       });
       if (next) applyDiagnostics(next);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to save runtime settings."
-      );
+      setError(err instanceof Error ? err.message : "Failed to save runtime settings.");
     } finally {
       setSaving(false);
     }
@@ -228,9 +210,7 @@ export default function TranscriptionRuntimeDialog({
       const next = await repairLocalRuntime(repairableCandidate?.path);
       if (next) applyDiagnostics(next);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to repair local runtime."
-      );
+      setError(err instanceof Error ? err.message : "Failed to repair local runtime.");
     } finally {
       setRepairing(false);
     }
@@ -250,8 +230,7 @@ export default function TranscriptionRuntimeDialog({
           base.dependencies?.fasterWhisper ??
           activeCandidate?.packages?.fasterWhisperVersion ??
           null,
-        pyav:
-          base.dependencies?.pyav ?? activeCandidate?.packages?.avVersion ?? null,
+        pyav: base.dependencies?.pyav ?? activeCandidate?.packages?.avVersion ?? null,
       },
       diagnosticLogPath: base.diagnosticLogPath ?? diag?.diagnosticLogPath ?? null,
     };
@@ -378,9 +357,7 @@ export default function TranscriptionRuntimeDialog({
                 {typeof resolvedFailure.pythonExitCode === "number" && (
                   <>
                     <dt className="text-neutral-500 dark:text-neutral-400">Python exit code</dt>
-                    <dd className="font-mono text-[10.5px]">
-                      {resolvedFailure.pythonExitCode}
-                    </dd>
+                    <dd className="font-mono text-[10.5px]">{resolvedFailure.pythonExitCode}</dd>
                   </>
                 )}
                 {(resolvedFailure.dependencies?.python ||
@@ -439,10 +416,7 @@ export default function TranscriptionRuntimeDialog({
                       className="shrink-0 text-emerald-600 dark:text-emerald-400"
                     />
                   ) : (
-                    <Cpu
-                      size={15}
-                      className="shrink-0 text-amber-600 dark:text-amber-400"
-                    />
+                    <Cpu size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
                   )}
                   <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                     {diag.ready
@@ -458,13 +432,9 @@ export default function TranscriptionRuntimeDialog({
                     {diag.activeExecutable ?? "None detected (Browser Whisper fallback available)"}
                   </dd>
                   <dt className="text-neutral-400 dark:text-neutral-500">Model</dt>
-                  <dd className="font-mono text-[10.5px]">
-                    {diag.activeModelPath ?? diag.model}
-                  </dd>
+                  <dd className="font-mono text-[10.5px]">{diag.activeModelPath ?? diag.model}</dd>
                   <dt className="text-neutral-400 dark:text-neutral-500">Config file</dt>
-                  <dd className="break-all font-mono text-[10.5px]">
-                    {diag.configPath}
-                  </dd>
+                  <dd className="break-all font-mono text-[10.5px]">{diag.configPath}</dd>
                   {diag.diagnosticLogPath && (
                     <>
                       <dt className="text-neutral-400 dark:text-neutral-500">Diagnostic log</dt>
@@ -518,11 +488,7 @@ export default function TranscriptionRuntimeDialog({
                     </span>
                     <select
                       value={preferredEngine}
-                      onChange={(e) =>
-                        setPreferredEngine(
-                          e.target.value as PreferredEngineOption
-                        )
-                      }
+                      onChange={(e) => setPreferredEngine(e.target.value as PreferredEngineOption)}
                       className="mt-1 block h-8 w-full rounded-lg border border-neutral-200 bg-white px-2 text-xs text-neutral-800 outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                     >
                       {ENGINE_OPTIONS.map((opt) => (
@@ -538,11 +504,7 @@ export default function TranscriptionRuntimeDialog({
                       Model
                     </span>
                     <select
-                      value={
-                        MODEL_OPTIONS.includes(preferredModel)
-                          ? preferredModel
-                          : "large-v3"
-                      }
+                      value={MODEL_OPTIONS.includes(preferredModel) ? preferredModel : "large-v3"}
                       onChange={(e) => setPreferredModel(e.target.value)}
                       className="mt-1 block h-8 w-full rounded-lg border border-neutral-200 bg-white px-2 text-xs text-neutral-800 outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                     >
@@ -560,11 +522,7 @@ export default function TranscriptionRuntimeDialog({
                     </span>
                     <select
                       value={preferredDevice}
-                      onChange={(e) =>
-                        setPreferredDevice(
-                          e.target.value as ComputeDeviceOption
-                        )
-                      }
+                      onChange={(e) => setPreferredDevice(e.target.value as ComputeDeviceOption)}
                       className="mt-1 block h-8 w-full rounded-lg border border-neutral-200 bg-white px-2 text-xs text-neutral-800 outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                     >
                       {DEVICE_OPTIONS.map((opt) => (
@@ -599,9 +557,7 @@ export default function TranscriptionRuntimeDialog({
                       value={customBinaryPath}
                       onChange={(e) => setCustomBinaryPath(e.target.value)}
                       placeholder={
-                        isWindows
-                          ? "C:\\tools\\whisper-cli.exe"
-                          : "/opt/homebrew/bin/whisper-cli"
+                        isWindows ? "C:\\tools\\whisper-cli.exe" : "/opt/homebrew/bin/whisper-cli"
                       }
                       className="mt-1 block h-8 w-full rounded-lg border border-neutral-200 bg-white px-2.5 font-mono text-[11px] text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                     />
@@ -613,9 +569,7 @@ export default function TranscriptionRuntimeDialog({
                     <input
                       type="text"
                       value={customWhisperCppModelPath}
-                      onChange={(e) =>
-                        setCustomWhisperCppModelPath(e.target.value)
-                      }
+                      onChange={(e) => setCustomWhisperCppModelPath(e.target.value)}
                       placeholder="~/.cache/whisper/ggml-large-v3.bin"
                       className="mt-1 block h-8 w-full rounded-lg border border-neutral-200 bg-white px-2.5 font-mono text-[11px] text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                     />

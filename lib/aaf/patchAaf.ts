@@ -18,15 +18,7 @@ export const AAF_MAX_CLIPS = 64;
 const MARKER_NAME = "RESCRIPT_MEDIA_PLACEHOLDER"; // 26 chars — keep in sync with scaffold
 const SCAFFOLD_EDIT_RATE = 30;
 
-export type AafFrameRate =
-  | "23.976"
-  | "24"
-  | "25"
-  | "29.97"
-  | "30"
-  | "50"
-  | "59.94"
-  | "60";
+export type AafFrameRate = "23.976" | "24" | "25" | "29.97" | "30" | "50" | "59.94" | "60";
 
 const FRAME_RATE_RATIONAL: Record<AafFrameRate, { num: number; den: number }> = {
   "23.976": { num: 24000, den: 1001 },
@@ -165,11 +157,7 @@ function dataOffsetsByPid(props: Uint8Array): Map<number, number> {
   return map;
 }
 
-function patchClipProperties(
-  props: Uint8Array,
-  startFrames: number,
-  lengthFrames: number
-): void {
+function patchClipProperties(props: Uint8Array, startFrames: number, lengthFrames: number): void {
   const offsets = dataOffsetsByPid(props);
   const lengthOff = offsets.get(0x0202); // Length
   const startOff = offsets.get(0x1201); // StartTime
@@ -194,10 +182,7 @@ function patchEditRate(slotProps: Uint8Array, num: number, den: number): void {
   const oldDen = 1;
   for (let i = 0; i <= slotProps.length - 8; i++) {
     const n =
-      slotProps[i] |
-      (slotProps[i + 1] << 8) |
-      (slotProps[i + 2] << 16) |
-      (slotProps[i + 3] << 24);
+      slotProps[i] | (slotProps[i + 1] << 8) | (slotProps[i + 2] << 16) | (slotProps[i + 3] << 24);
     const d =
       slotProps[i + 4] |
       (slotProps[i + 5] << 8) |
@@ -235,9 +220,7 @@ function writeLocatorProperties(url: string): Uint8Array {
 
 function ensureContent(content: CFB.CFB$Blob | undefined | null): Uint8Array {
   if (content == null) return new Uint8Array();
-  return content instanceof Uint8Array
-    ? new Uint8Array(content)
-    : Uint8Array.from(content);
+  return content instanceof Uint8Array ? new Uint8Array(content) : Uint8Array.from(content);
 }
 
 /**
@@ -245,8 +228,7 @@ function ensureContent(content: CFB.CFB$Blob | undefined | null): Uint8Array {
  * to the original media file by name.
  */
 export async function writeAafComposition(input: AafExportInput): Promise<Blob> {
-  const { keepRanges, duration, mediaFileName, frameRate, withVideo, withAudio } =
-    input;
+  const { keepRanges, duration, mediaFileName, frameRate, withVideo, withAudio } = input;
   if (keepRanges.length === 0) {
     throw new Error("Everything has been deleted — nothing to export.");
   }
@@ -346,8 +328,7 @@ export async function writeAafComposition(input: AafExportInput): Promise<Blob> 
   }
 
   const out = CFB.write(cfb, { type: "array" }) as number[] | Uint8Array;
-  const bytes =
-    out instanceof Uint8Array ? out : Uint8Array.from(out as number[]);
+  const bytes = out instanceof Uint8Array ? out : Uint8Array.from(out as number[]);
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return new Blob([copy], { type: "application/octet-stream" });

@@ -33,9 +33,7 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export default function I18nProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreferenceState] = useState<UiLocalePreference>(
-    loadUiLocalePreference
-  );
+  const [preference, setPreferenceState] = useState<UiLocalePreference>(loadUiLocalePreference);
   const [languages, setLanguages] = useState<string[]>(systemLanguages);
   const locale = resolveUiLocale(preference, languages);
 
@@ -65,8 +63,7 @@ export default function I18nProvider({ children }: { children: ReactNode }) {
   }, [locale]);
 
   const t = useCallback(
-    (key: MessageKey, params?: Record<string, string | number>) =>
-      translate(locale, key, params),
+    (key: MessageKey, params?: Record<string, string | number>) => translate(locale, key, params),
     [locale]
   );
 

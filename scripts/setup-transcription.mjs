@@ -30,12 +30,10 @@ function getManagedVenvDir() {
     return path.join(home, "Library", "Application Support", "HotScript", "whisperx", ".venv");
   }
   if (process.platform === "win32") {
-    const localAppData =
-      process.env.LOCALAPPDATA?.trim() || path.join(home, "AppData", "Local");
+    const localAppData = process.env.LOCALAPPDATA?.trim() || path.join(home, "AppData", "Local");
     return path.join(localAppData, "HotScript", "whisperx", ".venv");
   }
-  const xdgData =
-    process.env.XDG_DATA_HOME?.trim() || path.join(home, ".local", "share");
+  const xdgData = process.env.XDG_DATA_HOME?.trim() || path.join(home, ".local", "share");
   return path.join(xdgData, "hotscript", "whisperx", ".venv");
 }
 
@@ -68,9 +66,7 @@ function runOrFail(cmd, args, label) {
     shell: false,
   });
   if (res.error || res.status !== 0) {
-    throw new Error(
-      `${label} failed (${res.error?.message ?? `exit code ${res.status}`})`
-    );
+    throw new Error(`${label} failed (${res.error?.message ?? `exit code ${res.status}`})`);
   }
 }
 
@@ -161,11 +157,7 @@ function main() {
     REQUIREMENTS_FILE,
     ...(installFullWhisperX ? ["whisperx"] : []),
   ];
-  runOrFail(
-    pyExe,
-    pipArgs,
-    "Installing pinned transcription dependencies via managed venv pip"
-  );
+  runOrFail(pyExe, pipArgs, "Installing pinned transcription dependencies via managed venv pip");
 
   // Verify imports, versions, and av.open(..., metadata_errors="ignore") compatibility.
   const verifyScript = [
@@ -193,6 +185,8 @@ function main() {
 try {
   main();
 } catch (err) {
-  console.error(`\n[setup:transcription] ERROR: ${err instanceof Error ? err.message : String(err)}`);
+  console.error(
+    `\n[setup:transcription] ERROR: ${err instanceof Error ? err.message : String(err)}`
+  );
   process.exit(1);
 }

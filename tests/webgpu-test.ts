@@ -18,14 +18,19 @@ function assert(cond: unknown, msg: string): asserts cond {
   );
   assert(
     isWebGpuDeviceLostError(
-      new Error("Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved.")
+      new Error(
+        "Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved."
+      )
     ),
     "unmapped buffer race should match"
   );
 }
 
 {
-  assert(!isWebGpuDeviceLostError(new Error("Could not extract audio from this file.")), "audio error");
+  assert(
+    !isWebGpuDeviceLostError(new Error("Could not extract audio from this file.")),
+    "audio error"
+  );
   assert(!isWebGpuDeviceLostError("out of memory"), "generic oom should not match");
   assert(!isWebGpuDeviceLostError(null), "null");
   assert(!isWebGpuDeviceLostError(""), "empty");

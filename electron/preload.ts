@@ -36,10 +36,7 @@ const media = {
    * into the main process's temp dir. Done here rather than in the page so
    * each chunk is cloned once (into IPC) instead of twice.
    */
-  stageFile: async (
-    file: PageFile,
-    onProgress?: (ratio: number) => void
-  ): Promise<MediaResult> => {
+  stageFile: async (file: PageFile, onProgress?: (ratio: number) => void): Promise<MediaResult> => {
     const begin: MediaResult = await ipcRenderer.invoke("media:stage-begin", file.name, file.size);
     if (!begin.ok) return begin;
     const stageId = begin.stageId as string;
@@ -57,7 +54,11 @@ const media = {
       }
     } catch (err) {
       await ipcRenderer.invoke("media:stage-end", stageId, false);
-      return { ok: false, code: "failed", detail: err instanceof Error ? err.message : String(err) };
+      return {
+        ok: false,
+        code: "failed",
+        detail: err instanceof Error ? err.message : String(err),
+      };
     }
     return ipcRenderer.invoke("media:stage-end", stageId, true);
   },
@@ -93,8 +94,7 @@ const media = {
       ipcRenderer.off("export:progress", listener);
     }
   },
-  cancelExport: (jobId: string): Promise<MediaResult> =>
-    ipcRenderer.invoke("export:cancel", jobId),
+  cancelExport: (jobId: string): Promise<MediaResult> => ipcRenderer.invoke("export:cancel", jobId),
   saveExport: (outputId: string, defaultName: string, title: string): Promise<MediaResult> =>
     ipcRenderer.invoke("export:save", outputId, defaultName, title),
   revealExport: (outputId: string): Promise<MediaResult> =>
@@ -127,18 +127,12 @@ const transcription = {
     ipcRenderer.on("transcription:progress", listener);
     onStart?.(jobId);
     try {
-      return await ipcRenderer.invoke(
-        "transcription:transcribe-wav",
-        jobId,
-        wavBytes,
-        language
-      );
+      return await ipcRenderer.invoke("transcription:transcribe-wav", jobId, wavBytes, language);
     } finally {
       ipcRenderer.off("transcription:progress", listener);
     }
   },
-  cancel: (jobId: string): Promise<unknown> =>
-    ipcRenderer.invoke("transcription:cancel", jobId),
+  cancel: (jobId: string): Promise<unknown> => ipcRenderer.invoke("transcription:cancel", jobId),
 };
 
 /** Regenerate Speech (Beta): local voice engine (electron/voice.ts). */

@@ -15,9 +15,7 @@ function texts(words: Word[]) {
 }
 
 {
-  const loop = "little bit of a little bit of a little bit of a little bit of a"
-    .split(" ")
-    .map(w);
+  const loop = "little bit of a little bit of a little bit of a little bit of a".split(" ").map(w);
   const out = collapseRepeatingNgrams(loop);
   console.log("collapse loop:", texts(out));
   if (texts(out) !== "little bit of a") throw new Error("expected single 'little bit of a'");
@@ -31,10 +29,9 @@ function texts(words: Word[]) {
 }
 
 {
-  const raw =
-    "this is real speech I'm sorry little bit of a little bit of a little bit of a"
-      .split(" ")
-      .map(w);
+  const raw = "this is real speech I'm sorry little bit of a little bit of a little bit of a"
+    .split(" ")
+    .map(w);
   const out = cleanTranscript(raw);
   console.log("cleanTranscript:", texts(out));
   if (!texts(out).startsWith("this is real speech")) throw new Error("lost real speech");

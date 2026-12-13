@@ -32,10 +32,7 @@ export {
   type UiLocalePreference,
 } from "./locales";
 
-export type Translate = (
-  key: MessageKey,
-  params?: Record<string, string | number>
-) => string;
+export type Translate = (key: MessageKey, params?: Record<string, string | number>) => string;
 
 export function systemLanguages(): string[] {
   if (typeof navigator === "undefined") return [];
@@ -66,10 +63,7 @@ export function saveUiLocalePreference(preference: UiLocalePreference): void {
   }
 }
 
-function interpolate(
-  template: string,
-  params: Record<string, string | number>
-): string {
+function interpolate(template: string, params: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (token, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : token
   );
@@ -84,20 +78,13 @@ export function translate(
   return interpolate(template, params);
 }
 
-export function localizeRuntimeMessage(
-  text: string | null | undefined,
-  t: Translate
-): string {
+export function localizeRuntimeMessage(text: string | null | undefined, t: Translate): string {
   if (!text) return "";
   const key = runtimeMessageKeys[text];
   return key ? t(key) : text;
 }
 
-export function formatRelativeTime(
-  locale: UiLocale,
-  timestamp: number,
-  now = Date.now()
-): string {
+export function formatRelativeTime(locale: UiLocale, timestamp: number, now = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - timestamp) / 1000));
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   if (seconds < 45) return formatter.format(0, "second");

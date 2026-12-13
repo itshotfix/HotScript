@@ -17,11 +17,7 @@ import {
   updateCustomFiller,
 } from "../lib/customFillers";
 import { BUILTIN_LEXICON } from "../lib/lexicon";
-import {
-  addGlobalNote,
-  loadGlobalNotes,
-  resetGlobalNotesForTest,
-} from "../lib/notes";
+import { addGlobalNote, loadGlobalNotes, resetGlobalNotesForTest } from "../lib/notes";
 import { useEditorStore } from "../lib/store";
 import type { Word } from "../lib/types";
 
@@ -55,10 +51,7 @@ assert(
   !fs.existsSync(path.join(process.cwd(), "components", "NotesPanel.tsx")),
   "components/NotesPanel.tsx must be removed"
 );
-for (const rel of [
-  "components/EditorToolDrawer.tsx",
-  "components/TranscriptPanel.tsx",
-]) {
+for (const rel of ["components/EditorToolDrawer.tsx", "components/TranscriptPanel.tsx"]) {
   const src = fs.readFileSync(path.join(process.cwd(), rel), "utf8");
   assert(
     !src.includes("NotesPanel") && !src.includes('"notes"') && !src.includes("StickyNote"),
@@ -171,8 +164,7 @@ const pRuleEdited = useEditorStore.getState().updateProjectFillerRule(pRule.id, 
   note: "Updated project rule note",
 });
 assert(
-  pRuleEdited?.normalized === "literally" &&
-    pRuleEdited.note === "Updated project rule note",
+  pRuleEdited?.normalized === "literally" && pRuleEdited.note === "Updated project rule note",
   "Project filler rule supports editing expression and note"
 );
 

@@ -12,11 +12,7 @@ import { detectRuntimeCapabilities } from "@/lib/wasmFeatures";
  * - `"no-simd"` — the CPU/engine cannot compile SIMD wasm, so none of the
  *   shipped WASM binaries can decode.
  */
-export type MediaEngineSupport =
-  | "checking"
-  | "ready"
-  | "single-threaded"
-  | "no-simd";
+export type MediaEngineSupport = "checking" | "ready" | "single-threaded" | "no-simd";
 
 /** Whether the editor can initialize and edit/export media in this browser. */
 export function isMediaEngineReady(support: MediaEngineSupport): boolean {
@@ -26,10 +22,7 @@ export function isMediaEngineReady(support: MediaEngineSupport): boolean {
 let warnedCompatibilityMode = false;
 
 /** Pure capability probe (exported for unit tests). */
-export function detectMediaEngineSupport(): Exclude<
-  MediaEngineSupport,
-  "checking"
-> {
+export function detectMediaEngineSupport(): Exclude<MediaEngineSupport, "checking"> {
   const caps = detectRuntimeCapabilities();
   if (!caps.wasmSimd || caps.mode === "unsupported") return "no-simd";
   if (caps.mode !== "max-performance") {

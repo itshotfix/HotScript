@@ -68,8 +68,7 @@ export function zipStore(entries: ZipEntry[]): Uint8Array {
 
   for (const entry of entries) {
     const name = encodeUtf8(entry.path);
-    const data =
-      typeof entry.data === "string" ? encodeUtf8(entry.data) : entry.data;
+    const data = typeof entry.data === "string" ? encodeUtf8(entry.data) : entry.data;
     const crc = crc32(data);
     const size = data.length;
 

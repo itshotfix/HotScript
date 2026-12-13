@@ -186,10 +186,7 @@ function serializeJson(words: Word[], speakers: SpeakerInfo[]): string {
   );
 }
 
-function buildDocumentTurns(
-  words: Word[],
-  options: SerializeOptions
-): DocumentTurn[] {
+function buildDocumentTurns(words: Word[], options: SerializeOptions): DocumentTurn[] {
   const editedTimeline = options.editedTimeline !== false;
   const prepared = prepareCaptionWords(words, editedTimeline, options);
   if (prepared.length === 0) {
@@ -203,11 +200,7 @@ function buildDocumentTurns(
   }));
 }
 
-function serializeDocument(
-  words: Word[],
-  format: "txt" | "md",
-  options: SerializeOptions
-): string {
+function serializeDocument(words: Word[], format: "txt" | "md", options: SerializeOptions): string {
   const speakers = speakersFromWords(words, options.speakers ?? []);
   const turns = buildDocumentTurns(words, { ...options, speakers });
   const withTs = Boolean(options.timestamps);
@@ -218,14 +211,10 @@ function serializeDocument(
       turns
         .map((turn) => {
           if (!withLabels) {
-            return withTs
-              ? `[${formatTranscriptTimestamp(turn.start)}] ${turn.text}`
-              : turn.text;
+            return withTs ? `[${formatTranscriptTimestamp(turn.start)}] ${turn.text}` : turn.text;
           }
           const label = speakerLabel(speakers, turn.speaker);
-          const prefix = withTs
-            ? `[${formatTranscriptTimestamp(turn.start)}] ${label}`
-            : label;
+          const prefix = withTs ? `[${formatTranscriptTimestamp(turn.start)}] ${label}` : label;
           return `${prefix}: ${turn.text}`;
         })
         .join("\n\n") + "\n"
@@ -276,9 +265,7 @@ function serializeDocx(
         ].join("");
       }
       const label = speakerLabel(speakers, turn.speaker);
-      const heading = timestamps
-        ? `[${formatTranscriptTimestamp(turn.start)}] ${label}`
-        : label;
+      const heading = timestamps ? `[${formatTranscriptTimestamp(turn.start)}] ${label}` : label;
       return [
         // Speaker heading (bold)
         `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${escapeXml(heading)}</w:t></w:r></w:p>`,
@@ -333,9 +320,7 @@ function prepareCaptionWords(
   options: SerializeOptions
 ): Word[] {
   const duration = options.duration ?? 0;
-  const cuts =
-    options.cuts ??
-    getCutRanges(words, duration > 0 ? duration : Infinity);
+  const cuts = options.cuts ?? getCutRanges(words, duration > 0 ? duration : Infinity);
 
   const kept = words.filter((w) => isWordKept(w, cuts));
   if (!editedTimeline || kept.length === 0) return kept;
@@ -413,24 +398,16 @@ function wordsToCues(words: Word[], shortCues: boolean): Cue[] {
     if (duration > MAX_CUE_DURATION) return true;
     // Let a short lowercase sentence-final token finish the current cue
     // ("… the old" + "exporter.") instead of becoming a one-word orphan.
-    if (
-      endsSentence(next.text) &&
-      next.text.length <= 24 &&
-      !/^\p{Lu}/u.test(next.text)
-    ) {
+    if (endsSentence(next.text) && next.text.length <= 24 && !/^\p{Lu}/u.test(next.text)) {
       return false;
     }
-    return (
-      wrapCueLines(text, CUE_LINE_CHARS).length > 2 ||
-      text.length > MAX_CUE_CHARS
-    );
+    return wrapCueLines(text, CUE_LINE_CHARS).length > 2 || text.length > MAX_CUE_CHARS;
   };
 
   for (const w of words) {
     const last = batch[batch.length - 1];
     if (last) {
-      const speakerOrGap =
-        w.speaker !== last.speaker || w.start - last.end > CUE_GAP;
+      const speakerOrGap = w.speaker !== last.speaker || w.start - last.end > CUE_GAP;
       if (speakerOrGap || wouldOverflow(w)) {
         flush();
       }
@@ -448,11 +425,7 @@ function endsSentence(text: string): boolean {
   return /[.!?।॥…。？！]["'"”’」』】）)\]]*$/u.test(text.trim());
 }
 
-function formatCueBody(
-  text: string,
-  speakerPrefix: string | undefined,
-  wrap: boolean
-): string {
+function formatCueBody(text: string, speakerPrefix: string | undefined, wrap: boolean): string {
   if (!wrap) {
     return speakerPrefix ? `${speakerPrefix}${text}` : text;
   }
@@ -503,11 +476,7 @@ function serializeSrt(
         ];
         if (speakerLabels && cue.speaker >= 0) {
           lines.push(
-            formatCueBody(
-              cue.text,
-              `${speakerLabel(speakers, cue.speaker)}: `,
-              shortCues
-            )
+            formatCueBody(cue.text, `${speakerLabel(speakers, cue.speaker)}: `, shortCues)
           );
         } else {
           lines.push(formatCueBody(cue.text, undefined, shortCues));
@@ -527,9 +496,7 @@ function serializeVtt(
   const body = cues
     .map((cue) => {
       const timing = `${formatVttTimestamp(cue.start)} --> ${formatVttTimestamp(cue.end)}`;
-      const dialogue = shortCues
-        ? wrapCueLines(cue.text, CUE_LINE_CHARS).join("\n")
-        : cue.text;
+      const dialogue = shortCues ? wrapCueLines(cue.text, CUE_LINE_CHARS).join("\n") : cue.text;
       const text =
         speakerLabels && cue.speaker >= 0
           ? `<v ${speakerLabel(speakers, cue.speaker)}>${dialogue}`
@@ -562,10 +529,7 @@ function formatCaptionTimestamp(seconds: number, decimal: "," | "."): string {
   const s2 = s + carry;
   const m2 = m + Math.floor(s2 / 60);
   const h2 = h + Math.floor(m2 / 60);
-  return (
-    `${pad(h2, 2)}:${pad(m2 % 60, 2)}:${pad(s2 % 60, 2)}` +
-    `${decimal}${pad(msClamped, 3)}`
-  );
+  return `${pad(h2, 2)}:${pad(m2 % 60, 2)}:${pad(s2 % 60, 2)}` + `${decimal}${pad(msClamped, 3)}`;
 }
 
 function pad(n: number, width: number): string {
@@ -579,10 +543,7 @@ function roundTime(t: number): number {
 // --- Minimal PDF (Helvetica / WinAnsi; non-encodable chars become "?") ---
 
 function pdfEscape(text: string): string {
-  return winAnsi(text)
-    .replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)");
+  return winAnsi(text).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
 /** Map Unicode to WinAnsi where possible; replace the rest. */
@@ -699,9 +660,7 @@ function serializePdf(
   addObject("<< /Type /Catalog /Pages 2 0 R >>");
   addObject("PLACEHOLDER_PAGES");
   const fontReg = addObject("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
-  const fontBold = addObject(
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"
-  );
+  const fontBold = addObject("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
 
   const pageObjectNumbers: number[] = [];
 
@@ -719,9 +678,7 @@ function serializePdf(
     }
     contentParts.push("ET");
     const stream = contentParts.join("\n");
-    const streamObj = addObject(
-      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
-    );
+    const streamObj = addObject(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
     const pageObj = addObject(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /FReg ${fontReg} 0 R /FBold ${fontBold} 0 R >> >> /Contents ${streamObj} 0 R >>`
     );

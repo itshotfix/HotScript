@@ -1,10 +1,4 @@
-import type {
-  ClipSegment,
-  ManualCut,
-  SceneBoundary,
-  TimeRange,
-  Word,
-} from "./types";
+import type { ClipSegment, ManualCut, SceneBoundary, TimeRange, Word } from "./types";
 
 /** Padding (s) applied when merging adjacent deleted words into one cut. */
 const MERGE_GAP = 0.35;
@@ -116,9 +110,7 @@ export function getClipSegments(
   keepRanges: TimeRange[],
   sceneBoundaries: SceneBoundary[]
 ): ClipSegment[] {
-  const times = sceneBoundaries
-    .map((b) => b.time)
-    .sort((a, b) => a - b);
+  const times = sceneBoundaries.map((b) => b.time).sort((a, b) => a - b);
 
   const clips: ClipSegment[] = [];
   for (const keep of keepRanges) {
@@ -156,9 +148,7 @@ export function getActiveSceneBoundaries(
   keepRanges: TimeRange[]
 ): SceneBoundary[] {
   return boundaries.filter((b) =>
-    keepRanges.some(
-      (k) => b.time > k.start + SPLIT_EPSILON && b.time < k.end - SPLIT_EPSILON
-    )
+    keepRanges.some((k) => b.time > k.start + SPLIT_EPSILON && b.time < k.end - SPLIT_EPSILON)
   );
 }
 
@@ -261,10 +251,7 @@ export function silenceCutsBeforeWords(
  * Time spans of removed duplicate takes: each run of consecutive words cut by
  * Duplicate Takes becomes one span, so the pauses inside a take colour with it.
  */
-export function duplicateCutRanges(
-  words: Word[],
-  duplicateIds: ReadonlySet<number>
-): TimeRange[] {
+export function duplicateCutRanges(words: Word[], duplicateIds: ReadonlySet<number>): TimeRange[] {
   const out: TimeRange[] = [];
   let run: TimeRange | null = null;
   for (const w of words) {
@@ -303,11 +290,7 @@ export function splitCutByDuplicates(
 }
 
 /** Mark words whose full span lies inside [from, to) as deleted. */
-export function deleteWordsCoveredBy(
-  words: Word[],
-  from: number,
-  to: number
-): Word[] {
+export function deleteWordsCoveredBy(words: Word[], from: number, to: number): Word[] {
   if (to <= from) return words;
   let changed = false;
   const next = words.map((w) => {
@@ -322,11 +305,7 @@ export function deleteWordsCoveredBy(
 }
 
 /** Restore deleted words whose full span lies inside [from, to). */
-export function restoreWordsCoveredBy(
-  words: Word[],
-  from: number,
-  to: number
-): Word[] {
+export function restoreWordsCoveredBy(words: Word[], from: number, to: number): Word[] {
   if (to <= from) return words;
   let changed = false;
   const next = words.map((w) => {
@@ -389,7 +368,11 @@ export function clampWordBounds(
   nextStart: number,
   nextEnd: number,
   duration: number
-): { start: number; end: number; neighborPatches: Array<{ index: number; start?: number; end?: number }> } {
+): {
+  start: number;
+  end: number;
+  neighborPatches: Array<{ index: number; start?: number; end?: number }>;
+} {
   const w = words[index];
   const minDur = 0.02;
   let start = Math.max(0, Math.min(nextStart, nextEnd - minDur));
@@ -448,7 +431,11 @@ export function applyWordBounds(
     duration
   );
   const cur = words[index];
-  if (Math.abs(cur.start - start) < 1e-4 && Math.abs(cur.end - end) < 1e-4 && neighborPatches.length === 0) {
+  if (
+    Math.abs(cur.start - start) < 1e-4 &&
+    Math.abs(cur.end - end) < 1e-4 &&
+    neighborPatches.length === 0
+  ) {
     return null;
   }
   const next = words.map((w) => ({ ...w }));
@@ -514,9 +501,7 @@ export function addManualCut(
   // Rebuild with stable-ish ids: keep old ids when a merged range covers an old cut's midpoint
   let id = nextId;
   const cuts: ManualCut[] = merged.map((r) => {
-    const existing = manualCuts.find(
-      (c) => c.start >= r.start - 1e-4 && c.end <= r.end + 1e-4
-    );
+    const existing = manualCuts.find((c) => c.start >= r.start - 1e-4 && c.end <= r.end + 1e-4);
     if (existing) return { id: existing.id, start: r.start, end: r.end };
     return { id: id++, start: r.start, end: r.end };
   });
@@ -535,14 +520,10 @@ export function trimEdgeBounds(
 ): { lo: number; hi: number } {
   const eps = 1e-3;
   const gap = cuts.find((c) =>
-    edge === "in"
-      ? Math.abs(c.end - clip.start) < eps
-      : Math.abs(c.start - clip.end) < eps
+    edge === "in" ? Math.abs(c.end - clip.start) < eps : Math.abs(c.start - clip.end) < eps
   );
-  const lo =
-    edge === "in" ? (gap ? gap.start : clip.start) : clip.start + MIN_CLIP_DURATION;
-  const hi =
-    edge === "in" ? clip.end - MIN_CLIP_DURATION : gap ? gap.end : clip.end;
+  const lo = edge === "in" ? (gap ? gap.start : clip.start) : clip.start + MIN_CLIP_DURATION;
+  const hi = edge === "in" ? clip.end - MIN_CLIP_DURATION : gap ? gap.end : clip.end;
   return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
 

@@ -39,7 +39,10 @@ const there = segments[1];
 const hi = segments[3];
 
 // Selection maps to every word it touches, partial overlaps included.
-assert(wordIdsInRange(segments, hello.start + 2, there.start + 1).join() === "1,2", "partial range");
+assert(
+  wordIdsInRange(segments, hello.start + 2, there.start + 1).join() === "1,2",
+  "partial range"
+);
 assert(wordIdsInRange(segments, 0, text.length).join() === "1,2,3,4", "select all");
 assert(wordIdsInRange(segments, 5, 5).length === 0, "collapsed range is empty");
 assert(wordIdsInRange(segments, 0, hello.start).length === 0, "speaker prefix only");
@@ -53,7 +56,10 @@ assert(wordIdAtCaret([], 0) === null, "no words");
 
 // Backspace / Delete from a collapsed caret.
 assert(wordIdForDelete(segments, hello.start + 2, "backward") === 1, "backspace inside word");
-assert(wordIdForDelete(segments, there.start, "backward") === 1, "backspace at word start → previous");
+assert(
+  wordIdForDelete(segments, there.start, "backward") === 1,
+  "backspace at word start → previous"
+);
 assert(wordIdForDelete(segments, there.start, "forward") === 2, "delete at word start → this word");
 assert(wordIdForDelete(segments, there.end, "backward") === 2, "backspace at word end → this word");
 assert(wordIdForDelete(segments, hi.start, "backward") === 3, "backspace across speaker line");

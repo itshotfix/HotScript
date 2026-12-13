@@ -129,10 +129,9 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
 
     // Always start a fresh worker so a prior cancel can't leave us without one.
     cancelTranscription();
-    workerRef.current = new Worker(
-      new URL("../workers/transcription.worker.ts", import.meta.url),
-      { type: "module" }
-    );
+    workerRef.current = new Worker(new URL("../workers/transcription.worker.ts", import.meta.url), {
+      type: "module",
+    });
     activeWorker = workerRef.current;
     workerRef.current.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const s = useEditorStore.getState();
@@ -222,10 +221,7 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
         engine: model,
       });
       s.setError(USER_TRANSCRIPTION_FAILED_TITLE);
-      reportError(
-        new Error(err.message || en["error.workerCrashed"]),
-        "transcription-worker"
-      );
+      reportError(new Error(err.message || en["error.workerCrashed"]), "transcription-worker");
     };
 
     // Transfer, not copy: the worker takes ownership of the PCM and `audio` is
@@ -233,10 +229,9 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
     // waveform draws from the envelope the store built in setAudio — and on a
     // long recording the copy this replaces was hundreds of megabytes held for
     // the length of the run.
-    workerRef.current.postMessage(
-      { audio, duration, model, language: transcriptLanguage },
-      [audio.buffer]
-    );
+    workerRef.current.postMessage({ audio, duration, model, language: transcriptLanguage }, [
+      audio.buffer,
+    ]);
   }, []);
 
   const transcribeWithWhisperX = useCallback(async (audio: Float32Array) => {
@@ -486,11 +481,7 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
         // Speech can also hide inside one stretched word, which VAD counts as covered.
         ...findOversizedWordCandidates(normalizedWords),
       ].sort((a, b) => a.start - b.start);
-      const prolongations = detectAcousticProlongations(
-        audio,
-        VAD_SAMPLE_RATE,
-        normalizedWords
-      );
+      const prolongations = detectAcousticProlongations(audio, VAD_SAMPLE_RATE, normalizedWords);
       const fillerSummary = detectFillerCandidates({
         words: normalizedWords,
         transcriptLanguage,
@@ -538,9 +529,7 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
             timestamp: new Date().toISOString(),
             failedStage: currentStage,
             lastSuccessfulStage,
-            message: sanitizeDiagnosticText(
-              err instanceof Error ? err.message : String(err)
-            ),
+            message: sanitizeDiagnosticText(err instanceof Error ? err.message : String(err)),
             httpStatus: lastHttpStatus,
             pythonExitCode: null,
             engine: "local",

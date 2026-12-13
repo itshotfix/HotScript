@@ -39,14 +39,7 @@ export type TranscriptLanguage =
   | "odish";
 
 export type ScriptPolicy =
-  | "hinglish"
-  | "devanagari"
-  | "urdu"
-  | "latin"
-  | "cjk"
-  | "indic-native"
-  | "indic-roman"
-  | "auto";
+  "hinglish" | "devanagari" | "urdu" | "latin" | "cjk" | "indic-native" | "indic-roman" | "auto";
 
 export interface TranscriptLanguageInfo {
   label: string;
@@ -82,18 +75,14 @@ const LANGUAGE_STORAGE_KEY = "hotscript.transcript-language";
 
 export const DEFAULT_TRANSCRIPT_LANGUAGE: TranscriptLanguage = "hinglish";
 
-export const TRANSCRIPT_LANGUAGES: Record<
-  TranscriptLanguage,
-  TranscriptLanguageInfo
-> = {
+export const TRANSCRIPT_LANGUAGES: Record<TranscriptLanguage, TranscriptLanguageInfo> = {
   hinglish: {
     label: "Hinglish (Hindi + English)",
     nativeLabel: "Hinglish (हिन्दी + English)",
     shortLabel: "Hinglish",
     glyph: "Aa अ",
     code: "HI+EN",
-    description:
-      "Hindi in Devanagari, English words and technical terms kept in Latin script.",
+    description: "Hindi in Devanagari, English words and technical terms kept in Latin script.",
     whisperLanguage: "hi",
     scriptPolicy: "hinglish",
     supportsCodeSwitching: true,
@@ -105,8 +94,7 @@ export const TRANSCRIPT_LANGUAGES: Record<
     shortLabel: "Hindi",
     glyph: "हि",
     code: "HI",
-    description:
-      "Hindi speech in Devanagari script with spoken English brand names preserved.",
+    description: "Hindi speech in Devanagari script with spoken English brand names preserved.",
     whisperLanguage: "hi",
     scriptPolicy: "devanagari",
     supportsCodeSwitching: true,
@@ -393,7 +381,8 @@ export const TRANSCRIPT_LANGUAGES: Record<
     shortLabel: "Odish",
     glyph: "Aa ଓ",
     code: "OR+EN",
-    description: "Odia in Roman letters with English words preserved (Beta). Needs the local transcription engine.",
+    description:
+      "Odia in Roman letters with English words preserved (Beta). Needs the local transcription engine.",
     whisperLanguage: null,
     scriptPolicy: "indic-roman",
     supportsCodeSwitching: true,
@@ -408,8 +397,7 @@ export const TRANSCRIPT_LANGUAGES: Record<
     shortLabel: "Auto",
     glyph: "",
     code: "AUTO",
-    description:
-      "Detect spoken language per speech segment without translating speech.",
+    description: "Detect spoken language per speech segment without translating speech.",
     whisperLanguage: null,
     scriptPolicy: "auto",
     supportsCodeSwitching: true,
@@ -532,16 +520,12 @@ const INDIC_ROMAN_BASE_LANGUAGE: Partial<Record<TranscriptLanguage, TranscriptLa
  * `indic_engine.py`, `whisper.cpp`). Keeps `"hinglish"` intact for its custom
  * WhisperX prompt while mapping `<lang>ish` modes to their native ISO code.
  */
-export function resolveAsrLanguageMode(
-  language: TranscriptLanguage
-): TranscriptLanguage {
+export function resolveAsrLanguageMode(language: TranscriptLanguage): TranscriptLanguage {
   return INDIC_ROMAN_BASE_LANGUAGE[language] ?? language;
 }
 
 /** The `<Lang>ish` mode written over a native base language (`"ta"` -> `"tanglish"`), if any. */
-export function indicRomanModeFor(
-  base: TranscriptLanguage
-): TranscriptLanguage | undefined {
+export function indicRomanModeFor(base: TranscriptLanguage): TranscriptLanguage | undefined {
   for (const [ish, b] of Object.entries(INDIC_ROMAN_BASE_LANGUAGE)) {
     if (b === base) return ish as TranscriptLanguage;
   }
@@ -570,12 +554,9 @@ export const TRANSCRIPT_LANGUAGE_ORDER: TranscriptLanguage[] = [
   "auto",
 ];
 
-export function isTranscriptLanguage(
-  value: unknown
-): value is TranscriptLanguage {
+export function isTranscriptLanguage(value: unknown): value is TranscriptLanguage {
   return (
-    typeof value === "string" &&
-    Object.prototype.hasOwnProperty.call(TRANSCRIPT_LANGUAGES, value)
+    typeof value === "string" && Object.prototype.hasOwnProperty.call(TRANSCRIPT_LANGUAGES, value)
   );
 }
 
@@ -590,9 +571,7 @@ export function INDIC_ENGINE_ONLY_MESSAGE(label: string): string {
 }
 
 /** Map a UI language mode to the Whisper decoder language (undefined = auto). */
-export function resolveWhisperLanguage(
-  language: TranscriptLanguage
-): string | undefined {
+export function resolveWhisperLanguage(language: TranscriptLanguage): string | undefined {
   return TRANSCRIPT_LANGUAGES[language].whisperLanguage ?? undefined;
 }
 

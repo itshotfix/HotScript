@@ -22,7 +22,8 @@ export const fr: Record<MessageKey, string> = {
   "settings.interfaceLanguage": "Langue de l’interface",
   "settings.privacy": "Confidentialité",
   "settings.helpImprove": "Aider à améliorer l’app",
-  "settings.telemetryHelp": "Envoyer des statistiques anonymes d’utilisation des fonctionnalités et des rapports de plantage.",
+  "settings.telemetryHelp":
+    "Envoyer des statistiques anonymes d’utilisation des fonctionnalités et des rapports de plantage.",
   "settings.support": "Assistance / retours",
   "settings.reportIssue": "Signaler un problème",
   "settings.homepage": "Page d’accueil",
@@ -39,7 +40,8 @@ export const fr: Record<MessageKey, string> = {
   "upload.removeRecent": "Retirer des récents",
   "upload.dropPrefix": "Déposez un fichier vidéo ou audio ici, ou",
   "upload.browse": "parcourir",
-  "upload.chooseTranscriptFirst": "Choisissez une transcription dans le menu ci-dessus, puis déposez votre média",
+  "upload.chooseTranscriptFirst":
+    "Choisissez une transcription dans le menu ci-dessus, puis déposez votre média",
   "upload.willUseTranscript": "Utilisera {name} · MP4, WebM, MOV, MP3, WAV, …",
   "upload.mediaFormats": "MP4, WebM, MOV, MP3, WAV, M4A, …",
   "upload.gettingReady": "Préparation",
@@ -48,7 +50,8 @@ export const fr: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "Le montage nécessite SharedArrayBuffer, qui demande une page isolée entre origines. Essayez une version récente de Chrome, Edge, Safari ou Firefox via HTTPS.",
   "upload.unsupportedSimd": "Cet appareil ne peut pas exécuter l’éditeur",
-  "upload.unsupportedSimdHelp": "L’édition nécessite WebAssembly SIMD, que ce processeur ne prend pas en charge. Sur un PC Windows sur Arm, installez la dernière version de HotScript : les installeurs actuels contiennent une version Arm64 native qui ne s’exécute pas en émulation.",
+  "upload.unsupportedSimdHelp":
+    "L’édition nécessite WebAssembly SIMD, que ce processeur ne prend pas en charge. Sur un PC Windows sur Arm, installez la dernière version de HotScript : les installeurs actuels contiennent une version Arm64 native qui ne s’exécute pas en émulation.",
   "upload.compatibilityNotice":
     "Mode de compatibilité : l’isolation inter-origines (SharedArrayBuffer) n’est pas disponible ; l’extraction audio et la transcription dans le navigateur s’exécutent sur un seul fil et peuvent prendre plus de temps.",
   "upload.transcribeTitle": "Transcrire",
@@ -66,26 +69,34 @@ export const fr: Record<MessageKey, string> = {
   "regen.placeholder": "Saisissez la nouvelle phrase",
   "regen.generate": "Générer",
   "regen.generating": "Génération avec la voix de cette personne…",
-  "regen.firstRun": "La première phrase charge le modèle vocal sur cet ordinateur, ce qui peut prendre quelques minutes.",
+  "regen.firstRun":
+    "La première phrase charge le modèle vocal sur cet ordinateur, ce qui peut prendre quelques minutes.",
   "regen.fitOk": "Tient dans cet emplacement",
   "regen.fitRushed": "Un peu longue : elle sera lue {ratio}× plus vite",
-  "regen.fitTooLong": "Trop longue pour cet emplacement. Raccourcissez la phrase ou sélectionnez plus de mots.",
+  "regen.fitTooLong":
+    "Trop longue pour cet emplacement. Raccourcissez la phrase ou sélectionnez plus de mots.",
   "regen.restore": "Restaurer l’original",
-  "regen.consent": "À utiliser uniquement sur vos propres enregistrements, ou avec l’accord de la personne qui parle.",
-  "regen.notInstalled": "Le moteur vocal n’est pas installé. Lancez {command} dans le dossier HotScript, puis réessayez.",
+  "regen.consent":
+    "À utiliser uniquement sur vos propres enregistrements, ou avec l’accord de la personne qui parle.",
+  "regen.notInstalled":
+    "Le moteur vocal n’est pas installé. Lancez {command} dans le dossier HotScript, puis réessayez.",
   "regen.install": "Installer le moteur vocal",
-  "regen.installing": "Installation du moteur vocal. Environ 4 Go sont téléchargés, cela peut prendre 10 à 30 minutes. Vous pouvez continuer à éditer.",
-  "regen.installNote": "L’installation télécharge environ 4 Go une seule fois et nécessite uv ou Python 3.11 sur cet ordinateur.",
+  "regen.installing":
+    "Installation du moteur vocal. Environ 4 Go sont téléchargés, cela peut prendre 10 à 30 minutes. Vous pouvez continuer à éditer.",
+  "regen.installNote":
+    "L’installation télécharge environ 4 Go une seule fois et nécessite uv ou Python 3.11 sur cet ordinateur.",
   "regen.installFailed": "Échec de l’installation :",
   "regen.problemDeleted": "Sélectionnez uniquement des mots non coupés.",
   "regen.problemSpeakers": "Sélectionnez les mots d’une seule personne.",
   "regen.problemCut": "La sélection ne peut pas chevaucher une coupe.",
   "regen.problemTooLong": "Sélectionnez au plus 20 secondes à la fois.",
-  "regen.problemReference": "Il faut au moins 4 secondes de parole claire de cette personne pour copier sa voix.",
+  "regen.problemReference":
+    "Il faut au moins 4 secondes de parole claire de cette personne pour copier sa voix.",
   "regen.changed": "La transcription a changé pendant la génération. Réessayez.",
   "regen.failed": "Impossible de générer cette phrase.",
   "settings.followInstagram": "Suivre sur Instagram",
-  "duplicates.betaNote": "Prises en double est en bêta. Les résultats peuvent varier selon la langue : vérifiez chaque coupe avant l'export.",
+  "duplicates.betaNote":
+    "Prises en double est en bêta. Les résultats peuvent varier selon la langue : vérifiez chaque coupe avant l'export.",
   "upload.heroText":
     "Transcrivez sur votre appareil, barrez les tics de langage, les silences et les prises ratées, puis exportez le montage final.",
   "editor.chooseTranscript": "Choisissez d’abord un fichier de transcription dans le menu source.",
@@ -100,7 +111,8 @@ export const fr: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} mots",
   "transcript.replaceConfirm": "Remplacer la transcription actuelle par ce fichier ?",
   "transcript.invalidFile": "Choisissez un fichier de transcription SRT, VTT ou JSON.",
-  "transcript.noSpeech": "Aucune parole détectée. Vérifiez que ce fichier contient de l’audio, ou importez une transcription.",
+  "transcript.noSpeech":
+    "Aucune parole détectée. Vérifiez que ce fichier contient de l’audio, ou importez une transcription.",
   "transcript.cut": "Couper",
   "transcript.follow": "Suivre la tête de lecture",
   "transcript.hideDeleted": "Masquer les mots supprimés",
@@ -109,9 +121,11 @@ export const fr: Record<MessageKey, string> = {
   "transcript.scrollWithPlayhead": "Faire défiler avec la tête de lecture",
   "transcript.joinSplit": "Clip scindé — cliquez pour joindre ces clips",
   "transcript.joinClips": "Joindre les clips",
-  "transcript.hesitation": "Hésitation détectée (non transcrite) — coupez avec Retirer les mots de remplissage",
+  "transcript.hesitation":
+    "Hésitation détectée (non transcrite) — coupez avec Retirer les mots de remplissage",
   "transcript.textLabel": "Texte de la transcription",
-  "transcript.textHint": "Les flèches parcourent les mots et déplacent la tête de lecture. Maj avec les flèches sélectionne. Retour arrière ou Suppr coupe les mots, Entrée les corrige, Espace lance ou met en pause, et Annuler rétablit les coupes.",
+  "transcript.textHint":
+    "Les flèches parcourent les mots et déplacent la tête de lecture. Maj avec les flèches sélectionne. Retour arrière ou Suppr coupe les mots, Entrée les corrige, Espace lance ou met en pause, et Annuler rétablit les coupes.",
   "transcript.textHesitation": "[hésitation]",
   "transcript.textCut": "Coupé : {text}",
   "transcript.textNothingToCut": "Rien à couper",
@@ -119,11 +133,12 @@ export const fr: Record<MessageKey, string> = {
   "transcript.textRedo": "Rétablir",
   "tools.bulk": "Nettoyages groupés de transcription",
   "tools.removeFillers": "Retirer les mots de remplissage",
-  "tools.removeFillersTitle": "Couper les mots de remplissage (\"euh\", \"hum\", \"...\", …) de la vidéo",
+  "tools.removeFillersTitle": 'Couper les mots de remplissage ("euh", "hum", "...", …) de la vidéo',
   "tools.restoreFillers": "Restaurer les mots de remplissage",
   "tools.restoreFillersTitle": "Remettre chaque mot de remplissage coupé",
   "tools.reviewFillers": "Vérifier les mots de remplissage possibles",
-  "tools.reviewFillersTitle": "Vérifier les marqueurs contextuels et les passages non transcrits avant de couper",
+  "tools.reviewFillersTitle":
+    "Vérifier les marqueurs contextuels et les passages non transcrits avant de couper",
   "tools.removeSilences": "Retirer les silences",
   "tools.removeSilencesTitle": "Couper les pauses et silences (≥{seconds} s) de la vidéo",
   "tools.restoreSilences": "Restaurer les silences",
@@ -140,7 +155,8 @@ export const fr: Record<MessageKey, string> = {
   "timeline.deleteDisabled": "Sélectionnez un clip sur la timeline pour le supprimer",
   "timeline.restore": "Restaurer",
   "timeline.restoreTitle": "Restaurer la coupe sélectionnée (Suppr)",
-  "timeline.restoreDisabled": "Sélectionnez une coupe ou une section de silence sur la timeline pour la restaurer",
+  "timeline.restoreDisabled":
+    "Sélectionnez une coupe ou une section de silence sur la timeline pour la restaurer",
   "timeline.speed": "Vitesse",
   "timeline.speedTitle": "Vitesse de lecture du clip sélectionné",
   "timeline.speedTitleAll": "Vitesse de lecture de toute la vidéo",
@@ -149,14 +165,16 @@ export const fr: Record<MessageKey, string> = {
   "timeline.speedCustom": "Vitesse personnalisée",
   "timeline.speedApplyAll": "Appliquer à tous les clips",
   "timeline.maintainPitch": "Conserver la hauteur du son",
-  "export.speedTimelineNote": "La vitesse des clips s’applique aux exports vidéo, audio et sous-titres. Les exports de timeline gardent la vitesse d’origine.",
+  "export.speedTimelineNote":
+    "La vitesse des clips s’applique aux exports vidéo, audio et sous-titres. Les exports de timeline gardent la vitesse d’origine.",
   "timeline.zoomOut": "Dézoomer",
   "timeline.fit": "Adapter à la fenêtre",
   "timeline.zoomIn": "Zoomer — faites glisser les bords des mots pour affiner le timing",
   "timeline.joinClips": "Joindre ces clips (retirer la scission)",
   "timeline.trimStart": "Rogner le début du clip",
   "timeline.trimEnd": "Rogner la fin du clip",
-  "timeline.hesitationAdjust": "… hésitation détectée — faites glisser les bords pour ajuster, ou coupez avec Retirer les mots de remplissage",
+  "timeline.hesitationAdjust":
+    "… hésitation détectée — faites glisser les bords pour ajuster, ou coupez avec Retirer les mots de remplissage",
   "timeline.hesitationCut": "… hésitation détectée — coupez avec Retirer les mots de remplissage",
   "timeline.dragTiming": "{word} — faites glisser les bords pour ajuster le timing",
   "timeline.scrollZoom": "Faites défiler pour zoomer / dézoomer",
@@ -175,14 +193,15 @@ export const fr: Record<MessageKey, string> = {
   "speaker.button": "Locuteur",
   "speaker.search": "Rechercher ou créer…",
   "speaker.defaultName": "Locuteur {number}",
-  "speaker.create": "Créer \"{name}\"",
+  "speaker.create": 'Créer "{name}"',
   "export.title": "Exporter",
   "export.type": "Type d’export",
   "export.video": "Vidéo",
   "export.audio": "Audio",
   "export.transcript": "Transcription",
   "export.subtitles": "Sous-titres",
-  "export.videoUnavailable": "L’export vidéo n’est pas disponible pour les projets audio uniquement",
+  "export.videoUnavailable":
+    "L’export vidéo n’est pas disponible pour les projets audio uniquement",
   "export.noAudio": "Ce fichier n’a pas de piste audio",
   "export.noWordsFirst": "Transcrivez ou importez d’abord une transcription",
   "export.format": "Format",
@@ -221,7 +240,8 @@ export const fr: Record<MessageKey, string> = {
   "export.downloadFormat": "Télécharger .{format}",
   "export.exportFormat": "Exporter {format}",
   "export.timeline": "Timeline",
-  "export.timelineTitle": "Exporter une séquence NLE / DAW (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "Exporter une séquence NLE / DAW (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "Format",
   "export.frameRate": "Cadence",
   "export.timelineHelp":
@@ -231,8 +251,7 @@ export const fr: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "XML Adobe Premiere Pro (xmeml).",
   "export.timelineHelpResolve": "XML DaVinci Resolve (xmeml).",
   "export.timelineHelpReaper": "Projet Reaper (.rpp).",
-  "export.timelineHelpSamplitude":
-    "EDL Samplitude (.edl) — s’ouvre aussi directement dans Reaper.",
+  "export.timelineHelpSamplitude": "EDL Samplitude (.edl) — s’ouvre aussi directement dans Reaper.",
   "export.timelineHelpBlender":
     "Projet de montage vidéo Blender (.blend, Blender 5.2+) — enregistrez-le dans le même dossier que le média d’origine.",
   "export.aafOverCap":
@@ -272,10 +291,14 @@ export const fr: Record<MessageKey, string> = {
   "progress.speakers": "Identification des locuteurs…",
   "error.selectModel": "Sélectionnez un modèle vocal pour transcrire.",
   "error.workerCrashed": "Le worker de transcription a planté.",
-  "error.mediaEngineNetwork": "Impossible de charger le moteur multimédia — la connexion a été interrompue. Vérifiez votre connexion internet et réessayez.",
-  "error.mediaEngineStalled": "Le moteur multimédia ne répondait plus et a été redémarré. Fermez d’autres applications et onglets pour libérer de la mémoire, puis réessayez.",
-  "error.mediaEngineNotReady": "Le moteur multimédia n’est pas encore prêt — rechargez la page et réessayez.",
-  "error.simdUnsupported": "Ce processeur ne prend pas en charge WebAssembly SIMD, dont le moteur multimédia a besoin. Sur un PC Windows sur Arm, installez la dernière version de HotScript : les installeurs actuels contiennent une version Arm64 native qui ne s’exécute pas en émulation.",
+  "error.mediaEngineNetwork":
+    "Impossible de charger le moteur multimédia — la connexion a été interrompue. Vérifiez votre connexion internet et réessayez.",
+  "error.mediaEngineStalled":
+    "Le moteur multimédia ne répondait plus et a été redémarré. Fermez d’autres applications et onglets pour libérer de la mémoire, puis réessayez.",
+  "error.mediaEngineNotReady":
+    "Le moteur multimédia n’est pas encore prêt — rechargez la page et réessayez.",
+  "error.simdUnsupported":
+    "Ce processeur ne prend pas en charge WebAssembly SIMD, dont le moteur multimédia a besoin. Sur un PC Windows sur Arm, installez la dernière version de HotScript : les installeurs actuels contiennent une version Arm64 native qui ne s’exécute pas en émulation.",
   "error.processFile": "Impossible de traiter ce fichier.",
   "error.extractAudio": "Impossible d’extraire l’audio de ce fichier.",
   "error.nothingToExport": "Tout a été supprimé — rien à exporter.",
@@ -299,6 +322,8 @@ export const fr: Record<MessageKey, string> = {
   "error.clearRecent": "Impossible d’effacer les projets récents.",
   "error.modelDownload":
     "Impossible de terminer le téléchargement du modèle vocal — la connexion a été interrompue. Vérifiez votre connexion internet et réessayez ; les parties déjà téléchargées sont conservées.",
-  "error.gpuReset": "La transcription a été interrompue lors de la réinitialisation du GPU (souvent après le verrouillage de l’écran). Veuillez réessayer.",
-  "confirm.clearRecent": "Retirer tous les projets récents ? Leurs modifications enregistrées seront supprimées.",
+  "error.gpuReset":
+    "La transcription a été interrompue lors de la réinitialisation du GPU (souvent après le verrouillage de l’écran). Veuillez réessayer.",
+  "confirm.clearRecent":
+    "Retirer tous les projets récents ? Leurs modifications enregistrées seront supprimées.",
 };

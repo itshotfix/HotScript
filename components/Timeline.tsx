@@ -154,10 +154,7 @@ export default function Timeline() {
 
   const cuts = useCutRanges();
   const removedDuplicateWordIds = useEditorStore((s) => s.removedDuplicateWordIds);
-  const duplicateIdSet = useMemo(
-    () => new Set(removedDuplicateWordIds),
-    [removedDuplicateWordIds]
-  );
+  const duplicateIdSet = useMemo(() => new Set(removedDuplicateWordIds), [removedDuplicateWordIds]);
   // Removed duplicate takes draw in violet; every other cut (fillers,
   // silences, manual deletions) in red. Mirrors the transcript's --cut-* /
   // --dup-* colours in globals.css.
@@ -165,22 +162,13 @@ export default function Timeline() {
     () => duplicateCutRanges(words, duplicateIdSet),
     [words, duplicateIdSet]
   );
-  const {
-    confirmedActive,
-    possibleActive,
-    confirmedByWordId,
-    possibleByWordId,
-  } = useFillerDetection();
+  const { confirmedActive, possibleActive, confirmedByWordId, possibleByWordId } =
+    useFillerDetection();
   const keeps = useMemo(() => getKeepRanges(cuts, duration), [cuts, duration]);
-  const clips = useMemo(
-    () => getClipSegments(keeps, sceneBoundaries),
-    [keeps, sceneBoundaries]
-  );
+  const clips = useMemo(() => getClipSegments(keeps, sceneBoundaries), [keeps, sceneBoundaries]);
   // A boolean selector: the playhead moves every frame during playback, but
   // this component re-renders only when the answer flips.
-  const splitOk = useEditorStore((s) =>
-    canSplitAt(s.currentTime, duration, cuts, sceneBoundaries)
-  );
+  const splitOk = useEditorStore((s) => canSplitAt(s.currentTime, duration, cuts, sceneBoundaries));
   /** Splits that divide two touching clips — the joinable ones. */
   const splits = useMemo(
     () => getActiveSceneBoundaries(sceneBoundaries, keeps),
@@ -226,8 +214,7 @@ export default function Timeline() {
     return count > 0;
   }, [selectedWordIds, words, cuts]);
   const restoreOk =
-    (selectedCutIndex != null && cuts[selectedCutIndex] != null) ||
-    selectedWordsAllCutOut;
+    (selectedCutIndex != null && cuts[selectedCutIndex] != null) || selectedWordsAllCutOut;
 
   // Live mirrors for imperative wheel/drag handlers (avoid stale closures).
   const ppsRef = useRef(pps);
@@ -378,9 +365,7 @@ export default function Timeline() {
       const x0 = c.start * pps - scrollLeft;
       const x1 = Math.max(x0 + 3, c.end * pps - scrollLeft);
       if (x1 < 0 || x0 > width) continue;
-      ctx.fillStyle = dark
-        ? "rgba(244, 63, 94, 0.16)"
-        : "rgba(244, 63, 94, 0.12)";
+      ctx.fillStyle = dark ? "rgba(244, 63, 94, 0.16)" : "rgba(244, 63, 94, 0.12)";
       ctx.fillRect(x0, trackTop, x1 - x0, trackH);
       ctx.fillStyle = dark ? "#fb7185" : "#e11d48";
       ctx.fillRect(x0, trackTop, x1 - x0, 2.5);
@@ -389,9 +374,7 @@ export default function Timeline() {
       const x0 = c.start * pps - scrollLeft;
       const x1 = Math.max(x0 + 3, c.end * pps - scrollLeft);
       if (x1 < 0 || x0 > width) continue;
-      ctx.fillStyle = dark
-        ? "rgba(245, 158, 11, 0.16)"
-        : "rgba(245, 158, 11, 0.14)";
+      ctx.fillStyle = dark ? "rgba(245, 158, 11, 0.16)" : "rgba(245, 158, 11, 0.14)";
       ctx.fillRect(x0, trackTop, x1 - x0, trackH);
       ctx.fillStyle = dark ? "#fbbf24" : "#d97706";
       ctx.fillRect(x0, trackTop, x1 - x0, 2.5);
@@ -515,10 +498,7 @@ export default function Timeline() {
       const el = scrollRef.current;
       if (!el) return 0;
       const rect = el.getBoundingClientRect();
-      return Math.min(
-        Math.max(0, (clientX - rect.left + el.scrollLeft) / pps),
-        duration
-      );
+      return Math.min(Math.max(0, (clientX - rect.left + el.scrollLeft) / pps), duration);
     },
     [pps, duration]
   );
@@ -555,9 +535,7 @@ export default function Timeline() {
         setHoveredClipIndex(clip?.index ?? null);
         const cutIdx = cuts.findIndex((c) => t >= c.start && t < c.end);
         setHoveredCutIndex(cutIdx >= 0 ? cutIdx : null);
-        const split = splits.find(
-          (b) => Math.abs(t - b.time) * pps <= SPLIT_HOVER_PX
-        );
+        const split = splits.find((b) => Math.abs(t - b.time) * pps <= SPLIT_HOVER_PX);
         setHoveredSplitId(split?.id ?? null);
         return;
       }
@@ -627,23 +605,20 @@ export default function Timeline() {
     [clips, cuts, seekTo, timeFromClientX]
   );
 
-  const startWordDrag = useCallback(
-    (e: ReactPointerEvent, word: Word, edge: "start" | "end") => {
-      e.stopPropagation();
-      e.preventDefault();
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      useEditorStore.getState().beginGesture();
-      dragRef.current = {
-        type: "word",
-        wordId: word.id,
-        edge,
-        origStart: word.start,
-        origEnd: word.end,
-      };
-      setDragging(true);
-    },
-    []
-  );
+  const startWordDrag = useCallback((e: ReactPointerEvent, word: Word, edge: "start" | "end") => {
+    e.stopPropagation();
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    useEditorStore.getState().beginGesture();
+    dragRef.current = {
+      type: "word",
+      wordId: word.id,
+      edge,
+      origStart: word.start,
+      origEnd: word.end,
+    };
+    setDragging(true);
+  }, []);
 
   const startTrimDrag = useCallback(
     (e: ReactPointerEvent, clip: ClipSegment, edge: "in" | "out") => {
@@ -672,10 +647,7 @@ export default function Timeline() {
 
   // With clip speeds the counter shows the length of the export, not of the
   // kept source; "removed" still counts only what was cut.
-  const keptDuration = useMemo(
-    () => getEditedDuration(cuts, duration),
-    [cuts, duration]
-  );
+  const keptDuration = useMemo(() => getEditedDuration(cuts, duration), [cuts, duration]);
   const editedDuration = useMemo(
     () => (speedChanged ? spedUpDuration(keeps, speed) : keptDuration),
     [speedChanged, keeps, speed, keptDuration]
@@ -710,7 +682,10 @@ export default function Timeline() {
   return (
     // A floating card under the workspace cards (Paper layout), same radius,
     // border and gutter, so the editor reads as three or four calm surfaces.
-    <footer data-tour="timeline" className="mx-3 mb-3 flex h-48 shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] sm:mx-4 sm:mb-4 sm:h-52 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+    <footer
+      data-tour="timeline"
+      className="mx-3 mb-3 flex h-48 shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] sm:mx-4 sm:mb-4 sm:h-52 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none"
+    >
       {/* Mobile wraps the transport onto its own row; from `sm` up it is
           absolutely centred so it stays put as the side groups change width. */}
       <div className="relative flex shrink-0 flex-wrap items-center gap-x-2 border-b border-neutral-100 px-2.5 sm:h-10 sm:flex-nowrap dark:border-neutral-800">
@@ -724,11 +699,7 @@ export default function Timeline() {
             onClick={() => {
               useEditorStore.getState().splitAtPlayhead();
             }}
-            title={
-              splitOk
-                ? t("timeline.splitTitle")
-                : t("timeline.splitDisabled")
-            }
+            title={splitOk ? t("timeline.splitTitle") : t("timeline.splitDisabled")}
             className={`flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition ${
               ready && splitOk
                 ? "cursor-pointer text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.97] dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
@@ -754,11 +725,7 @@ export default function Timeline() {
             onClick={() => {
               useEditorStore.getState().deleteSelectedClip();
             }}
-            title={
-              deleteOk
-                ? t("timeline.deleteTitle")
-                : t("timeline.deleteDisabled")
-            }
+            title={deleteOk ? t("timeline.deleteTitle") : t("timeline.deleteDisabled")}
             className={`flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition ${
               ready && deleteOk
                 ? "cursor-pointer text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.97] dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
@@ -790,11 +757,7 @@ export default function Timeline() {
                 store.setSelectedWords([]);
               }
             }}
-            title={
-              restoreOk
-                ? t("timeline.restoreTitle")
-                : t("timeline.restoreDisabled")
-            }
+            title={restoreOk ? t("timeline.restoreTitle") : t("timeline.restoreDisabled")}
             className={`flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition ${
               ready && restoreOk
                 ? "cursor-pointer text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.97] dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
@@ -813,13 +776,15 @@ export default function Timeline() {
               ⌫
             </kbd>
           </button>
-
         </div>
 
         <div className="order-3 -mx-2.5 flex h-9 w-[calc(100%+1.25rem)] items-center justify-center gap-1.5 border-t border-neutral-100 sm:absolute sm:left-1/2 sm:top-1/2 sm:order-2 sm:mx-0 sm:h-auto sm:w-auto sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border-t-0 dark:border-neutral-800">
           <span className="mr-1 shrink-0 text-[11px] font-mono tabular-nums leading-none text-neutral-900 dark:text-neutral-100">
             <PlayheadClock keeps={keeps} cuts={cuts} speed={speedChanged ? speed : null} />
-            <span className="text-neutral-400 dark:text-neutral-500"> / {formatTime(editedDuration)}</span>
+            <span className="text-neutral-400 dark:text-neutral-500">
+              {" "}
+              / {formatTime(editedDuration)}
+            </span>
           </span>
           <button
             type="button"
@@ -837,11 +802,7 @@ export default function Timeline() {
             title={t("timeline.playPause")}
             className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-900 transition hover:bg-neutral-100 active:scale-95 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800 dark:disabled:text-neutral-600"
           >
-            {playing ? (
-              <Pause size={15} />
-            ) : (
-              <Play size={15} className="ml-px" />
-            )}
+            {playing ? <Pause size={15} /> : <Play size={15} className="ml-px" />}
           </button>
           <button
             type="button"
@@ -869,12 +830,18 @@ export default function Timeline() {
           {trimmed > 0.01 && (
             <span className="hidden shrink-0 items-center gap-3 pl-1 text-[10px] text-neutral-500 xl:flex dark:text-neutral-400">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-[3px] bg-[#E5484D] dark:bg-[#EC5D5E]" aria-hidden />
+                <span
+                  className="h-2 w-2 rounded-[3px] bg-[#E5484D] dark:bg-[#EC5D5E]"
+                  aria-hidden
+                />
                 {t("legend.fillerSilence")}
               </span>
               {dupRanges.length > 0 && (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-[3px] bg-[#6E56CF] dark:bg-[#8E7CFF]" aria-hidden />
+                  <span
+                    className="h-2 w-2 rounded-[3px] bg-[#6E56CF] dark:bg-[#8E7CFF]"
+                    aria-hidden
+                  />
                   {t("legend.duplicate")}
                 </span>
               )}
@@ -914,10 +881,7 @@ export default function Timeline() {
       </div>
 
       <div ref={outerRef} className="group/tl relative min-h-0 flex-1">
-        <canvas
-          ref={canvasRef}
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        />
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
 
         <div
           ref={scrollRef}
@@ -981,12 +945,16 @@ export default function Timeline() {
             {speedChanged &&
               clips.map((clip) => {
                 const clipSpeed = speedAt((clip.start + clip.end) / 2, speed);
-                if (Math.abs(clipSpeed - 1) < 1e-3 || (clip.end - clip.start) * pps < 28) return null;
+                if (Math.abs(clipSpeed - 1) < 1e-3 || (clip.end - clip.start) * pps < 28)
+                  return null;
                 return (
                   <span
                     key={`speed-${clip.id}`}
                     className="pointer-events-none absolute z-[5] rounded-sm bg-neutral-900/90 px-1 font-mono text-[9px] font-medium leading-[14px] text-white tabular-nums dark:bg-neutral-100/90 dark:text-neutral-900"
-                    style={{ left: clip.start * pps + 3, top: RULER_H + WORDBAR_H + SELECTION_INSET + 2 }}
+                    style={{
+                      left: clip.start * pps + 3,
+                      top: RULER_H + WORDBAR_H + SELECTION_INSET + 2,
+                    }}
                   >
                     {+clipSpeed.toFixed(2)}×
                   </span>
@@ -995,8 +963,7 @@ export default function Timeline() {
 
             {/* Clip trim handles (selected or hovered) */}
             {clips.map((clip) => {
-              const active =
-                clip.index === selectedClipIndex || clip.index === hoveredClipIndex;
+              const active = clip.index === selectedClipIndex || clip.index === hoveredClipIndex;
               if (!active) return null;
               const selected = clip.index === selectedClipIndex;
               return (
@@ -1074,20 +1041,20 @@ export default function Timeline() {
                     cutOut && duplicateIdSet.has(w.id)
                       ? "border-[#6E56CF]/30 bg-[#F4F2FF] text-[#5746AF] line-through decoration-[#6E56CF] dark:border-[#8E7CFF]/40 dark:bg-[#211B3D] dark:text-[#BAA7FF]"
                       : cutOut
-                      ? "border-[#E5484D]/30 bg-[#FFF0F0] text-[#CE2C31] line-through decoration-[#E5484D] dark:border-[#EC5D5E]/40 dark:bg-[#3B1215] dark:text-[#FF9592]"
-                      : wordSelected
-                        ? "border-neutral-900/60 bg-neutral-900/[0.06] text-neutral-900 dark:border-neutral-100/60 dark:bg-white/10 dark:text-neutral-50"
-                        : confirmedCand
-                          ? hovered
-                            ? "border-rose-400 bg-rose-100 text-rose-800 shadow-sm dark:border-rose-600 dark:bg-rose-950/70 dark:text-rose-200"
-                            : "border-rose-300/90 bg-rose-50/95 text-rose-700 dark:border-rose-800/80 dark:bg-rose-950/50 dark:text-rose-300"
-                          : placeholder || possibleCand
+                        ? "border-[#E5484D]/30 bg-[#FFF0F0] text-[#CE2C31] line-through decoration-[#E5484D] dark:border-[#EC5D5E]/40 dark:bg-[#3B1215] dark:text-[#FF9592]"
+                        : wordSelected
+                          ? "border-neutral-900/60 bg-neutral-900/[0.06] text-neutral-900 dark:border-neutral-100/60 dark:bg-white/10 dark:text-neutral-50"
+                          : confirmedCand
                             ? hovered
-                              ? "border-amber-300/90 bg-amber-100 text-amber-900 shadow-sm shadow-amber-500/10 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-200"
-                              : "border-amber-300/90 bg-amber-50/95 text-amber-800 dark:border-amber-800/80 dark:bg-amber-950/40 dark:text-amber-300"
-                            : hovered
-                              ? "border-neutral-300 bg-white text-neutral-700 shadow-sm shadow-neutral-500/10 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200 dark:shadow-black/20"
-                              : "border-neutral-200/90 bg-white/95 text-neutral-600 dark:border-neutral-700/90 dark:bg-neutral-800/95 dark:text-neutral-300"
+                              ? "border-rose-400 bg-rose-100 text-rose-800 shadow-sm dark:border-rose-600 dark:bg-rose-950/70 dark:text-rose-200"
+                              : "border-rose-300/90 bg-rose-50/95 text-rose-700 dark:border-rose-800/80 dark:bg-rose-950/50 dark:text-rose-300"
+                            : placeholder || possibleCand
+                              ? hovered
+                                ? "border-amber-300/90 bg-amber-100 text-amber-900 shadow-sm shadow-amber-500/10 dark:border-amber-700/80 dark:bg-amber-950/60 dark:text-amber-200"
+                                : "border-amber-300/90 bg-amber-50/95 text-amber-800 dark:border-amber-800/80 dark:bg-amber-950/40 dark:text-amber-300"
+                              : hovered
+                                ? "border-neutral-300 bg-white text-neutral-700 shadow-sm shadow-neutral-500/10 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200 dark:shadow-black/20"
+                                : "border-neutral-200/90 bg-white/95 text-neutral-600 dark:border-neutral-700/90 dark:bg-neutral-800/95 dark:text-neutral-300"
                   } ${wordSelected ? "ring-1 ring-neutral-900/60 dark:ring-neutral-100/60" : ""}`}
                   style={{
                     left: w.start * pps,
@@ -1105,9 +1072,7 @@ export default function Timeline() {
                         : w.text
                   }
                   onPointerEnter={() => setHoveredWordId(w.id)}
-                  onPointerLeave={() =>
-                    setHoveredWordId((id) => (id === w.id ? null : id))
-                  }
+                  onPointerLeave={() => setHoveredWordId((id) => (id === w.id ? null : id))}
                   onPointerDown={(e) => {
                     // Clicking the chip body seeks to word start (not a bound drag)
                     if ((e.target as HTMLElement).dataset.edge) return;
@@ -1133,9 +1098,7 @@ export default function Timeline() {
                         store.setSelectedClipIndex(null);
                       }
                     } else {
-                      const clip = clips.find(
-                        (c) => w.start >= c.start && w.start < c.end
-                      );
+                      const clip = clips.find((c) => w.start >= c.start && w.start < c.end);
                       store.setSelectedClipIndex(clip?.index ?? null);
                       store.setSelectedCutIndex(null);
                     }
@@ -1192,8 +1155,9 @@ export default function Timeline() {
 
         {pps < SMALL_PPS && ready && (
           <div // Hint only while the pointer is over the timeline, so it never sits on
-          // top of the waveform when you are working elsewhere.
-          className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-neutral-900/70 px-2.5 py-1 text-[10px] text-white/90 opacity-0 backdrop-blur-sm transition-opacity group-hover/tl:opacity-100 dark:bg-neutral-100/80 dark:text-neutral-900">
+            // top of the waveform when you are working elsewhere.
+            className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-neutral-900/70 px-2.5 py-1 text-[10px] text-white/90 opacity-0 backdrop-blur-sm transition-opacity group-hover/tl:opacity-100 dark:bg-neutral-100/80 dark:text-neutral-900"
+          >
             {t("timeline.scrollZoom")}
           </div>
         )}
@@ -1230,15 +1194,7 @@ function PlayheadClock({
   );
 }
 
-function Playhead({
-  pps,
-  scrollLeft,
-  width,
-}: {
-  pps: number;
-  scrollLeft: number;
-  width: number;
-}) {
+function Playhead({ pps, scrollLeft, width }: { pps: number; scrollLeft: number; width: number }) {
   const playheadX = useEditorStore((s) => s.currentTime) * pps - scrollLeft;
   if (playheadX < -2 || playheadX > width + 2) return null;
   return (

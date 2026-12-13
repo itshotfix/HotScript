@@ -68,9 +68,7 @@ function fileMenu(): MenuItemConstructorOptions {
               ],
       },
       { type: "separator" },
-      isMac
-        ? { role: "close", label: t("close") }
-        : { role: "quit", label: t("quit") },
+      isMac ? { role: "close", label: t("close") } : { role: "quit", label: t("quit") },
     ],
   };
 }
@@ -152,9 +150,7 @@ function template(): MenuItemConstructorOptions[] {
   ];
 }
 
-export function buildAppMenu(
-  commandDispatcher?: (command: MenuCommand) => void
-): void {
+export function buildAppMenu(commandDispatcher?: (command: MenuCommand) => void): void {
   if (commandDispatcher) dispatch = commandDispatcher;
   Menu.setApplicationMenu(Menu.buildFromTemplate(template()));
 }

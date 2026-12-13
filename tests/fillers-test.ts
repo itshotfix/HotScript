@@ -48,7 +48,14 @@ function w(text: string, id: number, deleted = false): Word {
 }
 
 {
-  const words = [w("Hello", 1), w("ähm", 2), w("uh", 3, true), w("öhm.", 4), w("euh", 5), w("嗯", 6)];
+  const words = [
+    w("Hello", 1),
+    w("ähm", 2),
+    w("uh", 3, true),
+    w("öhm.", 4),
+    w("euh", 5),
+    w("嗯", 6),
+  ];
   const ids = findFillerWordIds(words);
   if (ids.join(",") !== "2,4,5,6") throw new Error(`unexpected filler ids: ${ids.join(",")}`);
 }

@@ -47,8 +47,7 @@ export function useWindowChrome(): WindowChrome {
 
   // Safe to read during render: every consumer lives under the client-only
   // (ssr: false) Editor, so there is no server pass to mismatch against.
-  const draggable =
-    typeof window !== "undefined" && window.rescriptDesktop?.platform === "darwin";
+  const draggable = typeof window !== "undefined" && window.rescriptDesktop?.platform === "darwin";
 
   return { draggable, trafficLights: draggable && focused && !fullScreen };
 }

@@ -11,12 +11,7 @@ function nearly(a: number, b: number, eps = 1e-4): boolean {
   return Math.abs(a - b) < eps;
 }
 
-function w(
-  id: number,
-  start: number,
-  end: number,
-  deleted = false
-): Word {
+function w(id: number, start: number, end: number, deleted = false): Word {
   return { id, text: `w${id}`, start, end, speaker: 0, deleted };
 }
 
@@ -33,15 +28,11 @@ function assert(cond: boolean, msg: string): void {
   assert(nearly(ranges[0]!.start, 0) && nearly(ranges[0]!.end, 1.0 - SILENCE_PAD), "leading");
   // Between words: pad both sides.
   assert(
-    nearly(ranges[1]!.start, 1.5 + SILENCE_PAD) &&
-      nearly(ranges[1]!.end, 3.0 - SILENCE_PAD),
+    nearly(ranges[1]!.start, 1.5 + SILENCE_PAD) && nearly(ranges[1]!.end, 3.0 - SILENCE_PAD),
     "between"
   );
   // Trailing: pad after speech, flush end.
-  assert(
-    nearly(ranges[2]!.start, 3.5 + SILENCE_PAD) && nearly(ranges[2]!.end, 5.0),
-    "trailing"
-  );
+  assert(nearly(ranges[2]!.start, 3.5 + SILENCE_PAD) && nearly(ranges[2]!.end, 5.0), "trailing");
   console.log("leading/between/trailing: ok");
 }
 
@@ -61,8 +52,7 @@ function assert(cond: boolean, msg: string): void {
   const ranges = findSilenceRanges(words, 2);
   assert(ranges.length === 1, "threshold silence detected");
   assert(
-    nearly(ranges[0]!.start, 1 + SILENCE_PAD) &&
-      nearly(ranges[0]!.end, 1 + gap - SILENCE_PAD),
+    nearly(ranges[0]!.start, 1 + SILENCE_PAD) && nearly(ranges[0]!.end, 1 + gap - SILENCE_PAD),
     "padded threshold cut"
   );
   console.log("threshold silence: ok");
@@ -93,7 +83,10 @@ function assert(cond: boolean, msg: string): void {
   const manual: ManualCut[] = [{ id: 1, start: 0, end: 1.0 - SILENCE_PAD }];
   const ranges = findSilenceRanges(words, 5.0, manual);
   assert(ranges.length === 2, `leading already cut; got ${ranges.length}`);
-  assert(ranges.every((r) => r.start >= 1.0), "no leading remnant");
+  assert(
+    ranges.every((r) => r.start >= 1.0),
+    "no leading remnant"
+  );
   console.log("skips existing manual cuts: ok");
 }
 

@@ -86,9 +86,7 @@ export function sanitizeDiagnosticText(raw: string): string {
     .slice(0, 600);
 }
 
-export function formatDiagnosticsReportText(
-  report: TranscriptionFailureReport
-): string {
+export function formatDiagnosticsReportText(report: TranscriptionFailureReport): string {
   const lines = [
     `HotScript Transcription Diagnostics`,
     `Error ID: ${report.errorId}`,
@@ -130,13 +128,8 @@ export function formatDiagnosticsReportText(
   return lines.join("\n");
 }
 
-export function createStageTracker(
-  onEntry: (entry: StageDiagnosticEntry) => void
-): StageTracker {
-  const active = new Map<
-    TranscriptionStageName,
-    { startedAt: string; startedMs: number }
-  >();
+export function createStageTracker(onEntry: (entry: StageDiagnosticEntry) => void): StageTracker {
+  const active = new Map<TranscriptionStageName, { startedAt: string; startedMs: number }>();
 
   return {
     start(stage) {
@@ -161,10 +154,7 @@ export function createStageTracker(
         ...(info?.detail ? { detail: info.detail } : {}),
         ...(info?.error !== undefined
           ? {
-              error:
-                info.error instanceof Error
-                  ? info.error.message
-                  : String(info.error),
+              error: info.error instanceof Error ? info.error.message : String(info.error),
             }
           : {}),
       };

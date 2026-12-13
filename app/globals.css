@@ -17,15 +17,8 @@ html.dark {
 
 body {
   font-family:
-    var(--font-geist-sans),
-    "Noto Sans Devanagari",
-    "Nirmala UI",
-    "Kohinoor Devanagari",
-    "Mangal",
-    "Devanagari Sangam MN",
-    ui-sans-serif,
-    system-ui,
-    sans-serif;
+    var(--font-geist-sans), "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal",
+    "Devanagari Sangam MN", ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {

@@ -78,7 +78,11 @@ export async function generateLine(
     return { wav: res.wav, duration: res.duration, engine: res.engine, device: res.device };
   }
   const form = new FormData();
-  form.append("reference", new Blob([referenceWav.slice().buffer], { type: "audio/wav" }), "reference.wav");
+  form.append(
+    "reference",
+    new Blob([referenceWav.slice().buffer], { type: "audio/wav" }),
+    "reference.wav"
+  );
   form.append("text", text);
   form.append("language", language);
   const res = await fetch("/api/voice", { method: "POST", body: form, signal });
@@ -89,7 +93,10 @@ export async function generateLine(
     } catch {
       // not JSON
     }
-    throw new VoiceClientError(body.code ?? "failed", body.error ?? "The voice engine couldn't generate this line.");
+    throw new VoiceClientError(
+      body.code ?? "failed",
+      body.error ?? "The voice engine couldn't generate this line."
+    );
   }
   const wav = new Uint8Array(await res.arrayBuffer());
   return {

@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  RotateCcw,
-  Search,
-  Sparkles,
-  Trash2,
-  Undo2,
-  VolumeX,
-  WandSparkles,
-} from "lucide-react";
+import { RotateCcw, Search, Sparkles, Trash2, Undo2, VolumeX, WandSparkles } from "lucide-react";
 import { useFillerDetection } from "@/hooks/useFillerDetection";
 import {
   formatCustomFillerLanguageLabel,
@@ -26,34 +18,20 @@ export default function FillersToolPanel() {
   const words = useEditorStore((s) => s.words);
   const manualCuts = useEditorStore((s) => s.manualCuts);
   const projectRules = useEditorStore((s) => s.projectFillerRules);
-  const removeProjectFillerRule = useEditorStore(
-    (s) => s.removeProjectFillerRule
-  );
-  const bumpFillerPrefsVersion = useEditorStore(
-    (s) => s.bumpFillerPrefsVersion
-  );
+  const removeProjectFillerRule = useEditorStore((s) => s.removeProjectFillerRule);
+  const bumpFillerPrefsVersion = useEditorStore((s) => s.bumpFillerPrefsVersion);
   const cutRanges = useEditorStore((s) => s.cutRanges);
   const restoreRanges = useEditorStore((s) => s.restoreRanges);
-  const removeFillerCandidates = useEditorStore(
-    (s) => s.removeFillerCandidates
-  );
+  const removeFillerCandidates = useEditorStore((s) => s.removeFillerCandidates);
   const restoreFillerCategory = useEditorStore((s) => s.restoreFillerCategory);
   const undo = useEditorStore((s) => s.undo);
 
-  const {
-    confirmedActive,
-    possibleActive,
-    confirmedRemovedRecords,
-    possibleRemovedRecords,
-  } = useFillerDetection();
+  const { confirmedActive, possibleActive, confirmedRemovedRecords, possibleRemovedRecords } =
+    useFillerDetection();
 
-  const [personal, setPersonal] = useState<CustomFillerEntry[]>(() =>
-    loadCustomFillers()
-  );
+  const [personal, setPersonal] = useState<CustomFillerEntry[]>(() => loadCustomFillers());
   const [query, setQuery] = useState("");
-  const [toast, setToast] = useState<{ text: string; undoable: boolean } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{ text: string; undoable: boolean } | null>(null);
 
   const showToast = (text: string, undoable = true) => {
     setToast({ text, undoable });
@@ -71,17 +49,10 @@ export default function FillersToolPanel() {
     });
   }, []);
 
-  const { ranges: silenceRanges, minSeconds: minSilenceSeconds } =
-    useSilenceRanges();
-  const silenceCuts = useMemo(
-    () => findSilenceCuts(words, manualCuts),
-    [words, manualCuts]
-  );
+  const { ranges: silenceRanges, minSeconds: minSilenceSeconds } = useSilenceRanges();
+  const silenceCuts = useMemo(() => findSilenceCuts(words, manualCuts), [words, manualCuts]);
 
-  const allPersonal = useMemo(
-    () => [...projectRules, ...personal],
-    [projectRules, personal]
-  );
+  const allPersonal = useMemo(() => [...projectRules, ...personal], [projectRules, personal]);
 
   const filteredPersonal = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -103,10 +74,7 @@ export default function FillersToolPanel() {
     silenceCuts.length > 0;
 
   return (
-    <div
-      data-testid="fillers-tool-panel"
-      className="flex min-h-0 flex-1 flex-col"
-    >
+    <div data-testid="fillers-tool-panel" className="flex min-h-0 flex-1 flex-col">
       {/* Primary & Secondary Cleanup Actions */}
       <div className="space-y-2 border-b border-neutral-200/80 px-3.5 py-3 dark:border-neutral-800">
         <div className="grid grid-cols-2 gap-2">
@@ -134,8 +102,7 @@ export default function FillersToolPanel() {
             type="button"
             disabled={possibleCount === 0}
             onClick={() => {
-              const { removedWords, removedGaps } =
-                removeFillerCandidates(possibleActive);
+              const { removedWords, removedGaps } = removeFillerCandidates(possibleActive);
               const total = removedWords + removedGaps;
               showToast(
                 `Removed ${total || possibleCount} possible filler item${(total || possibleCount) === 1 ? "" : "s"}.`
@@ -192,8 +159,7 @@ export default function FillersToolPanel() {
               <button
                 type="button"
                 onClick={() => {
-                  const { restoredWords, restoredGaps } =
-                    restoreFillerCategory("possible");
+                  const { restoredWords, restoredGaps } = restoreFillerCategory("possible");
                   const total = restoredWords + restoredGaps;
                   showToast(
                     `Restored ${total || possibleRemovedRecords.length} possible filler(s).`

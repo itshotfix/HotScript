@@ -148,10 +148,7 @@ async function loadFFmpegInstance(kind: FFmpegCoreKind): Promise<FFmpeg> {
   const ffmpeg = new FFmpeg();
   try {
     const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
-    const wasmURL = await toBlobURL(
-      `${base}/ffmpeg-core.wasm`,
-      "application/wasm"
-    );
+    const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
     // Only the multi-threaded build ships a pthread worker.
     const workerURL =
       kind === "mt"
@@ -172,10 +169,7 @@ async function loadFFmpegInstance(kind: FFmpegCoreKind): Promise<FFmpeg> {
           ...(workerURL ? { workerURL } : {}),
           // Served same-origin (copied on postinstall): the bundled class worker
           // contains a dynamic import() that Next's bundler cannot handle.
-          classWorkerURL: new URL(
-            "/vendor/ffmpeg-class/worker.js",
-            location.href
-          ).href,
+          classWorkerURL: new URL("/vendor/ffmpeg-class/worker.js", location.href).href,
         })
         .then(() => {
           clearTimeout(timer);
@@ -236,10 +230,7 @@ export async function getFFmpeg(
       if (requested !== "mt") throw err;
       // MT instantiate failed (typically can't reserve the 1 GiB SharedArrayBuffer).
       // Hand the half-built worker back and retry with the growable core.
-      console.warn(
-        "Multi-threaded ffmpeg core failed to load; retrying single-threaded.",
-        err
-      );
+      console.warn("Multi-threaded ffmpeg core failed to load; retrying single-threaded.", err);
       loadedKind = "st";
       return await loadFFmpegInstance("st");
     }
@@ -366,11 +357,7 @@ async function mountInput(ffmpeg: FFmpeg, file: File): Promise<string> {
   } catch {
     // Already there from a previous file; the unmount in clearInput left it.
   }
-  await ffmpeg.mount(
-    FFFSType.WORKERFS,
-    { blobs: [{ name: INPUT_NAME, data: file }] },
-    MOUNT_DIR
-  );
+  await ffmpeg.mount(FFFSType.WORKERFS, { blobs: [{ name: INPUT_NAME, data: file }] }, MOUNT_DIR);
   inputMounted = true;
   return `${MOUNT_DIR}/${INPUT_NAME}`;
 }
@@ -460,7 +447,11 @@ export async function extractAudio(file: File): Promise<Float32Array | null> {
  * reference for Regenerate Speech. Runs in ffmpeg.wasm on both targets (a
  * clip of a few seconds is quick, and it needs no new desktop IPC).
  */
-export async function extractAudioClip(file: File, start: number, end: number): Promise<Uint8Array> {
+export async function extractAudioClip(
+  file: File,
+  start: number,
+  end: number
+): Promise<Uint8Array> {
   const ffmpeg = await getFFmpeg(preferredExtractCoreKind());
   const input = await ensureInput(ffmpeg, file);
   const out = "voice-reference.wav";
@@ -498,7 +489,15 @@ export async function exportVideo(
   const ffmpeg = await getFFmpeg(exportCoreKind());
   const input = await ensureInput(ffmpeg, file);
   const plan = buildVideoExport(keepRanges, { withAudio, format, resolution, maintainPitch });
-  return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.videoExport", voiceTrack);
+  return renderPlan(
+    ffmpeg,
+    input,
+    plan,
+    editedDuration,
+    onProgress,
+    "error.videoExport",
+    voiceTrack
+  );
 }
 
 /**
@@ -519,7 +518,15 @@ export async function exportAudio(
   const ffmpeg = await getFFmpeg(exportCoreKind());
   const input = await ensureInput(ffmpeg, file);
   const plan = buildAudioExport(keepRanges, { format, maintainPitch });
-  return renderPlan(ffmpeg, input, plan, editedDuration, onProgress, "error.audioExport", voiceTrack);
+  return renderPlan(
+    ffmpeg,
+    input,
+    plan,
+    editedDuration,
+    onProgress,
+    "error.audioExport",
+    voiceTrack
+  );
 }
 
 /** Run an export plan to completion and read the result back out of MEMFS. */
@@ -543,12 +550,15 @@ async function renderPlan(
   ffmpeg.on("progress", progressHandler);
   try {
     const code = await execWithWatchdog(ffmpeg, [
-      "-i", input,
+      "-i",
+      input,
       ...(voiceTrack ? ["-i", voiceName] : []),
-      "-filter_complex", plan.filter,
+      "-filter_complex",
+      plan.filter,
       ...plan.streamArgs,
       ...plan.codecArgs,
-      "-y", out,
+      "-y",
+      out,
     ]);
     if (code !== 0) throw new Error(en[failureKey]);
     const data = (await ffmpeg.readFile(out)) as Uint8Array;

@@ -47,15 +47,9 @@ export function buildTranscriptText(
 }
 
 /** Words touched by the selection [start, end). Empty when collapsed. */
-export function wordIdsInRange(
-  segments: TextSegment[],
-  start: number,
-  end: number
-): number[] {
+export function wordIdsInRange(segments: TextSegment[], start: number, end: number): number[] {
   if (end <= start) return [];
-  return segments
-    .filter((seg) => seg.start < end && seg.end > start)
-    .map((seg) => seg.id);
+  return segments.filter((seg) => seg.start < end && seg.end > start).map((seg) => seg.id);
 }
 
 /** Index of the word containing the caret (edges included), or -1. */
@@ -67,10 +61,7 @@ function segmentIndexAt(segments: TextSegment[], caret: number): number {
  * The word a collapsed caret "is on": the word containing it, else the next
  * word (caret in a gap or a speaker prefix), else the last word.
  */
-export function wordIdAtCaret(
-  segments: TextSegment[],
-  caret: number
-): number | null {
+export function wordIdAtCaret(segments: TextSegment[], caret: number): number | null {
   const inside = segmentIndexAt(segments, caret);
   if (inside >= 0) return segments[inside].id;
   const next = segments.find((seg) => seg.start >= caret);
@@ -86,9 +77,7 @@ export function wordIdForDelete(
   caret: number,
   direction: "backward" | "forward"
 ): number | null {
-  const inside = segments.findIndex(
-    (seg) => caret > seg.start && caret < seg.end
-  );
+  const inside = segments.findIndex((seg) => caret > seg.start && caret < seg.end);
   if (inside >= 0) return segments[inside].id;
   if (direction === "backward") {
     for (let i = segments.length - 1; i >= 0; i--) {
@@ -100,9 +89,6 @@ export function wordIdForDelete(
 }
 
 /** Start offset of the word, or null when it isn't in the text. */
-export function wordStartOffset(
-  segments: TextSegment[],
-  id: number
-): number | null {
+export function wordStartOffset(segments: TextSegment[], id: number): number | null {
   return segments.find((seg) => seg.id === id)?.start ?? null;
 }

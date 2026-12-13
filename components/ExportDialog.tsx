@@ -1,15 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import {
-  Clapperboard,
-  Download,
-  FileText,
-  Film,
-  FolderOpen,
-  Music,
-  X,
-} from "lucide-react";
+import { Clapperboard, Download, FileText, Film, FolderOpen, Music, X } from "lucide-react";
 import { useEditorStore, type ExportResult } from "@/lib/store";
 import { reportError } from "@/lib/sentry";
 import { trackEvent } from "@/lib/telemetry";
@@ -21,15 +13,8 @@ import {
   type VideoExportResolution,
 } from "@/lib/exportArgs";
 import { activeMediaEngine, exportMedia, type MediaEngine } from "@/lib/mediaEngine";
-import {
-  discardNativeExport,
-  revealNativeExport,
-  saveNativeExport,
-} from "@/lib/nativeMedia";
-import {
-  downloadTranscript,
-  type TranscriptFormat,
-} from "@/lib/serializeTranscript";
+import { discardNativeExport, revealNativeExport, saveNativeExport } from "@/lib/nativeMedia";
+import { downloadTranscript, type TranscriptFormat } from "@/lib/serializeTranscript";
 import { speakersFromWords } from "@/lib/speakers";
 import {
   downloadTimelineExport,
@@ -50,12 +35,8 @@ import { en } from "@/lib/i18n/messages/en";
 type ExportTab = "video" | "audio" | "transcript" | "timeline";
 
 /** "Show in Finder" / "Show in Explorer" / "Show in folder", by desktop OS. */
-function revealLabelKey():
-  | "export.showInFinder"
-  | "export.showInExplorer"
-  | "export.showInFolder" {
-  const platform =
-    typeof window === "undefined" ? undefined : window.rescriptDesktop?.platform;
+function revealLabelKey(): "export.showInFinder" | "export.showInExplorer" | "export.showInFolder" {
+  const platform = typeof window === "undefined" ? undefined : window.rescriptDesktop?.platform;
   if (platform === "darwin") return "export.showInFinder";
   if (platform === "win32") return "export.showInExplorer";
   return "export.showInFolder";
@@ -144,10 +125,8 @@ export default function ExportDialog() {
   const [includeTimestamps, setIncludeTimestamps] = useState(false);
   const [shortCues, setShortCues] = useState(true);
   const [speakerLabels, setSpeakerLabels] = useState(true);
-  const [timelineFormat, setTimelineFormat] =
-    useState<TimelineExportFormat>("resolve");
-  const [timelineFrameRate, setTimelineFrameRate] =
-    useState<TimelineFrameRate>("30");
+  const [timelineFormat, setTimelineFormat] = useState<TimelineExportFormat>("resolve");
+  const [timelineFrameRate, setTimelineFrameRate] = useState<TimelineFrameRate>("30");
   const [timelineBusy, setTimelineBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -165,12 +144,8 @@ export default function ExportDialog() {
         : getEditedDuration(cuts, duration),
     [cuts, duration, speed]
   );
-  const keepRangeCount = useMemo(
-    () => getKeepRanges(cuts, duration).length,
-    [cuts, duration]
-  );
-  const aafOverCap =
-    timelineFormat === "aaf" && keepRangeCount > AAF_MAX_CLIPS;
+  const keepRangeCount = useMemo(() => getKeepRanges(cuts, duration).length, [cuts, duration]);
+  const aafOverCap = timelineFormat === "aaf" && keepRangeCount > AAF_MAX_CLIPS;
   const timelineMeta = TIMELINE_FORMATS.find((f) => f.value === timelineFormat);
   const sourceFrameRate = videoFile ? videoFrameRateFor(videoFile) : null;
   const showTimelineFrameRate =
@@ -196,16 +171,9 @@ export default function ExportDialog() {
             : "video"
           : tab;
 
-  const baseName = videoFile
-    ? videoFile.name.replace(/\.[^.]+$/, "")
-    : "edited";
+  const baseName = videoFile ? videoFile.name.replace(/\.[^.]+$/, "") : "edited";
 
-  const mediaExt =
-    activeTab === "audio"
-      ? audioFormat
-      : videoFormat === "webm"
-        ? "webm"
-        : "mp4";
+  const mediaExt = activeTab === "audio" ? audioFormat : videoFormat === "webm" ? "webm" : "mp4";
   const mediaFileName = `${baseName}.edited.${mediaExt}`;
 
   const clearMediaExport = useCallback(() => {
@@ -469,9 +437,7 @@ export default function ExportDialog() {
       label: t("export.video"),
       icon: Film,
       disabled: isAudioProject,
-      title: isAudioProject
-        ? t("export.videoUnavailable")
-        : undefined,
+      title: isAudioProject ? t("export.videoUnavailable") : undefined,
     },
     {
       id: "audio",
@@ -549,9 +515,7 @@ export default function ExportDialog() {
           })}
         </div>
 
-        {(activeTab === "video" ||
-          activeTab === "audio" ||
-          activeTab === "timeline") && (
+        {(activeTab === "video" || activeTab === "audio" || activeTab === "timeline") && (
           <div className="mb-5 grid grid-cols-3 gap-2 text-center">
             <Stat label={t("export.statOriginal")} value={formatTime(duration)} />
             <Stat label={t("export.statCuts")} value={String(cuts.length)} />
@@ -572,9 +536,7 @@ export default function ExportDialog() {
               label={t("export.resolution")}
               value={resolution}
               options={VIDEO_RESOLUTIONS.map((option) =>
-                option.value === "original"
-                  ? { ...option, label: t("export.original") }
-                  : option
+                option.value === "original" ? { ...option, label: t("export.original") } : option
               )}
               disabled={exporting}
               onChange={setResolutionOption}
@@ -649,9 +611,9 @@ export default function ExportDialog() {
                   : t("export.subtitlesHelp")
                 : textFormat === "json"
                   ? t("export.subtitlesHelp")
-                : includeTimestamps
-                  ? t("export.transcriptHelpTimestamps")
-                  : t("export.transcriptHelp")}
+                  : includeTimestamps
+                    ? t("export.transcriptHelpTimestamps")
+                    : t("export.transcriptHelp")}
               {textFormat === "pdf" ? ` ${t("export.transcriptHelpPdf")}` : ""}
             </p>
           </div>
@@ -666,9 +628,7 @@ export default function ExportDialog() {
               <select
                 value={timelineFormat}
                 disabled={timelineBusy}
-                onChange={(e) =>
-                  setTimelineFormat(e.target.value as TimelineExportFormat)
-                }
+                onChange={(e) => setTimelineFormat(e.target.value as TimelineExportFormat)}
                 aria-label={t("export.nle")}
                 className="h-10 w-full appearance-none rounded-lg border border-neutral-200 bg-white bg-[length:12px] bg-[right_0.75rem_center] bg-no-repeat px-3 pr-9 text-sm text-neutral-900 outline-none transition focus:border-neutral-400 disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 dark:focus:border-neutral-500"
                 style={{
@@ -759,11 +719,7 @@ export default function ExportDialog() {
                 />
               </div>
               <p className="mt-3 text-xs text-neutral-400 dark:text-neutral-500">
-                {t(
-                  renderEngine === "native"
-                    ? "export.encodingHelpNative"
-                    : "export.encodingHelp"
-                )}
+                {t(renderEngine === "native" ? "export.encodingHelpNative" : "export.encodingHelp")}
               </p>
             </div>
           ) : exportResult?.kind === "blob" ? (
@@ -774,7 +730,9 @@ export default function ExportDialog() {
                 className="flex h-10 items-center justify-center gap-2 rounded-full bg-neutral-950 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
                 <Download size={15} className="shrink-0" />
-                <span className="truncate">{t("export.downloadFile", { name: mediaFileName })}</span>
+                <span className="truncate">
+                  {t("export.downloadFile", { name: mediaFileName })}
+                </span>
               </a>
               <button
                 onClick={startMediaExport}
@@ -802,9 +760,7 @@ export default function ExportDialog() {
                     disabled={saving}
                     className="h-10 rounded-full text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800"
                   >
-                    {saving
-                      ? t("export.saving")
-                      : t("export.saveFile", { name: mediaFileName })}
+                    {saving ? t("export.saving") : t("export.saveFile", { name: mediaFileName })}
                   </button>
                 </>
               ) : (
@@ -815,9 +771,7 @@ export default function ExportDialog() {
                 >
                   <Download size={15} className="shrink-0" />
                   <span className="truncate">
-                    {saving
-                      ? t("export.saving")
-                      : t("export.saveFile", { name: mediaFileName })}
+                    {saving ? t("export.saving") : t("export.saveFile", { name: mediaFileName })}
                   </span>
                 </button>
               )}
@@ -837,9 +791,7 @@ export default function ExportDialog() {
               <Download size={15} />
               {t("export.exportFormat", {
                 format:
-                  activeTab === "audio"
-                    ? audioFormat.toUpperCase()
-                    : videoFormat.toUpperCase(),
+                  activeTab === "audio" ? audioFormat.toUpperCase() : videoFormat.toUpperCase(),
               })}
             </button>
           ))}
@@ -886,9 +838,7 @@ function Stat({
   return (
     <div
       className={`rounded-2xl p-3 ${
-        accent
-          ? "bg-neutral-50 dark:bg-neutral-800/60"
-          : "bg-neutral-50 dark:bg-neutral-800/60"
+        accent ? "bg-neutral-50 dark:bg-neutral-800/60" : "bg-neutral-50 dark:bg-neutral-800/60"
       }`}
     >
       <p

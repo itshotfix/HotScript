@@ -67,9 +67,17 @@ function voiceCacheEnv() {
     process.platform === "darwin"
       ? path.join(home, "Library", "Caches", "HotScript")
       : process.platform === "win32"
-        ? path.join(process.env.LOCALAPPDATA?.trim() || path.join(home, "AppData", "Local"), "HotScript", "Cache")
+        ? path.join(
+            process.env.LOCALAPPDATA?.trim() || path.join(home, "AppData", "Local"),
+            "HotScript",
+            "Cache"
+          )
         : path.join(process.env.XDG_CACHE_HOME?.trim() || path.join(home, ".cache"), "hotscript");
-  return { ...process.env, PKUSEG_HOME: path.join(base, "voice", "pkuseg"), PYTHONIOENCODING: "utf-8" };
+  return {
+    ...process.env,
+    PKUSEG_HOME: path.join(base, "voice", "pkuseg"),
+    PYTHONIOENCODING: "utf-8",
+  };
 }
 
 function runOrFail(cmd, args, label) {
@@ -120,12 +128,20 @@ function main() {
           `Python ${PYTHON_VERSION} (or uv) was not found. Install uv (https://docs.astral.sh/uv/) or Python ${PYTHON_VERSION}, then try again.`
         );
       }
-      runOrFail(base, ["-m", "venv", ...(recreate ? ["--clear"] : []), venvDir], `Creating environment with ${base}`);
+      runOrFail(
+        base,
+        ["-m", "venv", ...(recreate ? ["--clear"] : []), venvDir],
+        `Creating environment with ${base}`
+      );
     }
   }
 
   runOrFail(pyExe, ["-m", "pip", "install", "--upgrade", "pip"], "Updating pip");
-  runOrFail(pyExe, ["-m", "pip", "install", "-r", REQUIREMENTS_FILE], "Installing the voice engine (PyTorch + Chatterbox, a few GB)");
+  runOrFail(
+    pyExe,
+    ["-m", "pip", "install", "-r", REQUIREMENTS_FILE],
+    "Installing the voice engine (PyTorch + Chatterbox, a few GB)"
+  );
   runOrFail(pyExe, [RUNNER, "--check"], "Checking the voice engine starts");
   if (!process.argv.includes("--skip-download")) {
     // ≈3 GB from Hugging Face; the runner retries and resumes partial files.

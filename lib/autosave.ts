@@ -51,11 +51,7 @@ async function writeSnapshot() {
   const s = useEditorStore.getState();
   if (s.status !== "ready") return;
   if (!s.videoFile || !s.mediaKind) return;
-  if (
-    s.words.length === 0 &&
-    s.manualCuts.length === 0 &&
-    s.sceneBoundaries.length === 0
-  ) {
+  if (s.words.length === 0 && s.manualCuts.length === 0 && s.sceneBoundaries.length === 0) {
     return;
   }
 

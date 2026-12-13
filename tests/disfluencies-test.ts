@@ -68,7 +68,13 @@ function word(id: number, text: string, start: number, end: number): Word {
   // Short uncovered hangover after a word must not become "...".
   const words = [word(0, "Hi", 1.0, 1.5), word(1, "there", 1.7, 2.2)];
   // Speech covers words + 0.15s hangover bridge — under the min duration after trim.
-  const frames = framesFor([[1.0, 1.65], [1.7, 2.2]], 3);
+  const frames = framesFor(
+    [
+      [1.0, 1.65],
+      [1.7, 2.2],
+    ],
+    3
+  );
   const out = insertDisfluencyPlaceholders(words, frames, { duration: 3 });
   assert(
     out.filter((w) => isDisfluencyPlaceholder(w.text)).length === 0,

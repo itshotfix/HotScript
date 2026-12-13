@@ -89,9 +89,7 @@ function ensureInitialised() {
     integrations: (defaults) =>
       defaults.filter(
         (integration) =>
-          !["SentryMinidump", "LocalVariables", "Screenshots"].includes(
-            integration.name
-          )
+          !["SentryMinidump", "LocalVariables", "Screenshots"].includes(integration.name)
       ),
 
     beforeBreadcrumb(breadcrumb) {

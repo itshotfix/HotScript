@@ -65,14 +65,8 @@ assert(
 
 const ja = (key: MessageKey, params?: Record<string, string | number>) =>
   translate("ja", key, params);
-assert(
-  localizeRuntimeMessage("Transcribing…", ja).length > 0,
-  "runtime progress localization"
-);
-assert(
-  localizeRuntimeMessage("No words to export.", ja).length > 0,
-  "runtime error localization"
-);
+assert(localizeRuntimeMessage("Transcribing…", ja).length > 0, "runtime progress localization");
+assert(localizeRuntimeMessage("No words to export.", ja).length > 0, "runtime error localization");
 assert(localizeRuntimeMessage("Unknown diagnostic", ja) === "Unknown diagnostic", "fallback");
 
 for (const english of runtimeEnglishMessages) {

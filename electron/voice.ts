@@ -21,7 +21,11 @@ export function registerVoiceIpc(): void {
   ipcMain.handle(
     "voice:generate",
     async (_event, referenceWav: unknown, text: unknown, language: unknown) => {
-      if (!(referenceWav instanceof Uint8Array) || typeof text !== "string" || typeof language !== "string") {
+      if (
+        !(referenceWav instanceof Uint8Array) ||
+        typeof text !== "string" ||
+        typeof language !== "string"
+      ) {
         return { ok: false, code: "invalid", error: "Invalid voice request." };
       }
       try {
@@ -30,11 +34,14 @@ export function registerVoiceIpc(): void {
       } catch (err) {
         console.error("[HotScript:voice]", err);
         const code = err instanceof VoiceEngineError ? err.code : "failed";
-        const userFacing = err instanceof VoiceEngineError && !["failed", "crashed", "timeout"].includes(code);
+        const userFacing =
+          err instanceof VoiceEngineError && !["failed", "crashed", "timeout"].includes(code);
         return {
           ok: false,
           code,
-          error: userFacing ? (err as Error).message : "The voice engine couldn't generate this line.",
+          error: userFacing
+            ? (err as Error).message
+            : "The voice engine couldn't generate this line.",
         };
       }
     }

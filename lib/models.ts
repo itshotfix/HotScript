@@ -1,12 +1,10 @@
 /** Local speech models offered on the upload screen. */
-export type WhisperModel =
-  | "base"
-  | "small"
-  // | "medium"
-  /** CrisperWhisper 2.0 Small, exported by tools/crisperwhisper-onnx. */
-  // | "crisperSmall"
-  /** CrisperWhisper 2.0 Turbo, published ONNX export. */
-  // | "crisperTurbo";
+export type WhisperModel = "base" | "small";
+// | "medium"
+/** CrisperWhisper 2.0 Small, exported by tools/crisperwhisper-onnx. */
+// | "crisperSmall"
+/** CrisperWhisper 2.0 Turbo, published ONNX export. */
+// | "crisperTurbo";
 /** NVIDIA Parakeet TDT 0.6B v3 via parakeet.js (ONNX / WebGPU). */
 export type ParakeetModel = "parakeet";
 export type ModelId = WhisperModel | ParakeetModel;

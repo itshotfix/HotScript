@@ -9,40 +9,27 @@ function assert(cond: unknown, msg: string): asserts cond {
   // their Firefox / WebKit equivalents.
   assert(isNetworkError(new TypeError("Failed to fetch")), "chromium wording");
   assert(
-    isNetworkError(
-      new TypeError("NetworkError when attempting to fetch resource."),
-    ),
-    "firefox wording",
+    isNetworkError(new TypeError("NetworkError when attempting to fetch resource.")),
+    "firefox wording"
   );
   assert(isNetworkError(new TypeError("Load failed")), "webkit wording");
-  assert(
-    isNetworkError("net::ERR_INTERNET_DISCONNECTED"),
-    "chromium net error code",
-  );
+  assert(isNetworkError("net::ERR_INTERNET_DISCONNECTED"), "chromium net error code");
   // transformers.js / onnxruntime wrap the original message in their own.
   assert(
     isNetworkError(
-      new Error(
-        "Error: no available backend found. ERR: [wasm] TypeError: Failed to fetch",
-      ),
+      new Error("Error: no available backend found. ERR: [wasm] TypeError: Failed to fetch")
     ),
-    "wrapped message should still match",
+    "wrapped message should still match"
   );
 }
 
 {
   assert(
     !isNetworkError(new Error("Parakeet WebGPU/fp16 model load failed")),
-    "'load failed' inside a longer message is not a network error",
+    "'load failed' inside a longer message is not a network error"
   );
-  assert(
-    !isNetworkError(new Error("404 Not Found")),
-    "http status is a real answer",
-  );
-  assert(
-    !isNetworkError(new Error("Unknown speech model: base")),
-    "unrelated error",
-  );
+  assert(!isNetworkError(new Error("404 Not Found")), "http status is a real answer");
+  assert(!isNetworkError(new Error("Unknown speech model: base")), "unrelated error");
   assert(!isNetworkError(null), "null");
   assert(!isNetworkError(""), "empty");
 }
@@ -61,10 +48,7 @@ async function retryChecks() {
     };
     installFetchRetry(scope);
     const res = await scope.fetch("https://huggingface.co/model.onnx");
-    assert(
-      res.ok && calls === 2,
-      `transient failure should be retried (calls=${calls})`,
-    );
+    assert(res.ok && calls === 2, `transient failure should be retried (calls=${calls})`);
 
     // Second install on the same scope must not double-wrap.
     installFetchRetry(scope);
@@ -89,10 +73,7 @@ async function retryChecks() {
     } catch {
       threw = true;
     }
-    assert(
-      threw && calls === 1,
-      `non-network error should not retry (calls=${calls})`,
-    );
+    assert(threw && calls === 1, `non-network error should not retry (calls=${calls})`);
   }
 
   {
@@ -141,5 +122,5 @@ retryChecks().then(
   (err) => {
     console.error(err);
     process.exit(1);
-  },
+  }
 );

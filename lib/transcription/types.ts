@@ -4,10 +4,7 @@ import type { Word } from "../types";
 
 export type SupportedPlatform = "darwin" | "win32" | "linux";
 
-export type TranscriptionEngineKind =
-  | "whisperx"
-  | "faster-whisper"
-  | "whisper-cpp";
+export type TranscriptionEngineKind = "whisperx" | "faster-whisper" | "whisper-cpp";
 
 export type PreferredEngineOption = TranscriptionEngineKind | "auto";
 

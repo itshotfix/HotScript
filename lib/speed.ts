@@ -200,7 +200,11 @@ export function originalToOutputTime(
  * sounds cleanest. Pitch not kept: resample the audio as if it were recorded
  * at a different rate (tape-style, voice goes up or down).
  */
-export function audioSpeedFilters(speed: number, maintainPitch: boolean, sampleRate = 48000): string[] {
+export function audioSpeedFilters(
+  speed: number,
+  maintainPitch: boolean,
+  sampleRate = 48000
+): string[] {
   if (Math.abs(speed - 1) <= EPS) return [];
   if (!maintainPitch) {
     // Resample first so the source's own rate (44.1 or 48 kHz) doesn't skew

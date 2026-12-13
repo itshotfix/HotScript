@@ -1,11 +1,7 @@
 import { accessSync, constants, existsSync, readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type {
-  CandidateSource,
-  PlatformSetupGuidance,
-  TranscriptionConfig,
-} from "./types";
+import type { CandidateSource, PlatformSetupGuidance, TranscriptionConfig } from "./types";
 
 /**
  * Injectable environment snapshot so path resolution and platform discovery
@@ -35,9 +31,7 @@ export interface CandidateSpec {
   source: CandidateSource;
 }
 
-export function createHostPlatformEnv(
-  overrides?: Partial<PlatformEnv>
-): PlatformEnv {
+export function createHostPlatformEnv(overrides?: Partial<PlatformEnv>): PlatformEnv {
   return {
     platform: process.platform,
     arch: process.arch,
@@ -48,10 +42,7 @@ export function createHostPlatformEnv(
     existsSync,
     isExecutable: (p: string) => {
       try {
-        accessSync(
-          p,
-          process.platform === "win32" ? constants.F_OK : constants.X_OK
-        );
+        accessSync(p, process.platform === "win32" ? constants.F_OK : constants.X_OK);
         return true;
       } catch {
         return false;
@@ -94,13 +85,10 @@ export function getHotScriptDataDir(pEnv: PlatformEnv): string {
     return p.join(pEnv.homeDir, "Library", "Application Support", "HotScript");
   }
   if (pEnv.platform === "win32") {
-    const localAppData =
-      pEnv.env.LOCALAPPDATA?.trim() ||
-      p.join(pEnv.homeDir, "AppData", "Local");
+    const localAppData = pEnv.env.LOCALAPPDATA?.trim() || p.join(pEnv.homeDir, "AppData", "Local");
     return p.join(localAppData, "HotScript");
   }
-  const xdgData =
-    pEnv.env.XDG_DATA_HOME?.trim() || p.join(pEnv.homeDir, ".local", "share");
+  const xdgData = pEnv.env.XDG_DATA_HOME?.trim() || p.join(pEnv.homeDir, ".local", "share");
   return p.join(xdgData, "hotscript");
 }
 
@@ -117,8 +105,7 @@ export function getHotScriptConfigDir(pEnv: PlatformEnv): string {
       p.join(pEnv.homeDir, "AppData", "Roaming");
     return p.join(appData, "HotScript");
   }
-  const xdgConfig =
-    pEnv.env.XDG_CONFIG_HOME?.trim() || p.join(pEnv.homeDir, ".config");
+  const xdgConfig = pEnv.env.XDG_CONFIG_HOME?.trim() || p.join(pEnv.homeDir, ".config");
   return p.join(xdgConfig, "hotscript");
 }
 
@@ -129,37 +116,24 @@ export function getHotScriptCacheDir(pEnv: PlatformEnv): string {
     return p.join(pEnv.homeDir, "Library", "Caches", "HotScript");
   }
   if (pEnv.platform === "win32") {
-    const localAppData =
-      pEnv.env.LOCALAPPDATA?.trim() ||
-      p.join(pEnv.homeDir, "AppData", "Local");
+    const localAppData = pEnv.env.LOCALAPPDATA?.trim() || p.join(pEnv.homeDir, "AppData", "Local");
     return p.join(localAppData, "HotScript", "Cache");
   }
-  const xdgCache =
-    pEnv.env.XDG_CACHE_HOME?.trim() || p.join(pEnv.homeDir, ".cache");
+  const xdgCache = pEnv.env.XDG_CACHE_HOME?.trim() || p.join(pEnv.homeDir, ".cache");
   return p.join(xdgCache, "hotscript");
 }
 
 export function getTranscriptionConfigPath(pEnv: PlatformEnv): string {
-  return pathApi(pEnv.platform).join(
-    getHotScriptConfigDir(pEnv),
-    "transcription-config.json"
-  );
+  return pathApi(pEnv.platform).join(getHotScriptConfigDir(pEnv), "transcription-config.json");
 }
 
 /** Canonical managed virtualenv location for the current OS. */
 export function getManagedWhisperVenvDir(pEnv: PlatformEnv): string {
-  return pathApi(pEnv.platform).join(
-    getHotScriptDataDir(pEnv),
-    "whisperx",
-    ".venv"
-  );
+  return pathApi(pEnv.platform).join(getHotScriptDataDir(pEnv), "whisperx", ".venv");
 }
 
 /** Return the expected Python interpreter path(s) inside a virtualenv directory. */
-export function venvPythonCandidates(
-  venvDir: string,
-  platform: NodeJS.Platform
-): string[] {
+export function venvPythonCandidates(venvDir: string, platform: NodeJS.Platform): string[] {
   const p = pathApi(platform);
   if (platform === "win32") {
     return [p.join(venvDir, "Scripts", "python.exe")];
@@ -200,9 +174,7 @@ export function buildRuntimeCandidates(
     const trimmed = rawPath?.trim();
     if (!trimmed) return;
     const normalized = p.normalize(trimmed);
-    const key = `${kind}:${
-      pEnv.platform === "win32" ? normalized.toLowerCase() : normalized
-    }`;
+    const key = `${kind}:${pEnv.platform === "win32" ? normalized.toLowerCase() : normalized}`;
     if (seen.has(key)) return;
     seen.add(key);
     out.push({ path: normalized, kind, source });
@@ -237,18 +209,9 @@ export function buildRuntimeCandidates(
 
   // 5. Windows legacy AI-Resolve-Editing path (Windows ONLY — never checked on macOS/Linux)
   if (pEnv.platform === "win32") {
-    const localAppData =
-      pEnv.env.LOCALAPPDATA?.trim() ||
-      p.join(pEnv.homeDir, "AppData", "Local");
+    const localAppData = pEnv.env.LOCALAPPDATA?.trim() || p.join(pEnv.homeDir, "AppData", "Local");
     push(
-      p.join(
-        localAppData,
-        "AI-Resolve-Editing",
-        "whisperx",
-        ".venv",
-        "Scripts",
-        "python.exe"
-      ),
+      p.join(localAppData, "AI-Resolve-Editing", "whisperx", ".venv", "Scripts", "python.exe"),
       "python",
       "windows-legacy"
     );
@@ -256,10 +219,7 @@ export function buildRuntimeCandidates(
 
   // 6. Active virtualenv / Conda environments
   if (pEnv.env.VIRTUAL_ENV?.trim()) {
-    for (const py of venvPythonCandidates(
-      pEnv.env.VIRTUAL_ENV.trim(),
-      pEnv.platform
-    )) {
+    for (const py of venvPythonCandidates(pEnv.env.VIRTUAL_ENV.trim(), pEnv.platform)) {
       push(py, "python", "active-venv");
     }
   }
@@ -295,10 +255,7 @@ export function buildRuntimeCandidates(
 
   // 8. System PATH lookup for python3 / python / whisper-cli
   const pathDirs = splitPathEnv(pEnv);
-  const pyNames =
-    pEnv.platform === "win32"
-      ? ["python.exe", "python3.exe"]
-      : ["python3", "python"];
+  const pyNames = pEnv.platform === "win32" ? ["python.exe", "python3.exe"] : ["python3", "python"];
   const cppNames =
     pEnv.platform === "win32"
       ? ["whisper-cli.exe", "whisper-cpp.exe"]
@@ -332,13 +289,15 @@ export function findWhisperCppModelPath(
 ): string | null {
   const p = pathApi(pEnv.platform);
   const checkExists = pEnv.existsSync ?? existsSync;
-  const listDir = pEnv.readDir ?? ((d: string) => {
-    try {
-      return readdirSync(d);
-    } catch {
-      return [];
-    }
-  });
+  const listDir =
+    pEnv.readDir ??
+    ((d: string) => {
+      try {
+        return readdirSync(d);
+      } catch {
+        return [];
+      }
+    });
 
   const explicit = [
     config.customWhisperCppModelPath?.trim(),
@@ -354,10 +313,7 @@ export function findWhisperCppModelPath(
     p.join(getHotScriptCacheDir(pEnv), "models"),
     p.join(pEnv.homeDir, ".cache", "whisper"),
     ...(pEnv.platform === "darwin"
-      ? [
-          "/opt/homebrew/share/whisper.cpp",
-          "/usr/local/share/whisper.cpp",
-        ]
+      ? ["/opt/homebrew/share/whisper.cpp", "/usr/local/share/whisper.cpp"]
       : []),
   ];
 
@@ -381,10 +337,7 @@ export function findWhisperCppModelPath(
     }
     // Any other non-test, non-.en ggml-*.bin model file
     const other = entries.find(
-      (f) =>
-        /^ggml-.*\.bin$/i.test(f) &&
-        !/\.en\.bin$/i.test(f) &&
-        !/for-tests/i.test(f)
+      (f) => /^ggml-.*\.bin$/i.test(f) && !/\.en\.bin$/i.test(f) && !/for-tests/i.test(f)
     );
     if (other) {
       const full = p.join(dir, other);
@@ -399,9 +352,7 @@ export function findWhisperCppModelPath(
  * Produce clear, OS-specific setup instructions — never leaking Windows paths
  * (`%LOCALAPPDATA%`, `python.exe`) to macOS or Linux users.
  */
-export function buildPlatformSetupGuidance(
-  pEnv: PlatformEnv
-): PlatformSetupGuidance {
+export function buildPlatformSetupGuidance(pEnv: PlatformEnv): PlatformSetupGuidance {
   const venvDir = getManagedWhisperVenvDir(pEnv);
   const pyExample = venvPythonCandidates(venvDir, pEnv.platform)[0];
 

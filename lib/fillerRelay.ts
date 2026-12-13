@@ -18,9 +18,7 @@ export const FILLER_SUBMISSION_LABELS = ["filler-submission", "needs-review"] as
 export const MAX_RELAY_ENTRIES = 50;
 const MAX_BODY_BYTES = 16 * 1024;
 
-const ALLOWED_LANGUAGES: ReadonlySet<string> = new Set(
-  CUSTOM_FILLER_LANGUAGES.map((l) => l.value)
-);
+const ALLOWED_LANGUAGES: ReadonlySet<string> = new Set(CUSTOM_FILLER_LANGUAGES.map((l) => l.value));
 const ALLOWED_SCRIPTS: ReadonlySet<string> = new Set([
   "Devanagari",
   "Latin",
@@ -187,7 +185,8 @@ export async function handleFillerRelayRequest(
 
   if (env.allow) {
     const key = req.headers.get("CF-Connecting-IP") ?? origin;
-    if (!(await env.allow(key))) return json(429, { error: "Too many submissions. Try again later." }, cors);
+    if (!(await env.allow(key)))
+      return json(429, { error: "Too many submissions. Try again later." }, cors);
   }
 
   const declared = Number(req.headers.get("Content-Length") ?? "0");

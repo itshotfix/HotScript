@@ -90,7 +90,11 @@ async function main() {
   {
     const line = (rates: string) =>
       `  Stream #0:1[0x2](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920, 15228 kb/s, ${rates}, 600 tbn (default)`;
-    eq(parseVideoFrameRate(line("29.97 fps, 30 tbr")), { num: 30, den: 1 }, "VFR phone video uses tbr");
+    eq(
+      parseVideoFrameRate(line("29.97 fps, 30 tbr")),
+      { num: 30, den: 1 },
+      "VFR phone video uses tbr"
+    );
     eq(parseVideoFrameRate(line("23.98 fps, 23.98 tbr")), { num: 24000, den: 1001 }, "23.976");
     eq(parseVideoFrameRate(line("29.97 fps, 29.97 tbr")), { num: 30000, den: 1001 }, "29.97");
     eq(parseVideoFrameRate(line("59.94 fps, 59.94 tbr")), { num: 60000, den: 1001 }, "59.94");
@@ -135,7 +139,8 @@ async function main() {
     // it stops on frame 102 rather than play the deleted audio after the cut.
     eq(clips[0].soundFrames, 102, "sound stops before the cut-out");
     eq(
-      planBlendStrips([{ start: 1.0004, end: 2 }], { num: 30, den: 1 }, 100, true).clips[0].sourceIn,
+      planBlendStrips([{ start: 1.0004, end: 2 }], { num: 30, den: 1 }, 100, true).clips[0]
+        .sourceIn,
       30,
       "cut times are rounded to ms like the ffmpeg filter"
     );
@@ -187,14 +192,26 @@ async function main() {
       ],
       "a keep holding no frame gets no frame from outside it"
     );
-    const audioOnly = planBlendStrips([{ start: 1.001, end: 2.004 }], { num: 1000, den: 1 }, 5000, true);
+    const audioOnly = planBlendStrips(
+      [{ start: 1.001, end: 2.004 }],
+      { num: 1000, den: 1 },
+      5000,
+      true
+    );
     eq(
-      audioOnly.clips.map((c) => [c.sourceIn, c.sourceOut, c.timelineStart, c.holdFrames, c.soundFrames]),
+      audioOnly.clips.map((c) => [
+        c.sourceIn,
+        c.sourceOut,
+        c.timelineStart,
+        c.holdFrames,
+        c.soundFrames,
+      ]),
       [[1001, 2004, 1, 0, 1003]],
       "audio-only cuts land exactly on the 1 ms grid"
     );
     eq(
-      planBlendStrips([{ start: 9.9, end: 10.5 }], { num: 30, den: 1 }, 300, false).clips[0].sourceOut,
+      planBlendStrips([{ start: 9.9, end: 10.5 }], { num: 30, den: 1 }, 300, false).clips[0]
+        .sourceOut,
       300,
       "never past the source's last frame"
     );
@@ -265,18 +282,30 @@ async function main() {
       if (i < 4) eq(s.getFloat("startofs"), clips[i].sourceIn, "source in");
       const strip = new StructView(file.sdna, "Strip", byAddress.get(s.getPointer("strip"))!);
       eq(strip.getString("dir"), "//", "movie dir is the .blend's folder");
-      const elem = new StructView(file.sdna, "StripElem", byAddress.get(strip.getPointer("stripdata"))!);
+      const elem = new StructView(
+        file.sdna,
+        "StripElem",
+        byAddress.get(strip.getPointer("stripdata"))!
+      );
       eq(elem.getString("name"), "interview.mp4", "movie file name");
     });
     // The hold strip's content ends on the clip's last frame, so Blender holds it.
     const hold = list[7];
-    eq([hold.getInt("len"), hold.getFloat("startofs"), hold.getFloat("endofs")], [1406, 1405, 0], "hold strip");
+    eq(
+      [hold.getInt("len"), hold.getFloat("startofs"), hold.getFloat("endofs")],
+      [1406, 1405, 0],
+      "hold strip"
+    );
     const sound = file.blocks.filter((b) => b.code === "SO");
     eq(sound.length, 1, "one shared sound");
     const so = new StructView(file.sdna, "bSound", sound[0]);
     eq(so.getString("name"), "//interview.mp4", "sound path");
     eq(so.getString("id.name"), "SOinterview.mp4", "sound name");
-    const sc = new StructView(file.sdna, "Scene", file.blocks.find((b) => b.code === "SC")!);
+    const sc = new StructView(
+      file.sdna,
+      "Scene",
+      file.blocks.find((b) => b.code === "SC")!
+    );
     eq([sc.getShort("r.frs_sec"), sc.getFloat("r.frs_sec_base")], [30, 1], "scene fps");
     eq([sc.getInt("r.xsch"), sc.getInt("r.ysch")], [1080, 1920], "resolution");
     eq([sc.getInt("r.sfra"), sc.getInt("r.efra")], [1, 1270], "scene range");
@@ -298,8 +327,15 @@ async function main() {
     );
     const list = strips(audio);
     eq(list.length, 4, "one sound strip per keep");
-    assert(list.every((s) => s.getInt("type") === 4), "sound strips only");
-    const sc = new StructView(audio.sdna, "Scene", audio.blocks.find((b) => b.code === "SC")!);
+    assert(
+      list.every((s) => s.getInt("type") === 4),
+      "sound strips only"
+    );
+    const sc = new StructView(
+      audio.sdna,
+      "Scene",
+      audio.blocks.find((b) => b.code === "SC")!
+    );
     eq(sc.getShort("r.frs_sec"), 1000, "audio-only 1 ms grid");
 
     const silent = await parse(await writeBlendProject({ ...base, withAudio: false }));
@@ -328,7 +364,11 @@ async function main() {
       "names fit char[64]"
     );
     eq(new Set(list.map((s) => s.getString("name"))).size, list.length, "unique truncated names");
-    const sc = new StructView(file.sdna, "Scene", file.blocks.find((b) => b.code === "SC")!);
+    const sc = new StructView(
+      file.sdna,
+      "Scene",
+      file.blocks.find((b) => b.code === "SC")!
+    );
     assert(Math.abs(sc.getFloat("r.frs_sec_base") - 1.001) < 1e-6, "NTSC base");
     eq(truncateUtf8("aé", 2), "a", "truncate on a character boundary");
     console.log("NTSC / long names / 1000 clips: ok");

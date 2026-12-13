@@ -15,19 +15,16 @@ export default function EditorToolDrawer() {
   const status = useEditorStore((s) => s.status);
   const words = useEditorStore((s) => s.words);
   const transcriptLanguage = useEditorStore((s) => s.transcriptLanguage);
-  const ignoredDuplicateGroupIds = useEditorStore(
-    (s) => s.ignoredDuplicateGroupIds
-  );
+  const ignoredDuplicateGroupIds = useEditorStore((s) => s.ignoredDuplicateGroupIds);
   const activeToolPanel = useEditorStore((s) => s.activeToolPanel);
   const setActiveToolPanel = useEditorStore((s) => s.setActiveToolPanel);
 
-  const { analysis: duplicateAnalysis, analyzing: duplicateAnalyzing } =
-    useDuplicateTakes({
-      words,
-      language: transcriptLanguage,
-      ignoredGroupIds: ignoredDuplicateGroupIds,
-      enabled: status === "ready",
-    });
+  const { analysis: duplicateAnalysis, analyzing: duplicateAnalyzing } = useDuplicateTakes({
+    words,
+    language: transcriptLanguage,
+    ignoredGroupIds: ignoredDuplicateGroupIds,
+    enabled: status === "ready",
+  });
 
   // Takes still to remove (else groups to review): the panel headline's number.
   const duplicateCount = useMemo(

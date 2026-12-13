@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 /** True when <html> has the `dark` class (user appearance preference). */
 export function useIsDark() {
   const [dark, setDark] = useState(() =>
-    typeof document !== "undefined"
-      ? document.documentElement.classList.contains("dark")
-      : false
+    typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false
   );
   useEffect(() => {
     const el = document.documentElement;

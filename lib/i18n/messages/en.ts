@@ -46,8 +46,7 @@ export const en = {
   "upload.unsupported": "This browser can't run the editor",
   "upload.unsupportedHelp":
     "Editing needs SharedArrayBuffer, which requires a cross-origin-isolated page. Try a recent Chrome, Edge, Safari or Firefox over HTTPS.",
-  "upload.unsupportedSimd":
-    "This device can't run the editor",
+  "upload.unsupportedSimd": "This device can't run the editor",
   "upload.unsupportedSimdHelp":
     "Editing needs WebAssembly SIMD, which this processor doesn't report support for. On a Windows on Arm PC, update to the latest HotScript — current installers include a native Arm64 build that doesn't run under emulation.",
   "upload.compatibilityNotice":
@@ -67,26 +66,32 @@ export const en = {
   "regen.placeholder": "Type the new line",
   "regen.generate": "Generate",
   "regen.generating": "Generating in this speaker's voice…",
-  "regen.firstRun": "The first line loads the voice model on this computer, which can take a few minutes.",
+  "regen.firstRun":
+    "The first line loads the voice model on this computer, which can take a few minutes.",
   "regen.fitOk": "Fits this spot",
   "regen.fitRushed": "A little long: it will play {ratio}× faster",
   "regen.fitTooLong": "Too long for this spot. Shorten the line or select more words.",
   "regen.restore": "Restore original",
   "regen.consent": "Use only on your own recordings, or with the speaker's consent.",
-  "regen.notInstalled": "The voice engine isn't installed. Run {command} in the HotScript folder, then try again.",
+  "regen.notInstalled":
+    "The voice engine isn't installed. Run {command} in the HotScript folder, then try again.",
   "regen.install": "Install voice engine",
-  "regen.installing": "Installing the voice engine. This downloads about 4 GB and can take 10 to 30 minutes. You can keep editing.",
-  "regen.installNote": "Installing downloads about 4 GB once and needs uv or Python 3.11 on this computer.",
+  "regen.installing":
+    "Installing the voice engine. This downloads about 4 GB and can take 10 to 30 minutes. You can keep editing.",
+  "regen.installNote":
+    "Installing downloads about 4 GB once and needs uv or Python 3.11 on this computer.",
   "regen.installFailed": "Install failed:",
   "regen.problemDeleted": "Select only words that aren't cut.",
   "regen.problemSpeakers": "Select words from one speaker.",
   "regen.problemCut": "The selection can't span a cut.",
   "regen.problemTooLong": "Select up to 20 seconds at a time.",
-  "regen.problemReference": "This speaker needs at least 4 seconds of clean speech to copy the voice from.",
+  "regen.problemReference":
+    "This speaker needs at least 4 seconds of clean speech to copy the voice from.",
   "regen.changed": "The transcript changed while generating. Try again.",
   "regen.failed": "Couldn't generate this line.",
   "settings.followInstagram": "Follow on Instagram",
-  "duplicates.betaNote": "Duplicate Takes is in beta. Results can vary by language, so check each cut before export.",
+  "duplicates.betaNote":
+    "Duplicate Takes is in beta. Results can vary by language, so check each cut before export.",
   "upload.heroText":
     "Transcribe on your device, strike out fillers, silences and retakes, then export the final cut.",
   "editor.chooseTranscript": "Choose a transcript file from the source menu first.",
@@ -101,7 +106,8 @@ export const en = {
   "transcript.wordsDeleted": "{count} words",
   "transcript.replaceConfirm": "Replace the current transcript with this file?",
   "transcript.invalidFile": "Choose an SRT, VTT, or JSON transcript file.",
-  "transcript.noSpeech": "No speech detected. Make sure this file has audio, or import a transcript.",
+  "transcript.noSpeech":
+    "No speech detected. Make sure this file has audio, or import a transcript.",
   "transcript.cut": "Cut",
   "transcript.follow": "Follow playhead",
   "transcript.hideDeleted": "Hide deleted words",
@@ -112,7 +118,8 @@ export const en = {
   "transcript.joinClips": "Join clips",
   "transcript.hesitation": "Detected hesitation (not transcribed) — cut with Remove filler words",
   "transcript.textLabel": "Transcript text",
-  "transcript.textHint": "Arrow keys move through the words and seek the playhead. Shift with arrows selects. Backspace or Delete cuts words, Enter corrects them, Space plays or pauses, and Undo brings cuts back.",
+  "transcript.textHint":
+    "Arrow keys move through the words and seek the playhead. Shift with arrows selects. Backspace or Delete cuts words, Enter corrects them, Space plays or pauses, and Undo brings cuts back.",
   "transcript.textHesitation": "[hesitation]",
   "transcript.textCut": "Cut: {text}",
   "transcript.textNothingToCut": "Nothing to cut",
@@ -150,14 +157,16 @@ export const en = {
   "timeline.speedCustom": "Custom speed",
   "timeline.speedApplyAll": "Apply to all clips",
   "timeline.maintainPitch": "Maintain audio pitch",
-  "export.speedTimelineNote": "Clip speeds apply to video, audio and subtitle exports. Timeline exports keep the original speed.",
+  "export.speedTimelineNote":
+    "Clip speeds apply to video, audio and subtitle exports. Timeline exports keep the original speed.",
   "timeline.zoomOut": "Zoom out",
   "timeline.fit": "Fit to window",
   "timeline.zoomIn": "Zoom in — drag word edges to refine timing",
   "timeline.joinClips": "Join these clips (remove split)",
   "timeline.trimStart": "Trim clip start",
   "timeline.trimEnd": "Trim clip end",
-  "timeline.hesitationAdjust": "… detected hesitation — drag edges to adjust, or Remove filler words to cut",
+  "timeline.hesitationAdjust":
+    "… detected hesitation — drag edges to adjust, or Remove filler words to cut",
   "timeline.hesitationCut": "… detected hesitation — cut with Remove filler words",
   "timeline.dragTiming": "{word} — drag edges to adjust timing",
   "timeline.scrollZoom": "Scroll to zoom in/out",
@@ -233,8 +242,7 @@ export const en = {
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML (xmeml).",
   "export.timelineHelpResolve": "DaVinci Resolve XML (xmeml).",
   "export.timelineHelpReaper": "Reaper project (.rpp).",
-  "export.timelineHelpSamplitude":
-    "Samplitude EDL (.edl) — also opens directly in Reaper.",
+  "export.timelineHelpSamplitude": "Samplitude EDL (.edl) — also opens directly in Reaper.",
   "export.timelineHelpBlender":
     "Blender video editing project (.blend, Blender 5.2+) — save it in the same folder as the original media.",
   "export.aafOverCap":
@@ -278,8 +286,7 @@ export const en = {
     "Couldn't load the media engine — the connection dropped. Check your internet and try again.",
   "error.mediaEngineStalled":
     "The media engine stopped responding and was restarted. Close other apps and tabs to free up memory, then try again.",
-  "error.mediaEngineNotReady":
-    "The media engine isn't ready yet — reload the page and try again.",
+  "error.mediaEngineNotReady": "The media engine isn't ready yet — reload the page and try again.",
   "error.simdUnsupported":
     "This processor doesn't support WebAssembly SIMD, which the media engine needs. On a Windows on Arm PC, update to the latest HotScript — current installers include a native Arm64 build that doesn't run under emulation.",
   "error.processFile": "Failed to process this file.",
@@ -288,7 +295,8 @@ export const en = {
   "error.videoExport": "Export failed while rendering the video.",
   "error.audioExport": "Export failed while rendering the audio.",
   "error.exportSave": "Couldn't save the exported file.",
-  "error.diskFull": "There isn't enough free disk space to finish. Free up some space and try again.",
+  "error.diskFull":
+    "There isn't enough free disk space to finish. Free up some space and try again.",
   "error.export": "Export failed.",
   "error.timelineExport": "Timeline export failed.",
   "error.timelineEmpty": "Nothing to put on the timeline.",

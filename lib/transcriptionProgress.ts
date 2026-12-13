@@ -38,7 +38,9 @@ export function nextInterpolatedProgress(
   maxPending = 0.99
 ): number {
   const safeCurrent = Number.isFinite(current) ? Math.max(0, Math.min(maxPending, current)) : 0;
-  const safeTarget = Number.isFinite(target) ? Math.max(safeCurrent, Math.min(maxPending, target)) : safeCurrent;
+  const safeTarget = Number.isFinite(target)
+    ? Math.max(safeCurrent, Math.min(maxPending, target))
+    : safeCurrent;
   if (safeTarget > safeCurrent) {
     const step = Math.max(0.004, (safeTarget - safeCurrent) * 0.25);
     return Math.min(maxPending, Math.min(safeTarget, safeCurrent + step));
@@ -47,10 +49,7 @@ export function nextInterpolatedProgress(
 }
 
 /** Integer percentage (`0..99` while busy, `100` only when completed). */
-export function formatTranscriptionPercent(
-  ratio: number,
-  completed = false
-): number {
+export function formatTranscriptionPercent(ratio: number, completed = false): number {
   if (completed) return 100;
   if (!Number.isFinite(ratio)) return 0;
   return Math.max(0, Math.min(99, Math.round(ratio * 100)));

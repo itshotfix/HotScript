@@ -65,25 +65,15 @@ export default function DuplicateTakesPanel({
   const words = useEditorStore((s) => s.words);
   const seekTo = useEditorStore((s) => s.seekTo);
   const setSelectedWords = useEditorStore((s) => s.setSelectedWords);
-  const removedDuplicateWordIds = useEditorStore(
-    (s) => s.removedDuplicateWordIds
-  );
-  const ignoredDuplicateGroupIds = useEditorStore(
-    (s) => s.ignoredDuplicateGroupIds
-  );
+  const removedDuplicateWordIds = useEditorStore((s) => s.removedDuplicateWordIds);
+  const ignoredDuplicateGroupIds = useEditorStore((s) => s.ignoredDuplicateGroupIds);
   const ignoreDuplicateGroup = useEditorStore((s) => s.ignoreDuplicateGroup);
   const restoreDuplicateGroup = useEditorStore((s) => s.restoreDuplicateGroup);
-  const removeDuplicateTakeBatch = useEditorStore(
-    (s) => s.removeDuplicateTakeBatch
-  );
-  const restoreDuplicateTakeBatch = useEditorStore(
-    (s) => s.restoreDuplicateTakeBatch
-  );
+  const removeDuplicateTakeBatch = useEditorStore((s) => s.removeDuplicateTakeBatch);
+  const restoreDuplicateTakeBatch = useEditorStore((s) => s.restoreDuplicateTakeBatch);
   const undo = useEditorStore((s) => s.undo);
 
-  const [toast, setToast] = useState<{ text: string; undoable: boolean } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{ text: string; undoable: boolean } | null>(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -189,7 +179,8 @@ export default function DuplicateTakesPanel({
       const t = media.currentTime;
       if (media.paused || t < take.start - 0.5 || t > take.end + 1) return stop();
       if (t < take.end) inside = true;
-      else if (!inside) return stop(); // take already removed: playback skipped past it
+      else if (!inside)
+        return stop(); // take already removed: playback skipped past it
       else {
         useEditorStore.getState().togglePlayback();
         return stop();
@@ -256,8 +247,7 @@ export default function DuplicateTakesPanel({
     }
   };
 
-  const nothingFound =
-    confirmedGroups.length === 0 && reviewGroups.length === 0;
+  const nothingFound = confirmedGroups.length === 0 && reviewGroups.length === 0;
 
   const headline =
     duplicateTakesToRemove.length > 0
@@ -324,16 +314,11 @@ export default function DuplicateTakesPanel({
               </p>
             )}
           </div>
-          {analyzing && (
-            <span className="shrink-0 text-[11px] text-neutral-400">Analyzing…</span>
-          )}
+          {analyzing && <span className="shrink-0 text-[11px] text-neutral-400">Analyzing…</span>}
         </div>
 
         {duplicateTakesToRemove.length > 0 && (
-          <div
-            data-testid="duplicate-stats"
-            className="grid grid-cols-3 gap-1.5"
-          >
+          <div data-testid="duplicate-stats" className="grid grid-cols-3 gap-1.5">
             <StatTile
               value={String(duplicateTakesToRemove.length)}
               label={duplicateTakesToRemove.length === 1 ? "duplicate" : "duplicates"}
@@ -370,9 +355,7 @@ export default function DuplicateTakesPanel({
               className="flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-neutral-950 px-4 text-[13px] font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
               <Trash2 size={13} />
-              <span>
-                Remove all duplicates ({duplicateTakesToRemove.length})
-              </span>
+              <span>Remove all duplicates ({duplicateTakesToRemove.length})</span>
             </button>
           )}
 
@@ -394,8 +377,8 @@ export default function DuplicateTakesPanel({
             <span className="rounded-sm bg-[#6E56CF]/10 px-0.5 text-[#5746AF] line-through decoration-[#6E56CF] dark:bg-[#6E56CF]/25 dark:text-[#BAA7FF]">
               Violet
             </span>{" "}
-            text is what gets cut. After removal it stays struck through in the
-            transcript and is skipped on playback. Undo brings it back.
+            text is what gets cut. After removal it stays struck through in the transcript and is
+            skipped on playback. Undo brings it back.
           </p>
         )}
 
@@ -531,8 +514,8 @@ export default function DuplicateTakesPanel({
 
                 {otherKept > 0 && (
                   <p className="px-0.5 text-[10.5px] text-neutral-500 dark:text-neutral-400">
-                    {otherKept} other {otherKept === 1 ? "take is" : "takes are"} kept
-                    because {otherKept === 1 ? "it says" : "they say"} something different.
+                    {otherKept} other {otherKept === 1 ? "take is" : "takes are"} kept because{" "}
+                    {otherKept === 1 ? "it says" : "they say"} something different.
                   </p>
                 )}
               </div>
@@ -541,17 +524,13 @@ export default function DuplicateTakesPanel({
         })}
 
         {reviewGroups.length > 0 && (
-          <div
-            data-testid="duplicate-needs-review"
-            className="space-y-2 pt-1"
-          >
+          <div data-testid="duplicate-needs-review" className="space-y-2 pt-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
               <AlertTriangle size={12} />
               <span>Needs review ({reviewGroups.length})</span>
             </div>
             <p className="text-[10.5px] text-neutral-500 dark:text-neutral-400">
-              Not removed automatically. Play the takes and cut the one you
-              don&apos;t want.
+              Not removed automatically. Play the takes and cut the one you don&apos;t want.
             </p>
             {reviewGroups.map((group) => (
               <div
@@ -677,7 +656,9 @@ function StatTile({
         : "text-neutral-950 dark:text-neutral-50";
   return (
     <div className="rounded-xl border border-neutral-200/80 bg-neutral-50 px-2.5 py-2 dark:border-neutral-800 dark:bg-neutral-950/40">
-      <p className={`text-[17px] font-semibold leading-tight tabular-nums tracking-tight ${valueColor}`}>
+      <p
+        className={`text-[17px] font-semibold leading-tight tabular-nums tracking-tight ${valueColor}`}
+      >
         {value}
       </p>
       <p className="mt-0.5 truncate text-[10.5px] text-neutral-500 dark:text-neutral-400">

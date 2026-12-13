@@ -73,7 +73,7 @@ export function buildAudioFrames(audio: Float32Array, sampleRate: number): Audio
     for (let i = start; i < start + hop; i++) {
       const x = audio[i];
       sum += x * x;
-      if ((x >= 0) !== (prev >= 0)) crossings++;
+      if (x >= 0 !== prev >= 0) crossings++;
       prev = x;
     }
     const rms = Math.sqrt(sum / hop);
@@ -107,7 +107,8 @@ function frameKind(frames: AudioFrames, f: number): FrameKind {
   return "voice";
 }
 
-const toFrame = (frames: AudioFrames, t: number) => Math.max(0, Math.min(frames.db.length, Math.round(t / frames.frameS)));
+const toFrame = (frames: AudioFrames, t: number) =>
+  Math.max(0, Math.min(frames.db.length, Math.round(t / frames.frameS)));
 
 /**
  * Where speech really is inside a word's timestamps: its edges move in past
@@ -158,11 +159,13 @@ export function findAudioSilenceRanges(
   let cursor = 0;
   let prevSpeech = false;
   for (const w of kept) {
-    if (w.start > cursor + 1e-4) gaps.push({ start: cursor, end: w.start, atStart: prevSpeech, atEnd: true });
+    if (w.start > cursor + 1e-4)
+      gaps.push({ start: cursor, end: w.start, atStart: prevSpeech, atEnd: true });
     cursor = Math.max(cursor, w.end);
     prevSpeech = true;
   }
-  if (duration > cursor + 1e-4) gaps.push({ start: cursor, end: duration, atStart: prevSpeech, atEnd: false });
+  if (duration > cursor + 1e-4)
+    gaps.push({ start: cursor, end: duration, atStart: prevSpeech, atEnd: false });
 
   const out: TimeRange[] = [];
   for (const gap of gaps) {

@@ -57,10 +57,7 @@ export interface CtcTokenizerLike {
 }
 
 /** First id in `tokens` that the vocabulary actually contains. */
-function lookup(
-  tok: CtcTokenizerLike,
-  tokens: string[]
-): number | undefined {
+function lookup(tok: CtcTokenizerLike, tokens: string[]): number | undefined {
   let ids: (number | undefined)[] | undefined;
   try {
     ids = tok.convert_tokens_to_ids?.(tokens);
@@ -106,8 +103,7 @@ export function ctcVocabFromTokenizer(
     blankId: lookup(tok, ["<blank>"]) ?? tok.pad_token_id ?? 0,
     delimiterId: lookup(tok, ["|"]),
     normalizeMode,
-    encode: (text) =>
-      text ? tok.encode(text, { add_special_tokens: false }) : [],
+    encode: (text) => (text ? tok.encode(text, { add_special_tokens: false }) : []),
   };
 }
 
@@ -119,10 +115,7 @@ export function ctcVocabFromTokenizer(
  * Latin modes fold accents (`café` → `CAFE` / `cafe`) so European text can use
  * ASCII-only models like MMS. CJK mode keeps Han characters.
  */
-export function normalizeForCtc(
-  text: string,
-  mode: CtcNormalizeMode = "latin-upper"
-): string {
+export function normalizeForCtc(text: string, mode: CtcNormalizeMode = "latin-upper"): string {
   if (mode === "cjk") {
     return Array.from(text)
       .filter((ch) => {
@@ -216,7 +209,12 @@ export function ctcViterbi(
         choice = 1;
       }
       // Skipping the blank at s-1 is only legal between two different tokens.
-      if (s >= 2 && s % 2 === 1 && tokens[(s - 1) / 2] !== tokens[(s - 3) / 2] && score[s - 2] > best) {
+      if (
+        s >= 2 &&
+        s % 2 === 1 &&
+        tokens[(s - 1) / 2] !== tokens[(s - 3) / 2] &&
+        score[s - 2] > best
+      ) {
         best = score[s - 2];
         choice = 2;
       }
@@ -343,11 +341,7 @@ export function alignBatch(
  * annexe another's audio. CTC has already decided *which* word owns a region;
  * this only sharpens where the edge falls.
  */
-export function expandToAcoustics(
-  words: Word[],
-  env: SpeechEnvelope,
-  maxGrowS = 0.3
-): Word[] {
+export function expandToAcoustics(words: Word[], env: SpeechEnvelope, maxGrowS = 0.3): Word[] {
   const { hopS, level, floor } = env;
   const out = words.map((w) => ({ ...w }));
   if (level.length === 0) return out;
@@ -381,10 +375,7 @@ export function expandToAcoustics(
     const at = clampFrame(Math.round(word.end / hopS));
     const limit = clampFrame(
       Math.round(
-        Math.min(
-          i + 1 < out.length ? decodedStart[i + 1] : Infinity,
-          word.end + maxGrowS
-        ) / hopS
+        Math.min(i + 1 < out.length ? decodedStart[i + 1] : Infinity, word.end + maxGrowS) / hopS
       )
     );
     let end = at;
@@ -416,11 +407,7 @@ export function expandToAcoustics(
  * gigabytes. Batches are cut at the widest pause available, falling back to a
  * hard cut when speech runs longer than `maxSpanS` without one.
  */
-export function groupWordsForAlignment(
-  words: Word[],
-  maxSpanS = 20,
-  minGapS = 0.25
-): Word[][] {
+export function groupWordsForAlignment(words: Word[], maxSpanS = 20, minGapS = 0.25): Word[][] {
   const batches: Word[][] = [];
   let current: Word[] = [];
   for (const word of words) {

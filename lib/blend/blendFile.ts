@@ -85,7 +85,7 @@ export class Sdna {
         let count = 1;
         for (const m of rawName.matchAll(/\[(\d+)\]/g)) count *= Number(m[1]);
         const name = rawName.replace(/\[.*$/, "").replace(/[*()]/g, "");
-        const size = (pointer ? POINTER_SIZE : this.typeSizes.get(fieldType) ?? 0) * count;
+        const size = (pointer ? POINTER_SIZE : (this.typeSizes.get(fieldType) ?? 0)) * count;
         fields.push({ name, type: fieldType, offset, size, pointer, count });
         offset += size;
       }
@@ -124,10 +124,7 @@ export class Sdna {
    * Every pointer slot in `type`, recursing into embedded structs. `owner` is
    * the struct that directly declares the pointer (e.g. `ListBase`).
    */
-  *pointers(
-    type: string,
-    base = 0
-  ): Generator<{ offset: number; name: string; owner: string }> {
+  *pointers(type: string, base = 0): Generator<{ offset: number; name: string; owner: string }> {
     for (const f of this.fields(type)) {
       if (f.pointer) {
         for (let k = 0; k < f.count; k++) {

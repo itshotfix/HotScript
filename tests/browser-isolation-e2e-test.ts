@@ -13,12 +13,7 @@
  * Run: npx tsx tests/browser-isolation-e2e-test.ts
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, request as httpRequest, type Server } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -78,10 +73,7 @@ function getFreePort(): Promise<number> {
 }
 
 function ensureProductionBuild(): void {
-  if (
-    process.env.FORCE_BUILD !== "1" &&
-    existsSync(join(ROOT, ".next", "BUILD_ID"))
-  ) {
+  if (process.env.FORCE_BUILD !== "1" && existsSync(join(ROOT, ".next", "BUILD_ID"))) {
     return;
   }
   console.log("[e2e] Building production Next.js bundle (next build --webpack)…");
@@ -100,14 +92,10 @@ async function startNextServer(): Promise<{
 }> {
   const port = await getFreePort();
   const nextBin = join(ROOT, "node_modules", "next", "dist", "bin", "next");
-  const proc = spawn(
-    process.execPath,
-    [nextBin, "start", "-H", "127.0.0.1", "-p", String(port)],
-    {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    }
-  );
+  const proc = spawn(process.execPath, [nextBin, "start", "-H", "127.0.0.1", "-p", String(port)], {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   const url = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 20_000;
   let logs = "";
@@ -305,8 +293,7 @@ class CdpSession {
       }
       if (msg.method === "Runtime.exceptionThrown") {
         const details = msg.params?.exceptionDetails as
-          | { text?: string; exception?: { description?: string } }
-          | undefined;
+          { text?: string; exception?: { description?: string } } | undefined;
         this.pageErrors.push(
           details?.exception?.description ?? details?.text ?? "Unknown page exception"
         );
@@ -314,7 +301,7 @@ class CdpSession {
         const type = msg.params?.type;
         const args = (msg.params?.args as Array<{ value?: unknown; description?: string }>) ?? [];
         const text = args
-          .map((a) => (a.value !== undefined ? String(a.value) : a.description ?? ""))
+          .map((a) => (a.value !== undefined ? String(a.value) : (a.description ?? "")))
           .join(" ");
         if (type === "warning") this.consoleWarnings.push(text);
       } else if (msg.method === "Network.loadingFailed") {
@@ -376,11 +363,7 @@ class CdpSession {
     return res.result.value as T;
   }
 
-  async waitFor<T>(
-    description: string,
-    expression: string,
-    timeoutMs = 60_000
-  ): Promise<T> {
+  async waitFor<T>(description: string, expression: string, timeoutMs = 60_000): Promise<T> {
     const deadline = Date.now() + timeoutMs;
     let lastErr: unknown = null;
     while (Date.now() < deadline) {
@@ -393,12 +376,8 @@ class CdpSession {
       await new Promise((r) => setTimeout(r, 150));
     }
     throw new Error(
-      `Timed out waiting for ${description}${
-        lastErr ? ` (last error: ${String(lastErr)})` : ""
-      }${
-        this.pageErrors.length > 0
-          ? `\nPage errors:\n${this.pageErrors.join("\n")}`
-          : ""
+      `Timed out waiting for ${description}${lastErr ? ` (last error: ${String(lastErr)})` : ""}${
+        this.pageErrors.length > 0 ? `\nPage errors:\n${this.pageErrors.join("\n")}` : ""
       }`
     );
   }
@@ -473,10 +452,7 @@ async function launchHeadlessChrome(userDataDir: string): Promise<{
   return { proc, debugPort: Number(parsed.port) };
 }
 
-async function openNewPageSession(
-  debugPort: number,
-  targetUrl: string
-): Promise<CdpSession> {
+async function openNewPageSession(debugPort: number, targetUrl: string): Promise<CdpSession> {
   const res = await fetch(
     `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(targetUrl)}`,
     { method: "PUT" }
@@ -662,10 +638,7 @@ async function verifyModeScenario(opts: {
     // This triggers real ffmpeg.wasm audio extraction (`@ffmpeg/core` in non-isolated
     // mode, `@ffmpeg/core-mt` in isolated mode) and transitions into the Editor!
     const extractStartedAt = Date.now();
-    await session.setFileInput(
-      'input[type="file"][accept*="video"]',
-      opts.fixtures.mediaPath
-    );
+    await session.setFileInput('input[type="file"][accept*="video"]', opts.fixtures.mediaPath);
 
     await session.waitFor(
       `${label}: Editor ready with imported words`,

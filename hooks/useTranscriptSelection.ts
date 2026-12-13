@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { PLAYHEAD_EPSILON_S } from "@/lib/edits";
 import { useEditorStore } from "@/lib/store";
 import type { Word } from "@/lib/types";
@@ -25,10 +19,7 @@ function sameIds(a: number[], b: number[]): boolean {
 }
 
 /** Walk up from a Range boundary to the nearest word span inside `container`. */
-function wordElFromNode(
-  node: Node | null,
-  container: HTMLElement
-): HTMLElement | null {
+function wordElFromNode(node: Node | null, container: HTMLElement): HTMLElement | null {
   let n: Node | null = node;
   while (n && n !== container) {
     if (n instanceof HTMLElement && n.dataset.wid != null) return n;
@@ -37,10 +28,7 @@ function wordElFromNode(
   return null;
 }
 
-function wordElsInRange(
-  container: HTMLElement,
-  range: Range
-): HTMLElement[] {
+function wordElsInRange(container: HTMLElement, range: Range): HTMLElement[] {
   const all = container.querySelectorAll<HTMLElement>("[data-wid]");
   if (all.length === 0) return [];
 
@@ -115,9 +103,7 @@ export function useTranscriptSelection({
   const selectedWordIds = useEditorStore((s) => s.selectedWordIds);
   const setSelectedWords = useEditorStore((s) => s.setSelectedWords);
 
-  const [selection, setSelection] = useState<TranscriptSelectionInfo | null>(
-    null
-  );
+  const [selection, setSelection] = useState<TranscriptSelectionInfo | null>(null);
 
   const markedRef = useRef<Set<HTMLElement>>(new Set());
   // Single-word click has no native range; collapsed selectionchange must not wipe it.
@@ -135,20 +121,17 @@ export function useTranscriptSelection({
     markedRef.current.clear();
   }, []);
 
-  const applyMarks = useCallback(
-    (els: HTMLElement[]) => {
-      const marked = new Set<HTMLElement>();
-      for (const el of els) {
-        el.setAttribute("data-sel", "");
-        marked.add(el);
-      }
-      for (const el of markedRef.current) {
-        if (!marked.has(el)) el.removeAttribute("data-sel");
-      }
-      markedRef.current = marked;
-    },
-    []
-  );
+  const applyMarks = useCallback((els: HTMLElement[]) => {
+    const marked = new Set<HTMLElement>();
+    for (const el of els) {
+      el.setAttribute("data-sel", "");
+      marked.add(el);
+    }
+    for (const el of markedRef.current) {
+      if (!marked.has(el)) el.removeAttribute("data-sel");
+    }
+    markedRef.current = marked;
+  }, []);
 
   const syncToReact = useCallback(
     (info: TranscriptSelectionInfo | null) => {

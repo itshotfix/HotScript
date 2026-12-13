@@ -38,15 +38,18 @@ export const sv: Record<MessageKey, string> = {
   "upload.removeRecent": "Ta bort från senaste",
   "upload.dropPrefix": "Släpp en video- eller ljudfil här, eller",
   "upload.browse": "bläddra",
-  "upload.chooseTranscriptFirst": "Välj ett transkript i menyn ovan och släpp sedan din mediefil här",
+  "upload.chooseTranscriptFirst":
+    "Välj ett transkript i menyn ovan och släpp sedan din mediefil här",
   "upload.willUseTranscript": "Använder {name} · MP4, WebM, MOV, MP3, WAV, …",
   "upload.mediaFormats": "MP4, WebM, MOV, MP3, WAV, M4A, …",
   "upload.gettingReady": "Förbereder",
   "upload.gettingReadyHelp": "Konfigurerar mediemotorn. Det här sker bara en gång.",
   "upload.unsupported": "Webbläsaren kan inte köra redigeraren",
-  "upload.unsupportedHelp": "Redigering kräver SharedArrayBuffer och en sida med cross-origin-isolering. Prova en aktuell version av Chrome, Edge, Safari eller Firefox via HTTPS.",
+  "upload.unsupportedHelp":
+    "Redigering kräver SharedArrayBuffer och en sida med cross-origin-isolering. Prova en aktuell version av Chrome, Edge, Safari eller Firefox via HTTPS.",
   "upload.unsupportedSimd": "Enheten kan inte köra redigeraren",
-  "upload.unsupportedSimdHelp": "Redigering kräver WebAssembly SIMD, som processorn inte rapporterar stöd för. På en Windows-dator med Arm kan du uppdatera HotScript; aktuella installationsprogram innehåller en inbyggd Arm64-version som inte körs via emulering.",
+  "upload.unsupportedSimdHelp":
+    "Redigering kräver WebAssembly SIMD, som processorn inte rapporterar stöd för. På en Windows-dator med Arm kan du uppdatera HotScript; aktuella installationsprogram innehåller en inbyggd Arm64-version som inte körs via emulering.",
   "upload.compatibilityNotice":
     "Kompatibilitetsläge: cross-origin-isolering (SharedArrayBuffer) är inte tillgänglig, så ljudextraktion och transkribering i webbläsaren körs enkeltrådat och kan ta längre tid.",
   "upload.transcribeTitle": "Transkribera",
@@ -64,26 +67,32 @@ export const sv: Record<MessageKey, string> = {
   "regen.placeholder": "Skriv den nya repliken",
   "regen.generate": "Generera",
   "regen.generating": "Genererar med den här personens röst…",
-  "regen.firstRun": "Första repliken laddar röstmodellen på den här datorn, vilket kan ta några minuter.",
+  "regen.firstRun":
+    "Första repliken laddar röstmodellen på den här datorn, vilket kan ta några minuter.",
   "regen.fitOk": "Får plats här",
   "regen.fitRushed": "Lite lång: spelas upp {ratio}× snabbare",
   "regen.fitTooLong": "För lång för den här platsen. Korta repliken eller markera fler ord.",
   "regen.restore": "Återställ original",
   "regen.consent": "Använd bara på egna inspelningar eller med talarens samtycke.",
-  "regen.notInstalled": "Röstmotorn är inte installerad. Kör {command} i HotScript-mappen och försök igen.",
+  "regen.notInstalled":
+    "Röstmotorn är inte installerad. Kör {command} i HotScript-mappen och försök igen.",
   "regen.install": "Installera röstmotor",
-  "regen.installing": "Röstmotorn installeras. Ungefär 4 GB laddas ner och det kan ta 10 till 30 minuter. Du kan fortsätta redigera.",
-  "regen.installNote": "Installationen laddar ner ungefär 4 GB en gång och kräver uv eller Python 3.11 på datorn.",
+  "regen.installing":
+    "Röstmotorn installeras. Ungefär 4 GB laddas ner och det kan ta 10 till 30 minuter. Du kan fortsätta redigera.",
+  "regen.installNote":
+    "Installationen laddar ner ungefär 4 GB en gång och kräver uv eller Python 3.11 på datorn.",
   "regen.installFailed": "Installationen misslyckades:",
   "regen.problemDeleted": "Markera bara ord som inte är bortklippta.",
   "regen.problemSpeakers": "Markera ord från en talare.",
   "regen.problemCut": "Markeringen får inte gå över ett klipp.",
   "regen.problemTooLong": "Markera högst 20 sekunder åt gången.",
-  "regen.problemReference": "Talaren behöver minst 4 sekunder rent tal för att rösten ska kunna kopieras.",
+  "regen.problemReference":
+    "Talaren behöver minst 4 sekunder rent tal för att rösten ska kunna kopieras.",
   "regen.changed": "Transkriptionen ändrades under genereringen. Försök igen.",
   "regen.failed": "Det gick inte att generera repliken.",
   "settings.followInstagram": "Följ på Instagram",
-  "duplicates.betaNote": "Dubbeltagningar är i beta. Resultaten kan variera mellan språk, så kontrollera varje klipp före export.",
+  "duplicates.betaNote":
+    "Dubbeltagningar är i beta. Resultaten kan variera mellan språk, så kontrollera varje klipp före export.",
   "upload.heroText":
     "Transkribera på din enhet, stryk utfyllnadsord, tystnader och omtagningar och exportera den färdiga klippningen.",
   "editor.chooseTranscript": "Välj först en transkriptfil i källmenyn.",
@@ -98,7 +107,8 @@ export const sv: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} ord",
   "transcript.replaceConfirm": "Ersätta det aktuella transkriptet med den här filen?",
   "transcript.invalidFile": "Välj en transkriptfil i SRT-, VTT- eller JSON-format.",
-  "transcript.noSpeech": "Inget tal upptäcktes. Kontrollera att filen innehåller ljud eller importera ett transkript.",
+  "transcript.noSpeech":
+    "Inget tal upptäcktes. Kontrollera att filen innehåller ljud eller importera ett transkript.",
   "transcript.cut": "Klipp bort",
   "transcript.follow": "Följ uppspelningspositionen",
   "transcript.hideDeleted": "Dölj borttagna ord",
@@ -107,9 +117,11 @@ export const sv: Record<MessageKey, string> = {
   "transcript.scrollWithPlayhead": "Rulla med uppspelningspositionen",
   "transcript.joinSplit": "Delat klipp – klicka för att slå ihop klippen",
   "transcript.joinClips": "Slå ihop klipp",
-  "transcript.hesitation": "Upptäckt tvekan (inte transkriberad) – klipp bort med Ta bort utfyllnadsord",
+  "transcript.hesitation":
+    "Upptäckt tvekan (inte transkriberad) – klipp bort med Ta bort utfyllnadsord",
   "transcript.textLabel": "Transkripttext",
-  "transcript.textHint": "Piltangenterna flyttar mellan orden och ändrar uppspelningspositionen. Håll Skift för att markera. Backsteg eller Delete klipper bort ord, Enter korrigerar dem, mellanslag spelar upp eller pausar och Ångra återställer bortklippningar.",
+  "transcript.textHint":
+    "Piltangenterna flyttar mellan orden och ändrar uppspelningspositionen. Håll Skift för att markera. Backsteg eller Delete klipper bort ord, Enter korrigerar dem, mellanslag spelar upp eller pausar och Ångra återställer bortklippningar.",
   "transcript.textHesitation": "[tvekan]",
   "transcript.textCut": "Klipp bort: {text}",
   "transcript.textNothingToCut": "Inget att klippa bort",
@@ -138,23 +150,27 @@ export const sv: Record<MessageKey, string> = {
   "timeline.speedCustom": "Egen hastighet",
   "timeline.speedApplyAll": "Använd på alla klipp",
   "timeline.maintainPitch": "Behåll tonhöjden",
-  "export.speedTimelineNote": "Klipphastighet gäller video-, ljud- och undertextexporter. Tidslinjeexporter behåller originalhastigheten.",
+  "export.speedTimelineNote":
+    "Klipphastighet gäller video-, ljud- och undertextexporter. Tidslinjeexporter behåller originalhastigheten.",
   "timeline.split": "Dela",
   "timeline.splitTitle": "Dela klippet vid uppspelningspositionen (S)",
-  "timeline.splitDisabled": "Flytta uppspelningspositionen till ett område som behålls för att dela",
+  "timeline.splitDisabled":
+    "Flytta uppspelningspositionen till ett område som behålls för att dela",
   "timeline.delete": "Radera",
   "timeline.deleteTitle": "Radera markerat klipp (Delete)",
   "timeline.deleteDisabled": "Markera ett klipp på tidslinjen för att radera",
   "timeline.restore": "Återställ",
   "timeline.restoreTitle": "Återställ markerad bortklippning (Delete)",
-  "timeline.restoreDisabled": "Markera en bortklippning eller ett tyst avsnitt på tidslinjen för att återställa",
+  "timeline.restoreDisabled":
+    "Markera en bortklippning eller ett tyst avsnitt på tidslinjen för att återställa",
   "timeline.zoomOut": "Zooma ut",
   "timeline.fit": "Anpassa till fönstret",
   "timeline.zoomIn": "Zooma in – dra ordens kanter för att justera tidspositionen",
   "timeline.joinClips": "Slå ihop klippen (ta bort delningen)",
   "timeline.trimStart": "Trimma klippets början",
   "timeline.trimEnd": "Trimma klippets slut",
-  "timeline.hesitationAdjust": "… upptäckt tvekan – dra i kanterna för att justera eller välj Ta bort utfyllnadsord för att klippa bort",
+  "timeline.hesitationAdjust":
+    "… upptäckt tvekan – dra i kanterna för att justera eller välj Ta bort utfyllnadsord för att klippa bort",
   "timeline.hesitationCut": "… upptäckt tvekan – klipp bort med Ta bort utfyllnadsord",
   "timeline.dragTiming": "{word} – dra i kanterna för att justera tidspositionen",
   "timeline.scrollZoom": "Rulla för att zooma in eller ut",
@@ -173,7 +189,7 @@ export const sv: Record<MessageKey, string> = {
   "speaker.button": "Talare",
   "speaker.search": "Sök eller skapa…",
   "speaker.defaultName": "Talare {number}",
-  "speaker.create": "Skapa \"{name}\"",
+  "speaker.create": 'Skapa "{name}"',
   "export.title": "Exportera",
   "export.type": "Exporttyp",
   "export.video": "Video",
@@ -195,10 +211,14 @@ export const sv: Record<MessageKey, string> = {
   "export.speakerLabels": "Inkludera talarnamn",
   "export.shortCues": "Korta undertextsegment (≤5 s)",
   "export.transcriptHelp": "Text med talarnamn och bortklippningar tillämpade.",
-  "export.transcriptHelpTimestamps": "Text med talarnamn och bortklippningar tillämpade. Varje replik börjar med sin tid på den redigerade tidslinjen.",
-  "export.transcriptHelpPdf": "PDF använder ett latinskt standardtypsnitt – välj DOCX för fullständigt Unicode-stöd (CJK med mera).",
-  "export.subtitlesHelp": "SRT och VTT använder den redigerade tidslinjen. JSON behåller hela ordlistan för återimport.",
-  "export.subtitlesHelpShortCues": "SRT och VTT använder den redigerade tidslinjen och delas upp i korta meningslånga segment (≤5 s). JSON behåller hela ordlistan för återimport.",
+  "export.transcriptHelpTimestamps":
+    "Text med talarnamn och bortklippningar tillämpade. Varje replik börjar med sin tid på den redigerade tidslinjen.",
+  "export.transcriptHelpPdf":
+    "PDF använder ett latinskt standardtypsnitt – välj DOCX för fullständigt Unicode-stöd (CJK med mera).",
+  "export.subtitlesHelp":
+    "SRT och VTT använder den redigerade tidslinjen. JSON behåller hela ordlistan för återimport.",
+  "export.subtitlesHelpShortCues":
+    "SRT och VTT använder den redigerade tidslinjen och delas upp i korta meningslånga segment (≤5 s). JSON behåller hela ordlistan för återimport.",
   "export.encodingHelp": "Kodar om med ffmpeg.wasm – längre filer tar tid.",
   "export.reexport": "Exportera igen med de senaste ändringarna",
   "export.rendering": "Renderar i webbläsaren…",
@@ -215,18 +235,22 @@ export const sv: Record<MessageKey, string> = {
   "export.downloadFormat": "Ladda ner .{format}",
   "export.exportFormat": "Exportera {format}",
   "export.timeline": "Tidslinje",
-  "export.timelineTitle": "Exportera en NLE- / DAW-sekvens (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "Exportera en NLE- / DAW-sekvens (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "Format",
   "export.frameRate": "Bildfrekvens",
-  "export.timelineHelp": "Sekvensen refererar till originalmediet via filnamn – länka om i redigeringsprogrammet efter import.",
+  "export.timelineHelp":
+    "Sekvensen refererar till originalmediet via filnamn – länka om i redigeringsprogrammet efter import.",
   "export.timelineHelpAaf": "Pro Tools / Logic AAF (endast metadata).",
   "export.timelineHelpFcpx": "Final Cut Pro FCPXML.",
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML (xmeml).",
   "export.timelineHelpResolve": "DaVinci Resolve XML (xmeml).",
   "export.timelineHelpReaper": "Reaper-projekt (.rpp).",
   "export.timelineHelpSamplitude": "Samplitude EDL (.edl) – kan också öppnas direkt i Reaper.",
-  "export.timelineHelpBlender": "Blender-videoredigeringsprojekt (.blend, Blender 5.2+) – spara det i samma mapp som originalmediet.",
-  "export.aafOverCap": "Redigeringen har {count} klipp; AAF stöder högst {max}. Använd Resolve, Premiere, Final Cut, Reaper eller Samplitude EDL i stället.",
+  "export.timelineHelpBlender":
+    "Blender-videoredigeringsprojekt (.blend, Blender 5.2+) – spara det i samma mapp som originalmediet.",
+  "export.aafOverCap":
+    "Redigeringen har {count} klipp; AAF stöder högst {max}. Använd Resolve, Premiere, Final Cut, Reaper eller Samplitude EDL i stället.",
   "export.preparing": "Förbereder…",
   "import.reading": "Läser transkript…",
   "import.importing": "Importera…",
@@ -244,7 +268,8 @@ export const sv: Record<MessageKey, string> = {
   "social.xProfile": "X-profil",
   "globalError.title": "HotScript – något gick fel",
   "globalError.heading": "Något gick fel",
-  "globalError.body": "Ett oväntat fel uppstod i redigeraren. Dina sparade projekt finns kvar på enheten – läs in sidan igen för att öppna dem.",
+  "globalError.body":
+    "Ett oväntat fel uppstod i redigeraren. Dina sparade projekt finns kvar på enheten – läs in sidan igen för att öppna dem.",
   "progress.loadingMedia": "Läser in media…",
   "progress.loadingMediaEngine": "Läser in mediemotorn…",
   "progress.extractingAudio": "Extraherar ljud…",
@@ -261,17 +286,21 @@ export const sv: Record<MessageKey, string> = {
   "progress.speakers": "Identifierar talare…",
   "error.selectModel": "Välj en talmodell för att transkribera.",
   "error.workerCrashed": "Transkriberingsprocessen kraschade.",
-  "error.mediaEngineNetwork": "Det gick inte att läsa in mediemotorn eftersom anslutningen bröts. Kontrollera internetanslutningen och försök igen.",
-  "error.mediaEngineStalled": "Mediemotorn slutade svara och startades om. Stäng andra appar och flikar för att frigöra minne och försök igen.",
+  "error.mediaEngineNetwork":
+    "Det gick inte att läsa in mediemotorn eftersom anslutningen bröts. Kontrollera internetanslutningen och försök igen.",
+  "error.mediaEngineStalled":
+    "Mediemotorn slutade svara och startades om. Stäng andra appar och flikar för att frigöra minne och försök igen.",
   "error.mediaEngineNotReady": "Mediemotorn är inte redo än. Läs in sidan igen och försök igen.",
-  "error.simdUnsupported": "Processorn stöder inte WebAssembly SIMD som mediemotorn kräver. På en Windows-dator med Arm kan du uppdatera HotScript; aktuella installationsprogram innehåller en inbyggd Arm64-version som inte körs via emulering.",
+  "error.simdUnsupported":
+    "Processorn stöder inte WebAssembly SIMD som mediemotorn kräver. På en Windows-dator med Arm kan du uppdatera HotScript; aktuella installationsprogram innehåller en inbyggd Arm64-version som inte körs via emulering.",
   "error.processFile": "Det gick inte att bearbeta filen.",
   "error.extractAudio": "Det gick inte att extrahera ljud från filen.",
   "error.nothingToExport": "Allt har raderats – det finns inget att exportera.",
   "error.videoExport": "Exporten misslyckades när videon renderades.",
   "error.audioExport": "Exporten misslyckades när ljudet renderades.",
   "error.exportSave": "Det gick inte att spara den exporterade filen.",
-  "error.diskFull": "Det finns inte tillräckligt med ledigt diskutrymme. Frigör utrymme och försök igen.",
+  "error.diskFull":
+    "Det finns inte tillräckligt med ledigt diskutrymme. Frigör utrymme och försök igen.",
   "error.export": "Exporten misslyckades.",
   "error.timelineExport": "Exporten av tidslinjen misslyckades.",
   "error.timelineEmpty": "Det finns inget att lägga på tidslinjen.",
@@ -279,14 +308,16 @@ export const sv: Record<MessageKey, string> = {
   "error.emptyTranscript": "Transkriptfilen är tom.",
   "error.noTimedWords": "Inga tidsatta ord hittades i transkriptet.",
   "error.parseJson": "Det gick inte att tolka JSON-transkriptet.",
-  "error.jsonShape": "JSON måste vara en ordlista eller { \"words\": [...] }.",
+  "error.jsonShape": 'JSON måste vara en ordlista eller { "words": [...] }.',
   "error.noWords": "Inga ord att exportera.",
   "error.projectMissing": "Projektet finns inte längre sparat.",
   "error.openProject": "Det gick inte att öppna projektet.",
   "error.removeProject": "Det gick inte att ta bort projektet.",
   "error.readTranscript": "Det gick inte att läsa transkriptet.",
   "error.clearRecent": "Det gick inte att rensa senaste projekt.",
-  "error.modelDownload": "Nedladdningen av talmodellen kunde inte slutföras eftersom anslutningen bröts. Kontrollera internetanslutningen och försök igen; de nedladdade delarna behålls.",
-  "error.gpuReset": "Transkriberingen avbröts när GPU:n återställdes (ofta efter att skärmen låsts). Försök igen.",
+  "error.modelDownload":
+    "Nedladdningen av talmodellen kunde inte slutföras eftersom anslutningen bröts. Kontrollera internetanslutningen och försök igen; de nedladdade delarna behålls.",
+  "error.gpuReset":
+    "Transkriberingen avbröts när GPU:n återställdes (ofta efter att skärmen låsts). Försök igen.",
   "confirm.clearRecent": "Ta bort alla senaste projekt? Deras sparade redigeringar raderas.",
 };

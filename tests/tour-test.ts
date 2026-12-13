@@ -1,10 +1,4 @@
-import {
-  TOUR_STEPS,
-  TOUR_STORAGE_KEY,
-  hasSeenTour,
-  markTourSeen,
-  tourStepsFor,
-} from "../lib/tour";
+import { TOUR_STEPS, TOUR_STORAGE_KEY, hasSeenTour, markTourSeen, tourStepsFor } from "../lib/tour";
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -46,7 +40,10 @@ const withRegen = tourStepsFor({ canRegenerate: true }).map((s) => s.id);
 const withoutRegen = tourStepsFor({ canRegenerate: false }).map((s) => s.id);
 assert(withRegen.length === 7 && withRegen.includes("regenerate"), "7 steps with regenerate");
 assert(withoutRegen.length === 6 && !withoutRegen.includes("regenerate"), "6 steps without");
-assert(withRegen[0] === "transcript" && withRegen.at(-1) === "export", "starts at transcript, ends at export");
+assert(
+  withRegen[0] === "transcript" && withRegen.at(-1) === "export",
+  "starts at transcript, ends at export"
+);
 
 // Every step has copy and at least one anchor; ids are unique.
 const ids = new Set<string>();

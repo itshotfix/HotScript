@@ -56,11 +56,7 @@ import {
 } from "./customFillers";
 import type { ScriptNote } from "./notes";
 import type { TranscriptionFailureReport } from "./transcription/diagnostics";
-import {
-  detectFillerCandidates,
-  type FillerCandidate,
-  type FillerCategory,
-} from "./fillers";
+import { detectFillerCandidates, type FillerCandidate, type FillerCategory } from "./fillers";
 import type { LocalAiProposal } from "./localAiFillers";
 import type { ProlongationCandidate } from "./prolongations";
 import { isModelId } from "./models";
@@ -85,11 +81,7 @@ import { buildWaveformPeaks, type WaveformPeaks } from "./waveform";
 import { buildAudioFrames, withAcousticFillers, type AudioFrames } from "./audioGaps";
 import { VAD_SAMPLE_RATE } from "./vad";
 import { isDevanagariWord, otherScriptText } from "./loanwords";
-import {
-  deleteProject,
-  fileFromProject,
-  getProject,
-} from "./projects";
+import { deleteProject, fileFromProject, getProject } from "./projects";
 import {
   cancelNativeJobs,
   discardNativeExport,
@@ -276,10 +268,7 @@ interface EditorState {
 
   // Actions
   /** Load media for editing. Pass `words` to skip Whisper and use that transcript. */
-  loadVideo: (
-    file: File,
-    options?: { words?: Word[]; speakers?: SpeakerInfo[] }
-  ) => void;
+  loadVideo: (file: File, options?: { words?: Word[]; speakers?: SpeakerInfo[] }) => void;
   /** Restore a saved project from IndexedDB (no re-transcription). */
   openProject: (id: string) => Promise<void>;
   /** Delete a saved project; if it is the active one, resets to the home screen. */
@@ -310,10 +299,7 @@ interface EditorState {
   updateProjectFillerRule: (
     id: string,
     patch: Partial<
-      Pick<
-        CustomFillerEntry,
-        "expression" | "language" | "scope" | "note" | "enabled"
-      >
+      Pick<CustomFillerEntry, "expression" | "language" | "scope" | "note" | "enabled">
     >
   ) => CustomFillerEntry | null;
   removeProjectFillerRule: (id: string) => void;
@@ -341,10 +327,10 @@ interface EditorState {
     language?: CustomFillerLanguage;
     note?: string;
   }) => CustomFillerEntry;
-  addTranscriptCustomFiller: (input: {
-    expression: string;
-    language?: CustomFillerLanguage;
-  }) => { entry: CustomFillerEntry; created: boolean };
+  addTranscriptCustomFiller: (input: { expression: string; language?: CustomFillerLanguage }) => {
+    entry: CustomFillerEntry;
+    created: boolean;
+  };
   /**
    * Replace the current transcript with an imported one (keeps media).
    * Used when the user brings their own SRT/VTT/JSON instead of Whisper.
@@ -360,11 +346,7 @@ interface EditorState {
    * Change who speaks a turn. Pass `toSpeaker: "new"` to create a speaker.
    * Optional `name` renames/creates with that label.
    */
-  changeTurnSpeaker: (
-    wordIds: number[],
-    toSpeaker: number | "new",
-    name?: string
-  ) => void;
+  changeTurnSpeaker: (wordIds: number[], toSpeaker: number | "new", name?: string) => void;
   /** Move a turn's start to `targetWordId` (boundary with the previous turn). */
   moveSpeakerLabel: (turnStartWordId: number, targetWordId: number) => void;
   /** Merge all of `fromId` into `toId` across the project. */
@@ -504,11 +486,7 @@ function maxId(items: Array<{ id: number }>, fallback = 1): number {
 
 function pushEdit(
   get: () => EditorState,
-  set: (
-    partial:
-      | Partial<EditorState>
-      | ((s: EditorState) => Partial<EditorState>)
-  ) => void,
+  set: (partial: Partial<EditorState> | ((s: EditorState) => Partial<EditorState>)) => void,
   next: Partial<
     Pick<
       EditorState,
@@ -609,22 +587,24 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const prevFile = get().videoFile;
     releaseMediaResources(prevFile === file ? null : prevFile, get().exportResult);
     const current = get().source;
-    const speakers = imported
-      ? speakersFromWords(imported, options?.speakers ?? [])
-      : [];
+    const speakers = imported ? speakersFromWords(imported, options?.speakers ?? []) : [];
     set({
       videoFile: file,
       mediaUrl: URL.createObjectURL(file),
       mediaKind: kind,
       projectId: null,
       skipTranscription: Boolean(imported),
-      source: imported ? "import" : current === "whisperx" ? "whisperx" : isModelId(current) ? current : "base",
+      source: imported
+        ? "import"
+        : current === "whisperx"
+          ? "whisperx"
+          : isModelId(current)
+            ? current
+            : "base",
       pendingTranscript: null,
       status: "preparing",
       progress: {
-        message: imported
-          ? en["progress.loadingMedia"]
-          : en["progress.loadingMediaEngine"],
+        message: imported ? en["progress.loadingMedia"] : en["progress.loadingMediaEngine"],
         value: null,
       },
       words: imported ? imported : [],
@@ -794,11 +774,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         ),
       };
     }),
-  clearPreviewWords: () =>
-    set((s) => (s.previewWords.length === 0 ? {} : { previewWords: [] })),
+  clearPreviewWords: () => set((s) => (s.previewWords.length === 0 ? {} : { previewWords: [] })),
   setError: (message) => set({ status: "error", error: message }),
-  setTranscriptionFailure: (lastTranscriptionFailure) =>
-    set({ lastTranscriptionFailure }),
+  setTranscriptionFailure: (lastTranscriptionFailure) => set({ lastTranscriptionFailure }),
   setWords: (words, speakers) => {
     set({
       words,
@@ -823,16 +801,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
     if (get().status === "ready") bumpAutosave();
   },
-  setUntranscribedCandidates: (untranscribedCandidates) =>
-    set({ untranscribedCandidates }),
-  setProlongationCandidates: (prolongationCandidates) =>
-    set({ prolongationCandidates }),
+  setUntranscribedCandidates: (untranscribedCandidates) => set({ untranscribedCandidates }),
+  setProlongationCandidates: (prolongationCandidates) => set({ prolongationCandidates }),
   setAiFillerProposals: (aiFillerProposals) => set({ aiFillerProposals }),
   addProjectFillerRule: (entry) => {
     const existing = get().projectFillerRules;
-    const dup = existing.find(
-      (r) => r.normalized === entry.normalized && r.scope === entry.scope
-    );
+    const dup = existing.find((r) => r.normalized === entry.normalized && r.scope === entry.scope);
     if (dup) {
       if (entry.note && entry.note !== dup.note) {
         get().updateProjectFillerRule(dup.id, { note: entry.note, enabled: true });
@@ -850,8 +824,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     let updated: CustomFillerEntry | null = null;
     const next = existing.map((r) => {
       if (r.id !== id) return r;
-      const expr =
-        patch.expression !== undefined ? patch.expression.trim() : r.expression;
+      const expr = patch.expression !== undefined ? patch.expression.trim() : r.expression;
       const { normalized, kind } = normalizeCustomExpression(expr);
       if (!normalized) return r;
       updated = {
@@ -879,8 +852,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }));
     bumpAutosave();
   },
-  bumpFillerPrefsVersion: () =>
-    set((s) => ({ fillerPrefsVersion: s.fillerPrefsVersion + 1 })),
+  bumpFillerPrefsVersion: () => set((s) => ({ fillerPrefsVersion: s.fillerPrefsVersion + 1 })),
   dismissReviewCandidates: (keys) => {
     if (keys.length === 0) return;
     const existing = new Set(get().dismissedReviewKeys);
@@ -929,9 +901,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return w;
     });
     if (newlyDeletedIds.length === 0) return 0;
-    const mergedIds = Array.from(
-      new Set([...removedDuplicateWordIds, ...newlyDeletedIds])
-    );
+    const mergedIds = Array.from(new Set([...removedDuplicateWordIds, ...newlyDeletedIds]));
     pushEdit(get, set, {
       words: nextWords,
       removedDuplicateWordIds: mergedIds,
@@ -1010,9 +980,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
     let nextWords =
       activeWordSet.size > 0
-        ? s.words.map((w) =>
-            activeWordSet.has(w.id) && !w.deleted ? { ...w, deleted: true } : w
-          )
+        ? s.words.map((w) => (activeWordSet.has(w.id) && !w.deleted ? { ...w, deleted: true } : w))
         : s.words;
     let manualCuts = s.manualCuts;
     let nextManualCutId = s.nextManualCutId;
@@ -1049,7 +1017,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       words: s.words,
       transcriptLanguage: s.transcriptLanguage,
       projectRules: s.projectFillerRules,
-      untranscribed: withAcousticFillers(s.words, s.duration, s.audioFrames, s.untranscribedCandidates),
+      untranscribed: withAcousticFillers(
+        s.words,
+        s.duration,
+        s.audioFrames,
+        s.untranscribedCandidates
+      ),
       prolongations: s.prolongationCandidates,
       aiProposals: s.aiFillerProposals,
       cuts,
@@ -1100,23 +1073,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       for (const w of nextWords) {
         if (!wordIdsToRestore.has(w.id)) continue;
         if (w.deleted) restoredWordCount++;
-        const shrunk = shrinkManualCuts(
-          manualCuts,
-          w.start,
-          w.end,
-          nextManualCutId
-        );
+        const shrunk = shrinkManualCuts(manualCuts, w.start, w.end, nextManualCutId);
         manualCuts = shrunk.cuts;
         nextManualCutId = shrunk.nextId;
       }
-      nextWords = nextWords.map((w) =>
-        wordIdsToRestore.has(w.id) ? { ...w, deleted: false } : w
-      );
+      nextWords = nextWords.map((w) => (wordIdsToRestore.has(w.id) ? { ...w, deleted: false } : w));
     }
 
-    const nextRecords = s.removedFillerRecords.filter(
-      (r) => !restoredRecordIds.has(r.id)
-    );
+    const nextRecords = s.removedFillerRecords.filter((r) => !restoredRecordIds.has(r.id));
 
     pushEdit(get, set, {
       words: nextWords,
@@ -1134,9 +1098,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   teachFillerCandidate: ({ expression, scope, language, note }) => {
     const s = get();
     const resolvedLang: CustomFillerLanguage =
-      language ??
-      customFillerLanguageForTranscript(s.transcriptLanguage) ??
-      "hinglish";
+      language ?? customFillerLanguageForTranscript(s.transcriptLanguage) ?? "hinglish";
     if (scope === "project") {
       const entry = createCustomFillerEntry({
         expression,
@@ -1192,9 +1154,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   addTranscriptCustomFiller: ({ expression, language }) => {
     const s = get();
     const resolvedLang: CustomFillerLanguage =
-      language ??
-      customFillerLanguageForTranscript(s.transcriptLanguage) ??
-      "hinglish";
+      language ?? customFillerLanguageForTranscript(s.transcriptLanguage) ?? "hinglish";
     const { entry, created } = addCustomFillerWithStatus({
       expression,
       language: resolvedLang,
@@ -1222,11 +1182,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   importWords: (words, speakers) => {
     if (words.length === 0) return;
     const { status } = get();
-    if (
-      status !== "ready" &&
-      status !== "error" &&
-      status !== "transcribing"
-    ) {
+    if (status !== "ready" && status !== "error" && status !== "transcribing") {
       return;
     }
     // Stop Whisper if it was still running.
@@ -1304,10 +1260,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (name && name.trim()) {
         speakers = renameSpeakerEntry(speakers, targetId, name);
       } else if (!speakers.some((sp) => sp.id === targetId)) {
-        speakers = speakersFromWords(
-          s.words,
-          [...speakers, { id: targetId, name: `Speaker ${targetId + 1}` }]
-        );
+        speakers = speakersFromWords(s.words, [
+          ...speakers,
+          { id: targetId, name: `Speaker ${targetId + 1}` },
+        ]);
       }
     }
     const words = reassignWords(s.words, wordIds, targetId);
@@ -1349,13 +1305,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (ids.length === 0) return;
     const { words, removedDuplicateWordIds } = get();
     const idSet = new Set(ids);
-    const filteredRemovedDupIds = removedDuplicateWordIds.filter(
-      (id) => !idSet.has(id)
-    );
+    const filteredRemovedDupIds = removedDuplicateWordIds.filter((id) => !idSet.has(id));
     pushEdit(get, set, {
-      words: words.map((w) =>
-        idSet.has(w.id) && !w.deleted ? { ...w, deleted: true } : w
-      ),
+      words: words.map((w) => (idSet.has(w.id) && !w.deleted ? { ...w, deleted: true } : w)),
       ...(filteredRemovedDupIds.length !== removedDuplicateWordIds.length
         ? { removedDuplicateWordIds: filteredRemovedDupIds }
         : {}),
@@ -1386,12 +1338,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
   restoreRanges: (ranges) => {
     const s = get();
-    const result = restoreRangesResult(
-      s.words,
-      s.manualCuts,
-      ranges,
-      s.nextManualCutId
-    );
+    const result = restoreRangesResult(s.words, s.manualCuts, ranges, s.nextManualCutId);
     if (!result) return;
     pushEdit(get, set, {
       words: result.words,
@@ -1406,10 +1353,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const s = get();
     if (s.selectedClipIndex == null || s.duration <= 0) return false;
     const cuts = getCutRanges(s.words, s.duration, s.manualCuts);
-    const clips = getClipSegments(
-      getKeepRanges(cuts, s.duration),
-      s.sceneBoundaries
-    );
+    const clips = getClipSegments(getKeepRanges(cuts, s.duration), s.sceneBoundaries);
     const clip = clips.find((c) => c.index === s.selectedClipIndex);
     if (!clip || clip.end - clip.start <= 1e-4) return false;
     get().cutRanges([{ start: clip.start, end: clip.end }]);
@@ -1456,24 +1400,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     let manualCuts = s.manualCuts;
     let nextManualCutId = s.nextManualCutId;
     for (const w of restored) {
-      const shrunk = shrinkManualCuts(
-        manualCuts,
-        w.start,
-        w.end,
-        nextManualCutId
-      );
+      const shrunk = shrinkManualCuts(manualCuts, w.start, w.end, nextManualCutId);
       manualCuts = shrunk.cuts;
       nextManualCutId = shrunk.nextId;
     }
 
-    const words = s.words.map((w) =>
-      idSet.has(w.id) ? { ...w, deleted: false } : w
-    );
+    const words = s.words.map((w) => (idSet.has(w.id) ? { ...w, deleted: false } : w));
     // A restored word is no longer a removed duplicate: if it is cut again
     // later by other means it shows as an ordinary deletion.
-    const removedDuplicateWordIds = s.removedDuplicateWordIds.filter(
-      (id) => !idSet.has(id)
-    );
+    const removedDuplicateWordIds = s.removedDuplicateWordIds.filter((id) => !idSet.has(id));
 
     pushEdit(get, set, {
       words,
@@ -1547,9 +1482,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!canSplitAt(t, s.duration, cuts, s.sceneBoundaries)) return false;
     const id = s.nextBoundaryId;
     pushEdit(get, set, {
-      sceneBoundaries: [...s.sceneBoundaries, { id, time: t }].sort(
-        (a, b) => a.time - b.time
-      ),
+      sceneBoundaries: [...s.sceneBoundaries, { id, time: t }].sort((a, b) => a.time - b.time),
       nextBoundaryId: id + 1,
     });
     return true;
@@ -1567,14 +1500,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   trimEdge: (edge, from, to) => {
     const s = get();
-    const result = trimEdgeResult(
-      s.words,
-      s.manualCuts,
-      edge,
-      from,
-      to,
-      s.nextManualCutId
-    );
+    const result = trimEdgeResult(s.words, s.manualCuts, edge, from, to, s.nextManualCutId);
     if (!result) return;
 
     // A split point sitting on the dragged edge *is* that edge — it has to move
@@ -1584,10 +1510,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     // Clip indices shift whenever a trim merges or splits keep ranges, so
     // re-find the clip that owns the moved edge instead of keeping an index.
     const clips = getClipSegments(
-      getKeepRanges(
-        getCutRanges(result.words, s.duration, result.manualCuts),
-        s.duration
-      ),
+      getKeepRanges(getCutRanges(result.words, s.duration, result.manualCuts), s.duration),
       sceneBoundaries
     );
     const owner =
@@ -1664,9 +1587,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     let nextFillerPrefsVersion = fillerPrefsVersion;
     if (prev.addedCustomFiller) {
       if (prev.addedCustomFiller.scope === "project") {
-        nextProjectRules = projectFillerRules.filter(
-          (r) => r.id !== prev.addedCustomFiller!.id
-        );
+        nextProjectRules = projectFillerRules.filter((r) => r.id !== prev.addedCustomFiller!.id);
       } else {
         removeCustomFiller(prev.addedCustomFiller.id);
       }
@@ -1694,9 +1615,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           removedDuplicateWordIds: get().removedDuplicateWordIds,
           speed: get().speed,
           regenerations: get().regenerations,
-          ...(prev.addedCustomFiller
-            ? { addedCustomFiller: prev.addedCustomFiller }
-            : {}),
+          ...(prev.addedCustomFiller ? { addedCustomFiller: prev.addedCustomFiller } : {}),
         },
         ...future,
       ],
@@ -1754,9 +1673,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         removedDuplicateWordIds: get().removedDuplicateWordIds,
         speed: get().speed,
         regenerations: get().regenerations,
-        ...(next.addedCustomFiller
-          ? { addedCustomFiller: next.addedCustomFiller }
-          : {}),
+        ...(next.addedCustomFiller ? { addedCustomFiller: next.addedCustomFiller } : {}),
       }),
       selectedClipIndex: null,
       selectedCutIndex: null,

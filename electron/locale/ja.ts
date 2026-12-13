@@ -42,5 +42,6 @@ export const ja: Record<DesktopMessageKey, string> = {
   updateDetail: "アップデートを適用するには今すぐ再起動してください。",
   download: "ダウンロード",
   updateAvailableMessage: "HotScript {version} が利用可能です。",
-  updateDownloadDetail: "新しいインストーラをダウンロードし、アプリケーションフォルダ内の HotScript を置き換えてください。",
+  updateDownloadDetail:
+    "新しいインストーラをダウンロードし、アプリケーションフォルダ内の HotScript を置き換えてください。",
 };

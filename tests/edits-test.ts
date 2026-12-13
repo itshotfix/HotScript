@@ -27,13 +27,7 @@ function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);
 }
 
-function word(
-  id: number,
-  text: string,
-  start: number,
-  end: number,
-  deleted = false
-): Word {
+function word(id: number, text: string, start: number, end: number, deleted = false): Word {
   return { id, text, start, end, speaker: 0, deleted };
 }
 
@@ -107,11 +101,7 @@ function nearly(a: number, b: number, eps = 1e-3) {
 
 // --- Trim marks fully covered words as deleted ---
 {
-  const words = [
-    word(1, "keep", 0, 1),
-    word(2, "gone", 1.1, 1.9),
-    word(3, "also", 2.0, 2.8),
-  ];
+  const words = [word(1, "keep", 0, 1), word(2, "gone", 1.1, 1.9), word(3, "also", 2.0, 2.8)];
   const result = trimEdgeResult(words, [], "out", 3, 1.0, 1);
   assert(result !== null, "trim ok");
   assert(result!.words[0].deleted === false, "keep stays");
@@ -121,11 +111,7 @@ function nearly(a: number, b: number, eps = 1e-3) {
 
 // --- Expanding trim restores covered deleted words ---
 {
-  const words = [
-    word(1, "a", 0, 1),
-    word(2, "b", 1, 2, true),
-    word(3, "c", 2, 3),
-  ];
+  const words = [word(1, "a", 0, 1), word(2, "b", 1, 2, true), word(3, "c", 2, 3)];
   const manual: ManualCut[] = [{ id: 1, start: 1, end: 2 }];
   const result = trimEdgeResult(words, manual, "in", 2, 1, 10);
   assert(result !== null, "expand ok");
@@ -177,7 +163,10 @@ function nearly(a: number, b: number, eps = 1e-3) {
   const words = [word(1, "a", 0, 4), word(2, "b", 4, 5)];
   let state = { words, manualCuts: [] as ManualCut[], nextCutId: 1 };
   // Shrink 5 -> 4.5 -> 4.2 in steps, the way a drag applies deltas.
-  for (const [from, to] of [[5, 4.5], [4.5, 4.2]] as const) {
+  for (const [from, to] of [
+    [5, 4.5],
+    [4.5, 4.2],
+  ] as const) {
     const r = trimEdgeResult(state.words, state.manualCuts, "out", from, to, state.nextCutId);
     state = { words: r!.words, manualCuts: r!.manualCuts, nextCutId: r!.nextCutId };
   }
@@ -186,7 +175,10 @@ function nearly(a: number, b: number, eps = 1e-3) {
   // Drag back to where it started.
   const back = trimEdgeResult(state.words, state.manualCuts, "out", 4.2, 5, state.nextCutId);
   assert(back!.manualCuts.length === 0, "no leftover cut after returning");
-  assert(back!.words.every((w) => !w.deleted), "no words left deleted");
+  assert(
+    back!.words.every((w) => !w.deleted),
+    "no words left deleted"
+  );
 }
 
 // --- Split, pull the second clip away, then close the gap from the first ---
@@ -235,7 +227,10 @@ function nearly(a: number, b: number, eps = 1e-3) {
   }
   assert(st.manualCuts.length === 0, "gap fully reclaimed");
   assert(nearly(clips[1].start, 10), "clip 2 untouched");
-  assert(st.words.every((w) => !w.deleted), "words restored");
+  assert(
+    st.words.every((w) => !w.deleted),
+    "words restored"
+  );
 }
 
 // --- Boundary carrying keeps a trim reversible ---
@@ -244,7 +239,14 @@ function nearly(a: number, b: number, eps = 1e-3) {
   assert(nearly(carrySceneBoundaries(boundaries, 8, 10)[0].time, 10), "carried along");
   assert(nearly(carrySceneBoundaries(boundaries, 5, 6)[0].time, 8), "unrelated edge");
   assert(
-    carrySceneBoundaries([{ id: 1, time: 8 }, { id: 2, time: 10 }], 8, 10).length === 1,
+    carrySceneBoundaries(
+      [
+        { id: 1, time: 8 },
+        { id: 2, time: 10 },
+      ],
+      8,
+      10
+    ).length === 1,
     "collapsed duplicates"
   );
 }
@@ -313,10 +315,7 @@ function nearly(a: number, b: number, eps = 1e-3) {
   assert(result!.words[1].deleted === false, "gone restored");
   assert(result!.words[2].deleted === false, "also restored");
   assert(result!.manualCuts.length === 0, "manual cut removed");
-  const keeps = getKeepRanges(
-    getCutRanges(result!.words, 4, result!.manualCuts),
-    4
-  );
+  const keeps = getKeepRanges(getCutRanges(result!.words, 4, result!.manualCuts), 4);
   assert(keeps.length === 1, "one continuous keep after restore");
 }
 
@@ -340,11 +339,7 @@ function nearly(a: number, b: number, eps = 1e-3) {
 
 // --- Delete clip then restore that cut brings media back ---
 {
-  const words = [
-    word(1, "a", 0, 2),
-    word(2, "b", 2, 4),
-    word(3, "c", 4, 6),
-  ];
+  const words = [word(1, "a", 0, 2), word(2, "b", 2, 4), word(3, "c", 4, 6)];
   // Simulate deleting the middle clip [2,4) via a manual cut + covered words.
   const cut = trimEdgeResult(words, [], "out", 4, 2, 1);
   assert(cut !== null, "cut middle");
@@ -358,15 +353,19 @@ function nearly(a: number, b: number, eps = 1e-3) {
   assert(restored !== null, "restore middle");
   assert(restored!.words[1].deleted === false, "b back");
   assert(
-    getKeepRanges(getCutRanges(restored!.words, 6, restored!.manualCuts), 6)
-      .length === 1,
+    getKeepRanges(getCutRanges(restored!.words, 6, restored!.manualCuts), 6).length === 1,
     "fully restored keep"
   );
 }
 
 // Silence markers: removed pauses between kept words, none beside a cut word.
 {
-  const ws = [word(1, "a", 0, 1), word(2, "b", 2, 3), word(3, "c", 3.5, 4, true), word(4, "d", 5, 6)];
+  const ws = [
+    word(1, "a", 0, 1),
+    word(2, "b", 2, 3),
+    word(3, "c", 3.5, 4, true),
+    word(4, "d", 5, 6),
+  ];
   const manual: ManualCut[] = [
     { id: 1, start: 1.2, end: 1.8 },
     { id: 2, start: 6.5, end: 7.5 },
@@ -393,7 +392,10 @@ function nearly(a: number, b: number, eps = 1e-3) {
   const parts = splitCutByDuplicates({ start: 3.5, end: 5.5 }, dups);
   assert(parts.length === 3, `three parts (${JSON.stringify(parts)})`);
   assert(!parts[0].duplicate && parts[1].duplicate && !parts[2].duplicate, "red, violet, red");
-  assert(splitCutByDuplicates({ start: 6, end: 7 }, dups).every((p) => !p.duplicate), "no overlap stays red");
+  assert(
+    splitCutByDuplicates({ start: 6, end: 7 }, dups).every((p) => !p.duplicate),
+    "no overlap stays red"
+  );
 }
 
 console.log("edits-test: all passed");

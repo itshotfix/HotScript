@@ -89,9 +89,7 @@ async function main() {
   // terminate()'s own "called FFmpeg.terminate()" message.
   {
     const stub = new StubFFmpeg();
-    const err = await expectRejection(
-      execWithWatchdog(stub.asFFmpeg(), ["-i", "in"], TIMEOUT)
-    );
+    const err = await expectRejection(execWithWatchdog(stub.asFFmpeg(), ["-i", "in"], TIMEOUT));
     assert(stub.lastArgs?.join(" ") === "-i in", "args reach exec unchanged");
     assert(err instanceof Error, "stall rejects with an Error");
     assert(
@@ -123,9 +121,7 @@ async function main() {
     stub.exec = async () => {
       throw boom;
     };
-    const err = await expectRejection(
-      execWithWatchdog(stub.asFFmpeg(), ["-i", "in"], TIMEOUT)
-    );
+    const err = await expectRejection(execWithWatchdog(stub.asFFmpeg(), ["-i", "in"], TIMEOUT));
     assert(err === boom, "a real ffmpeg error is not masked by the watchdog");
     assert(stub.terminated === 0, "a real ffmpeg error does not terminate");
   }

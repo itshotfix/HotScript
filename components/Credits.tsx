@@ -1,9 +1,4 @@
-import {
-  ADAPTATION_CREDIT,
-  UPSTREAM_AUTHOR,
-  UPSTREAM_NAME,
-  UPSTREAM_URL,
-} from "@/lib/brand";
+import { ADAPTATION_CREDIT, UPSTREAM_AUTHOR, UPSTREAM_NAME, UPSTREAM_URL } from "@/lib/brand";
 
 /**
  * Attribution: the original Rescript project first, then this adaptation.

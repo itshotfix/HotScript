@@ -16,10 +16,7 @@ import type { SpeedSettings } from "./speed";
 import type { Regeneration } from "./regenerate";
 import { isTranscriptSource, type TranscriptSource } from "./source";
 import type { TranscriptLanguage } from "./languages";
-import {
-  DEFAULT_TRANSCRIPT_LANGUAGE,
-  isTranscriptLanguage,
-} from "./languages";
+import { DEFAULT_TRANSCRIPT_LANGUAGE, isTranscriptLanguage } from "./languages";
 import type { MediaKind } from "./media";
 import type { UntranscribedSpeechCandidate } from "./disfluencies";
 import type { CustomFillerEntry } from "./customFillers";
@@ -28,13 +25,7 @@ import type { ProlongationCandidate } from "./prolongations";
 import type { WaveformPeaks } from "./waveform";
 import type { AudioFrames } from "./audioGaps";
 import type { FrameRate } from "./exportArgs";
-import type {
-  ManualCut,
-  RemovedFillerRecord,
-  SceneBoundary,
-  SpeakerInfo,
-  Word,
-} from "./types";
+import type { ManualCut, RemovedFillerRecord, SceneBoundary, SpeakerInfo, Word } from "./types";
 
 const DB_NAME = "rescript-projects";
 const DB_VERSION = 3;
@@ -78,10 +69,7 @@ export interface ProjectMeta {
 }
 
 /** Read source from a stored row; older saves used `model`. */
-function projectSource(row: {
-  source?: unknown;
-  model?: unknown;
-}): TranscriptSource {
+function projectSource(row: { source?: unknown; model?: unknown }): TranscriptSource {
   const raw = row.source ?? row.model;
   return isTranscriptSource(raw) ? raw : "base";
 }
@@ -249,24 +237,17 @@ export async function listProjects(): Promise<ProjectMeta[]> {
 export async function getProject(id: string): Promise<ProjectRecord | null> {
   const db = await openDb();
   const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readonly");
-  const row = await idbReq(
-    tx.objectStore(STORE).get(id) as IDBRequest<StoredProject | undefined>
-  );
+  const row = await idbReq(tx.objectStore(STORE).get(id) as IDBRequest<StoredProject | undefined>);
   const stored = row?.media
     ? undefined
-    : await idbReq(
-        tx.objectStore(MEDIA_STORE).get(id) as IDBRequest<StoredMedia | undefined>
-      );
+    : await idbReq(tx.objectStore(MEDIA_STORE).get(id) as IDBRequest<StoredMedia | undefined>);
   const saved = row
-    ? await idbReq(
-        tx.objectStore(ANALYSIS_STORE).get(id) as IDBRequest<StoredAnalysis | undefined>
-      )
+    ? await idbReq(tx.objectStore(ANALYSIS_STORE).get(id) as IDBRequest<StoredAnalysis | undefined>)
     : undefined;
   await txDone(tx);
   const media = row?.media ?? stored?.media;
   if (!row || !media) return null;
-  const analysis =
-    saved?.analysis.version === ANALYSIS_VERSION ? saved.analysis : undefined;
+  const analysis = saved?.analysis.version === ANALYSIS_VERSION ? saved.analysis : undefined;
   return {
     ...row,
     media,
@@ -289,15 +270,13 @@ export async function putProject(input: ProjectWrite): Promise<string> {
   // project), so it is written only when this id has none yet — the first
   // save, or the first save of a row from before the media store existed.
   const mediaSaved =
-    (await idbReq(mediaStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) !==
-    undefined;
+    (await idbReq(mediaStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) !== undefined;
   if (!mediaSaved) mediaStore.put({ id, media: input.media } satisfies StoredMedia);
   // Same for the audio summary (a few MB for an hour of audio): written once,
   // not on every edit.
   if (
     input.analysis &&
-    (await idbReq(analysisStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) ===
-      undefined
+    (await idbReq(analysisStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) === undefined
   ) {
     analysisStore.put({ id, analysis: input.analysis } satisfies StoredAnalysis);
   }
@@ -351,9 +330,7 @@ export async function putProject(input: ProjectWrite): Promise<string> {
   // Prune oldest beyond the cap (never delete the record we just wrote). The
   // updatedAt index yields primary keys oldest-first, so pruning doesn't have to
   // deserialize every stored media blob the way getAll() would.
-  const keys = await idbReq(
-    store.index("updatedAt").getAllKeys() as IDBRequest<IDBValidKey[]>
-  );
+  const keys = await idbReq(store.index("updatedAt").getAllKeys() as IDBRequest<IDBValidKey[]>);
   let excess = keys.length - MAX_PROJECTS;
   for (const key of keys) {
     if (excess <= 0) break;

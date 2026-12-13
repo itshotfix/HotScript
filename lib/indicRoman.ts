@@ -98,12 +98,7 @@ const NUKTA_CONSONANTS: Readonly<Record<string, string>> = {
   "\u092F": "y", // य़
 };
 
-const DRAVIDIAN_SCRIPTS = new Set<IndicScript>([
-  "Telugu",
-  "Tamil",
-  "Kannada",
-  "Malayalam",
-]);
+const DRAVIDIAN_SCRIPTS = new Set<IndicScript>(["Telugu", "Tamil", "Kannada", "Malayalam"]);
 
 function isNasalLabial(nextConsonant: string | undefined): boolean {
   return (

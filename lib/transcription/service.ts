@@ -3,11 +3,7 @@ import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {
-  requiresIndicEngine,
-  TRANSCRIPT_LANGUAGES,
-  type TranscriptLanguage,
-} from "../languages";
+import { requiresIndicEngine, TRANSCRIPT_LANGUAGES, type TranscriptLanguage } from "../languages";
 import {
   createPythonWhisperAdapter,
   PythonTranscriptionProcessError,
@@ -63,33 +59,21 @@ export class LocalRuntimeUnavailableError extends Error {
 
 export function getDiagnosticLogPath(): string {
   const pEnv = createHostPlatformEnv();
-  return path.join(
-    getHotScriptCacheDir(pEnv),
-    "logs",
-    "transcription-diagnostics.log"
-  );
+  return path.join(getHotScriptCacheDir(pEnv), "logs", "transcription-diagnostics.log");
 }
 
 /**
  * Persist technical error details and tracebacks to a local developer log
  * without surfacing stack traces or internal backend details to the normal UI.
  */
-export function logTranscriptionDiagnostic(
-  context: string,
-  err: unknown
-): void {
-  const detail =
-    err instanceof Error ? err.stack || err.message : String(err);
+export function logTranscriptionDiagnostic(context: string, err: unknown): void {
+  const detail = err instanceof Error ? err.stack || err.message : String(err);
   const stamp = new Date().toISOString();
   console.error(`[HotScript:${context}]`, detail);
   try {
     const logPath = getDiagnosticLogPath();
     mkdirSync(path.dirname(logPath), { recursive: true });
-    appendFileSync(
-      logPath,
-      `[${stamp}] [${context}]\n${detail}\n---\n`,
-      "utf8"
-    );
+    appendFileSync(logPath, `[${stamp}] [${context}]\n${detail}\n---\n`, "utf8");
   } catch {
     // Best-effort local log write.
   }
@@ -105,9 +89,7 @@ export function extractDependencyVersions(
   diagnostics: RuntimeDiagnostics
 ): DependencyVersionsSnapshot {
   const active = diagnostics.checkedCandidates.find(
-    (c) =>
-      c.kind === "python" &&
-      (c.path === diagnostics.activeExecutable || c.usable)
+    (c) => c.kind === "python" && (c.path === diagnostics.activeExecutable || c.usable)
   );
   return {
     python: active?.version ?? null,
@@ -129,12 +111,9 @@ export function recordTranscriptionFailure(params: {
   }>;
 }): TranscriptionFailureReport {
   const diag = params.diagnostics ?? resolveLocalTranscriptionRuntime();
-  const rawMessage =
-    params.err instanceof Error ? params.err.message : String(params.err);
+  const rawMessage = params.err instanceof Error ? params.err.message : String(params.err);
   const pythonExitCode =
-    params.err instanceof PythonTranscriptionProcessError
-      ? params.err.exitCode
-      : null;
+    params.err instanceof PythonTranscriptionProcessError ? params.err.exitCode : null;
   const report: TranscriptionFailureReport = {
     errorId: createErrorId(),
     timestamp: new Date().toISOString(),
@@ -245,9 +224,7 @@ let repairInFlight: Promise<RuntimeDiagnostics> | null = null;
  * Only one repair runs at a time: two pip installs into the same venv would
  * corrupt it, so a second call while one is running gets the same result.
  */
-export function repairManagedRuntime(
-  targetPythonPath?: string
-): Promise<RuntimeDiagnostics> {
+export function repairManagedRuntime(targetPythonPath?: string): Promise<RuntimeDiagnostics> {
   if (!repairInFlight) {
     repairInFlight = runRepair(targetPythonPath).finally(() => {
       repairInFlight = null;
@@ -262,9 +239,7 @@ async function runRepair(targetPythonPath?: string): Promise<RuntimeDiagnostics>
   const pyExe =
     targetPythonPath && existsSync(targetPythonPath)
       ? targetPythonPath
-      : venvPythonCandidates(managedVenv, pEnv.platform).find((p) =>
-          existsSync(p)
-        );
+      : venvPythonCandidates(managedVenv, pEnv.platform).find((p) => existsSync(p));
   const scriptsDir = getTranscriptionScriptsDir(pEnv);
   const reqFile = path.join(scriptsDir, "requirements-transcription.txt");
   const setupScript = path.join(scriptsDir, "setup-transcription.mjs");
@@ -276,9 +251,7 @@ async function runRepair(targetPythonPath?: string): Promise<RuntimeDiagnostics>
     const setupRes = await runProcess(process.execPath, [setupScript], {
       cwd: scriptsDir,
       timeoutMs: 300_000,
-      env: process.versions.electron
-        ? { ...process.env, ELECTRON_RUN_AS_NODE: "1" }
-        : undefined,
+      env: process.versions.electron ? { ...process.env, ELECTRON_RUN_AS_NODE: "1" } : undefined,
     });
     if (setupRes.error || setupRes.status !== 0) {
       const msg =
@@ -308,23 +281,13 @@ async function runRepair(targetPythonPath?: string): Promise<RuntimeDiagnostics>
 
     const pipArgs = existsSync(reqFile)
       ? ["-m", "pip", "install", "--force-reinstall", "-r", reqFile]
-      : [
-          "-m",
-          "pip",
-          "install",
-          "--force-reinstall",
-          "faster-whisper>=1.2.1",
-          "av==18.1.0",
-        ];
+      : ["-m", "pip", "install", "--force-reinstall", "faster-whisper>=1.2.1", "av==18.1.0"];
     const installRes = await runProcess(pyExe, pipArgs, {
       timeoutMs: 300_000,
     });
     if (installRes.error || installRes.status !== 0) {
       const msg =
-        installRes.stderr ||
-        installRes.stdout ||
-        installRes.error?.message ||
-        "pip repair failed.";
+        installRes.stderr || installRes.stdout || installRes.error?.message || "pip repair failed.";
       logTranscriptionDiagnostic("repairManagedRuntime:pip", msg);
       throw new Error(msg.slice(-4000));
     }

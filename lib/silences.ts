@@ -24,10 +24,7 @@ export const SILENCE_PAD = 0.05;
  * the word's midpoint (see lib/audioGaps). A cut that reaches a word's
  * midpoint holds that word.
  */
-export function findSilenceCuts(
-  words: Word[],
-  manualCuts: ManualCut[]
-): TimeRange[] {
+export function findSilenceCuts(words: Word[], manualCuts: ManualCut[]): TimeRange[] {
   return manualCuts
     .filter(
       (c) =>
@@ -105,10 +102,7 @@ export function findSilenceRanges(
   const out: TimeRange[] = [];
   for (const gap of gaps) {
     if (gap.end - gap.start < minDuration - 1e-4) continue;
-    for (const part of subtractCuts(
-      { start: gap.start, end: gap.end },
-      cuts
-    )) {
+    for (const part of subtractCuts({ start: gap.start, end: gap.end }, cuts)) {
       if (part.end - part.start < minDuration - 1e-4) continue;
       // Only pad edges that still sit against speech (not against a prior cut).
       const padStart = gap.padStart && Math.abs(part.start - gap.start) < 1e-4;

@@ -48,7 +48,8 @@ export const ko: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "편집에는 SharedArrayBuffer가 필요하며, 페이지가 교차 출처 격리 상태여야 합니다. HTTPS에서 최신 Chrome, Edge, Safari 또는 Firefox를 사용해 보세요.",
   "upload.unsupportedSimd": "이 기기에서는 편집기를 실행할 수 없습니다",
-  "upload.unsupportedSimdHelp": "편집에는 WebAssembly SIMD가 필요하지만 이 프로세서는 지원을 보고하지 않습니다. Windows on Arm PC에서는 HotScript를 최신 버전으로 업데이트하세요. 현재 설치 프로그램에는 에뮬레이션으로 실행되지 않는 네이티브 Arm64 빌드가 포함되어 있습니다.",
+  "upload.unsupportedSimdHelp":
+    "편집에는 WebAssembly SIMD가 필요하지만 이 프로세서는 지원을 보고하지 않습니다. Windows on Arm PC에서는 HotScript를 최신 버전으로 업데이트하세요. 현재 설치 프로그램에는 에뮬레이션으로 실행되지 않는 네이티브 Arm64 빌드가 포함되어 있습니다.",
   "upload.compatibilityNotice":
     "호환 모드: 교차 출처 격리(SharedArrayBuffer)를 사용할 수 없어 브라우저 오디오 추출과 전사가 단일 스레드로 실행되며 시간이 더 걸릴 수 있습니다.",
   "upload.transcribeTitle": "자막 만들기",
@@ -72,10 +73,13 @@ export const ko: Record<MessageKey, string> = {
   "regen.fitTooLong": "이 자리에 비해 너무 깁니다. 문장을 줄이거나 단어를 더 선택하세요.",
   "regen.restore": "원본 복원",
   "regen.consent": "본인 녹음이거나 화자의 동의가 있을 때만 사용하세요.",
-  "regen.notInstalled": "음성 엔진이 설치되지 않았습니다. HotScript 폴더에서 {command} 를 실행한 뒤 다시 시도하세요.",
+  "regen.notInstalled":
+    "음성 엔진이 설치되지 않았습니다. HotScript 폴더에서 {command} 를 실행한 뒤 다시 시도하세요.",
   "regen.install": "음성 엔진 설치",
-  "regen.installing": "음성 엔진을 설치하는 중입니다. 약 4GB를 내려받으며 10~30분 걸릴 수 있습니다. 편집은 계속할 수 있습니다.",
-  "regen.installNote": "설치 시 약 4GB를 한 번 내려받으며, 이 컴퓨터에 uv 또는 Python 3.11이 필요합니다.",
+  "regen.installing":
+    "음성 엔진을 설치하는 중입니다. 약 4GB를 내려받으며 10~30분 걸릴 수 있습니다. 편집은 계속할 수 있습니다.",
+  "regen.installNote":
+    "설치 시 약 4GB를 한 번 내려받으며, 이 컴퓨터에 uv 또는 Python 3.11이 필요합니다.",
   "regen.installFailed": "설치 실패:",
   "regen.problemDeleted": "잘리지 않은 단어만 선택하세요.",
   "regen.problemSpeakers": "한 화자의 단어만 선택하세요.",
@@ -85,7 +89,8 @@ export const ko: Record<MessageKey, string> = {
   "regen.changed": "생성하는 동안 대본이 변경되었습니다. 다시 시도하세요.",
   "regen.failed": "이 문장을 생성할 수 없습니다.",
   "settings.followInstagram": "Instagram 팔로우",
-  "duplicates.betaNote": "중복 테이크는 베타 기능입니다. 언어에 따라 결과가 다를 수 있으니 내보내기 전에 각 컷을 확인하세요.",
+  "duplicates.betaNote":
+    "중복 테이크는 베타 기능입니다. 언어에 따라 결과가 다를 수 있으니 내보내기 전에 각 컷을 확인하세요.",
   "upload.heroText":
     "기기에서 바로 받아쓰고, 군말·무음·다시 찍은 부분을 지운 뒤 최종 편집본을 내보내세요.",
   "editor.chooseTranscript": "먼저 소스 메뉴에서 자막 파일을 선택하세요.",
@@ -100,7 +105,8 @@ export const ko: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count}개 단어",
   "transcript.replaceConfirm": "현재 자막을 이 파일로 바꿀까요?",
   "transcript.invalidFile": "SRT, VTT 또는 JSON 자막 파일을 선택하세요.",
-  "transcript.noSpeech": "음성이 감지되지 않았습니다. 파일에 오디오가 있는지 확인하거나 자막을 가져오세요.",
+  "transcript.noSpeech":
+    "음성이 감지되지 않았습니다. 파일에 오디오가 있는지 확인하거나 자막을 가져오세요.",
   "transcript.cut": "컷",
   "transcript.follow": "재생 위치 따라가기",
   "transcript.hideDeleted": "삭제된 단어 숨기기",
@@ -111,7 +117,8 @@ export const ko: Record<MessageKey, string> = {
   "transcript.joinClips": "클립 합치기",
   "transcript.hesitation": "머뭇거림 감지됨(자막 없음) — 필러 단어 제거로 컷",
   "transcript.textLabel": "자막 텍스트",
-  "transcript.textHint": "화살표 키로 단어 사이를 이동하며 재생 위치도 옮겨집니다. Shift와 화살표 키로 선택합니다. Backspace 또는 Delete로 단어를 컷하고, Enter로 수정하며, Space로 재생/일시정지하고, 실행 취소로 컷을 되돌립니다.",
+  "transcript.textHint":
+    "화살표 키로 단어 사이를 이동하며 재생 위치도 옮겨집니다. Shift와 화살표 키로 선택합니다. Backspace 또는 Delete로 단어를 컷하고, Enter로 수정하며, Space로 재생/일시정지하고, 실행 취소로 컷을 되돌립니다.",
   "transcript.textHesitation": "[머뭇거림]",
   "transcript.textCut": "컷: {text}",
   "transcript.textNothingToCut": "컷할 항목이 없습니다",
@@ -119,7 +126,7 @@ export const ko: Record<MessageKey, string> = {
   "transcript.textRedo": "다시 실행",
   "tools.bulk": "자막 일괄 정리",
   "tools.removeFillers": "필러 단어 제거",
-  "tools.removeFillersTitle": "동영상에서 필러 단어(\"음\", \"어\", \"...\" 등)를 컷",
+  "tools.removeFillersTitle": '동영상에서 필러 단어("음", "어", "..." 등)를 컷',
   "tools.restoreFillers": "필러 단어 복원",
   "tools.restoreFillersTitle": "컷한 모든 필러 단어를 되돌리기",
   "tools.reviewFillers": "잠재적 추임새 검토",
@@ -140,7 +147,8 @@ export const ko: Record<MessageKey, string> = {
   "timeline.speedCustom": "사용자 지정 속도",
   "timeline.speedApplyAll": "모든 클립에 적용",
   "timeline.maintainPitch": "오디오 피치 유지",
-  "export.speedTimelineNote": "클립 속도는 동영상, 오디오, 자막 내보내기에 적용됩니다. 타임라인 내보내기는 원래 속도를 유지합니다.",
+  "export.speedTimelineNote":
+    "클립 속도는 동영상, 오디오, 자막 내보내기에 적용됩니다. 타임라인 내보내기는 원래 속도를 유지합니다.",
   "timeline.split": "분할",
   "timeline.splitTitle": "재생 위치에서 클립 분할(S)",
   "timeline.splitDisabled": "분할하려면 재생 위치를 유지할 구간으로 옮기세요",
@@ -156,7 +164,8 @@ export const ko: Record<MessageKey, string> = {
   "timeline.joinClips": "이 클립들 합치기(분할 제거)",
   "timeline.trimStart": "클립 시작 자르기",
   "timeline.trimEnd": "클립 끝 자르기",
-  "timeline.hesitationAdjust": "… 머뭇거림 감지됨 — 가장자리를 드래그해 조정하거나 필러 단어 제거로 컷",
+  "timeline.hesitationAdjust":
+    "… 머뭇거림 감지됨 — 가장자리를 드래그해 조정하거나 필러 단어 제거로 컷",
   "timeline.hesitationCut": "… 머뭇거림 감지됨 — 필러 단어 제거로 컷",
   "timeline.dragTiming": "{word} — 가장자리를 드래그해 타이밍 조정",
   "timeline.scrollZoom": "스크롤하여 확대 / 축소",
@@ -175,7 +184,7 @@ export const ko: Record<MessageKey, string> = {
   "speaker.button": "화자",
   "speaker.search": "검색 또는 만들기…",
   "speaker.defaultName": "화자 {number}",
-  "speaker.create": "\"{name}\" 만들기",
+  "speaker.create": '"{name}" 만들기',
   "export.title": "내보내기",
   "export.type": "내보내기 유형",
   "export.video": "동영상",
@@ -221,7 +230,8 @@ export const ko: Record<MessageKey, string> = {
   "export.downloadFormat": ".{format} 다운로드",
   "export.exportFormat": "{format} 내보내기",
   "export.timeline": "타임라인",
-  "export.timelineTitle": "NLE / DAW 시퀀스 내보내기 (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "NLE / DAW 시퀀스 내보내기 (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "형식",
   "export.frameRate": "프레임 레이트",
   "export.timelineHelp":
@@ -231,8 +241,7 @@ export const ko: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML (xmeml).",
   "export.timelineHelpResolve": "DaVinci Resolve XML (xmeml).",
   "export.timelineHelpReaper": "Reaper 프로젝트 (.rpp).",
-  "export.timelineHelpSamplitude":
-    "Samplitude EDL (.edl) — Reaper에서도 바로 열립니다.",
+  "export.timelineHelpSamplitude": "Samplitude EDL (.edl) — Reaper에서도 바로 열립니다.",
   "export.timelineHelpBlender":
     "Blender 동영상 편집 프로젝트 (.blend, Blender 5.2 이상) — 원본 미디어와 같은 폴더에 저장하세요.",
   "export.aafOverCap":
@@ -272,10 +281,14 @@ export const ko: Record<MessageKey, string> = {
   "progress.speakers": "화자 식별 중…",
   "error.selectModel": "자막을 만들 음성 모델을 선택하세요.",
   "error.workerCrashed": "자막 생성 워커가 충돌했습니다.",
-  "error.mediaEngineNetwork": "미디어 엔진을 불러오지 못했습니다 — 연결이 끊겼습니다. 인터넷을 확인한 뒤 다시 시도하세요.",
-  "error.mediaEngineStalled": "미디어 엔진이 응답하지 않아 다시 시작했습니다. 다른 앱과 탭을 닫아 메모리를 확보한 뒤 다시 시도하세요.",
-  "error.mediaEngineNotReady": "미디어 엔진이 아직 준비되지 않았습니다 — 페이지를 새로 고친 뒤 다시 시도하세요.",
-  "error.simdUnsupported": "이 프로세서는 미디어 엔진에 필요한 WebAssembly SIMD를 지원하지 않습니다. Windows on Arm PC에서는 HotScript를 최신 버전으로 업데이트하세요. 현재 설치 프로그램에는 에뮬레이션으로 실행되지 않는 네이티브 Arm64 빌드가 포함되어 있습니다.",
+  "error.mediaEngineNetwork":
+    "미디어 엔진을 불러오지 못했습니다 — 연결이 끊겼습니다. 인터넷을 확인한 뒤 다시 시도하세요.",
+  "error.mediaEngineStalled":
+    "미디어 엔진이 응답하지 않아 다시 시작했습니다. 다른 앱과 탭을 닫아 메모리를 확보한 뒤 다시 시도하세요.",
+  "error.mediaEngineNotReady":
+    "미디어 엔진이 아직 준비되지 않았습니다 — 페이지를 새로 고친 뒤 다시 시도하세요.",
+  "error.simdUnsupported":
+    "이 프로세서는 미디어 엔진에 필요한 WebAssembly SIMD를 지원하지 않습니다. Windows on Arm PC에서는 HotScript를 최신 버전으로 업데이트하세요. 현재 설치 프로그램에는 에뮬레이션으로 실행되지 않는 네이티브 Arm64 빌드가 포함되어 있습니다.",
   "error.processFile": "이 파일을 처리하지 못했습니다.",
   "error.extractAudio": "이 파일에서 오디오를 추출할 수 없습니다.",
   "error.nothingToExport": "모든 내용이 삭제되었습니다 — 내보낼 항목이 없습니다.",
@@ -299,6 +312,7 @@ export const ko: Record<MessageKey, string> = {
   "error.clearRecent": "최근 프로젝트를 지울 수 없습니다.",
   "error.modelDownload":
     "음성 모델 다운로드를 완료하지 못했습니다 — 연결이 끊겼습니다. 인터넷을 확인한 뒤 다시 시도하세요. 완료된 부분은 유지됩니다.",
-  "error.gpuReset": "GPU가 재설정되어 자막 생성이 중단되었습니다(화면 잠금 후 자주 발생). 다시 시도하세요.",
+  "error.gpuReset":
+    "GPU가 재설정되어 자막 생성이 중단되었습니다(화면 잠금 후 자주 발생). 다시 시도하세요.",
   "confirm.clearRecent": "최근 프로젝트를 모두 제거할까요? 저장된 편집 내용도 삭제됩니다.",
 };

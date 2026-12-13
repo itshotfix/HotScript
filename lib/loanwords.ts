@@ -484,26 +484,87 @@ const HALANT = "्";
 const NUKTA = "़";
 
 const VOWELS: Record<string, string> = {
-  "अ": "a", "आ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u", "ऋ": "ri",
-  "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऑ": "o", "ऍ": "e",
+  अ: "a",
+  आ: "a",
+  इ: "i",
+  ई: "i",
+  उ: "u",
+  ऊ: "u",
+  ऋ: "ri",
+  ए: "e",
+  ऐ: "ai",
+  ओ: "o",
+  औ: "au",
+  ऑ: "o",
+  ऍ: "e",
 };
 const MATRAS: Record<string, string> = {
-  "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "ृ": "ri",
-  "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o", "ॅ": "e",
+  "ा": "a",
+  "ि": "i",
+  "ी": "i",
+  "ु": "u",
+  "ू": "u",
+  "ृ": "ri",
+  "े": "e",
+  "ै": "ai",
+  "ो": "o",
+  "ौ": "au",
+  "ॉ": "o",
+  "ॅ": "e",
 };
 /** Retroflex stops get capitals so "डे" (day) and "दे" (give) stay apart. */
 const CONSONANTS: Record<string, string> = {
-  "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n",
-  "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n",
-  "ट": "T", "ठ": "Th", "ड": "D", "ढ": "Dh", "ण": "N",
-  "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
-  "प": "p", "फ": "f", "ब": "b", "भ": "bh", "म": "m",
-  "य": "y", "र": "r", "ल": "l", "व": "v",
-  "श": "sh", "ष": "sh", "स": "s", "ह": "h",
-  "क़": "k", "ख़": "kh", "ग़": "g", "ज़": "j", "ड़": "R", "ढ़": "Rh", "फ़": "f", "य़": "y",
+  क: "k",
+  ख: "kh",
+  ग: "g",
+  घ: "gh",
+  ङ: "n",
+  च: "ch",
+  छ: "chh",
+  ज: "j",
+  झ: "jh",
+  ञ: "n",
+  ट: "T",
+  ठ: "Th",
+  ड: "D",
+  ढ: "Dh",
+  ण: "N",
+  त: "t",
+  थ: "th",
+  द: "d",
+  ध: "dh",
+  न: "n",
+  प: "p",
+  फ: "f",
+  ब: "b",
+  भ: "bh",
+  म: "m",
+  य: "y",
+  र: "r",
+  ल: "l",
+  व: "v",
+  श: "sh",
+  ष: "sh",
+  स: "s",
+  ह: "h",
+  क़: "k",
+  ख़: "kh",
+  ग़: "g",
+  ज़: "j",
+  ड़: "R",
+  ढ़: "Rh",
+  फ़: "f",
+  य़: "y",
 };
 const NUKTA_FORMS: Record<string, string> = {
-  "क": "k", "ख": "kh", "ग": "g", "ज": "j", "ड": "R", "ढ": "Rh", "फ": "f", "य": "y",
+  क: "k",
+  ख: "kh",
+  ग: "g",
+  ज: "j",
+  ड: "R",
+  ढ: "Rh",
+  फ: "f",
+  य: "y",
 };
 
 /**
@@ -562,9 +623,7 @@ function parseLoanwords(): { byKey: Map<string, Loanword>; byEnglish: Map<string
 const { byKey: LOANWORDS, byEnglish: ENGLISH_TO_DEVANAGARI } = parseLoanwords();
 
 export const HINDI_PROTECTED: ReadonlySet<string> = new Set(
-  HINDI_PROTECTED_SOURCE.split(/\s+/)
-    .filter(Boolean)
-    .map(devanagariKey)
+  HINDI_PROTECTED_SOURCE.split(/\s+/).filter(Boolean).map(devanagariKey)
 );
 
 /** Loanword list entries, for tests. */
@@ -645,10 +704,44 @@ function devanagariSkeleton(word: string): string {
 
 /** Latin words that look English but are common Roman Hindi. */
 const ROMAN_HINDI = new Set([
-  "aaj", "abhi", "accha", "achha", "apne", "aur", "bahut", "bilkul", "dekho", "dosto",
-  "hain", "hamara", "karenge", "karna", "karne", "kiya", "kuch", "lekin", "matlab",
-  "mein", "nahi", "nahin", "phir", "raha", "rahe", "rahi", "samajh", "shayad", "toh",
-  "wala", "wale", "wali", "yaar", "zaroor", "kyunki", "kaise", "banane", "chalo",
+  "aaj",
+  "abhi",
+  "accha",
+  "achha",
+  "apne",
+  "aur",
+  "bahut",
+  "bilkul",
+  "dekho",
+  "dosto",
+  "hain",
+  "hamara",
+  "karenge",
+  "karna",
+  "karne",
+  "kiya",
+  "kuch",
+  "lekin",
+  "matlab",
+  "mein",
+  "nahi",
+  "nahin",
+  "phir",
+  "raha",
+  "rahe",
+  "rahi",
+  "samajh",
+  "shayad",
+  "toh",
+  "wala",
+  "wale",
+  "wali",
+  "yaar",
+  "zaroor",
+  "kyunki",
+  "kaise",
+  "banane",
+  "chalo",
 ]);
 
 const MIN_SKELETON = 4;
@@ -703,7 +796,10 @@ export interface LatinScriptChange {
  * Devanagari form in `altText`. A word that already has an `altText` (it was
  * switched before, automatically or by the user) is left alone.
  */
-export function applyLatinForEnglish(words: Word[]): { words: Word[]; changes: LatinScriptChange[] } {
+export function applyLatinForEnglish(words: Word[]): {
+  words: Word[];
+  changes: LatinScriptChange[];
+} {
   if (!words.some((w) => DEVANAGARI_RE.test(w.text))) return { words, changes: [] };
   const parts = words.map((w) => splitWordPunctuation(w.text));
   const vocab = latinVocabulary(parts.map((p) => p.core));
@@ -736,31 +832,112 @@ export function applyLatinForEnglish(words: Word[]): { words: Word[]; changes: L
 
 /** Readable Hinglish spellings for the commonest words. */
 const COMMON_ROMAN: Record<string, string> = {
-  "है": "hai", "हैं": "hain", "में": "mein", "मैं": "main", "नहीं": "nahi", "हूँ": "hoon",
-  "हूं": "hoon", "क्या": "kya", "यह": "yeh", "वह": "woh", "ये": "ye", "वो": "wo",
-  "और": "aur", "भी": "bhi", "तो": "toh", "को": "ko", "की": "ki", "का": "ka", "के": "ke",
-  "से": "se", "पर": "par", "कि": "ki", "हाँ": "haan", "हां": "haan", "आप": "aap",
-  "अच्छा": "accha", "क्यों": "kyun", "क्योंकि": "kyunki", "कैसे": "kaise",
+  है: "hai",
+  हैं: "hain",
+  में: "mein",
+  मैं: "main",
+  नहीं: "nahi",
+  हूँ: "hoon",
+  हूं: "hoon",
+  क्या: "kya",
+  यह: "yeh",
+  वह: "woh",
+  ये: "ye",
+  वो: "wo",
+  और: "aur",
+  भी: "bhi",
+  तो: "toh",
+  को: "ko",
+  की: "ki",
+  का: "ka",
+  के: "ke",
+  से: "se",
+  पर: "par",
+  कि: "ki",
+  हाँ: "haan",
+  हां: "haan",
+  आप: "aap",
+  अच्छा: "accha",
+  क्यों: "kyun",
+  क्योंकि: "kyunki",
+  कैसे: "kaise",
 };
 
 const ROMAN_TO_COMMON = new Map(Object.entries(COMMON_ROMAN).map(([dev, roman]) => [roman, dev]));
 
 const ROMAN_VOWEL: Record<string, string> = {
-  "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri",
-  "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऑ": "o", "ऍ": "e",
+  अ: "a",
+  आ: "aa",
+  इ: "i",
+  ई: "ee",
+  उ: "u",
+  ऊ: "oo",
+  ऋ: "ri",
+  ए: "e",
+  ऐ: "ai",
+  ओ: "o",
+  औ: "au",
+  ऑ: "o",
+  ऍ: "e",
 };
 const ROMAN_MATRA: Record<string, string> = {
-  "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "ृ": "ri",
-  "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o", "ॅ": "e",
+  "ा": "a",
+  "ि": "i",
+  "ी": "i",
+  "ु": "u",
+  "ू": "u",
+  "ृ": "ri",
+  "े": "e",
+  "ै": "ai",
+  "ो": "o",
+  "ौ": "au",
+  "ॉ": "o",
+  "ॅ": "e",
 };
 const ROMAN_CONSONANT: Record<string, string> = {
-  "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j",
-  "झ": "jh", "ञ": "n", "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t",
-  "थ": "th", "द": "d", "ध": "dh", "न": "n", "प": "p", "फ": "ph", "ब": "b", "भ": "bh",
-  "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h",
+  क: "k",
+  ख: "kh",
+  ग: "g",
+  घ: "gh",
+  ङ: "n",
+  च: "ch",
+  छ: "chh",
+  ज: "j",
+  झ: "jh",
+  ञ: "n",
+  ट: "t",
+  ठ: "th",
+  ड: "d",
+  ढ: "dh",
+  ण: "n",
+  त: "t",
+  थ: "th",
+  द: "d",
+  ध: "dh",
+  न: "n",
+  प: "p",
+  फ: "ph",
+  ब: "b",
+  भ: "bh",
+  म: "m",
+  य: "y",
+  र: "r",
+  ल: "l",
+  व: "v",
+  श: "sh",
+  ष: "sh",
+  स: "s",
+  ह: "h",
 };
 const ROMAN_NUKTA: Record<string, string> = {
-  "क": "q", "ख": "kh", "ग": "gh", "ज": "z", "ड": "d", "ढ": "dh", "फ": "f", "य": "y",
+  क: "q",
+  ख: "kh",
+  ग: "gh",
+  ज: "z",
+  ड: "d",
+  ढ: "dh",
+  फ: "f",
+  य: "y",
 };
 
 /**
@@ -819,7 +996,12 @@ export function romanizeDevanagari(core: string): string {
     const last = k === units.length - 1;
     const drop =
       (last && units.length > 1) ||
-      (k > 0 && !last && !u.nasal && resolved[k + 1] !== "" && units[k + 1].cons !== "" && units[k - 1].vowel !== "");
+      (k > 0 &&
+        !last &&
+        !u.nasal &&
+        resolved[k + 1] !== "" &&
+        units[k + 1].cons !== "" &&
+        units[k - 1].vowel !== "");
     resolved[k] = drop ? "" : "a";
   }
   let out = "";
@@ -832,16 +1014,50 @@ export function romanizeDevanagari(core: string): string {
 }
 
 const LATIN_TO_DEV_CONS: Array<[string, string]> = [
-  ["chh", "छ"], ["kh", "ख"], ["gh", "घ"], ["ch", "च"], ["jh", "झ"], ["th", "थ"], ["dh", "ध"],
-  ["ph", "फ"], ["bh", "भ"], ["sh", "श"], ["k", "क"], ["g", "ग"], ["j", "ज"], ["t", "ट"],
-  ["d", "ड"], ["n", "न"], ["p", "प"], ["f", "फ़"], ["b", "ब"], ["m", "म"], ["y", "य"],
-  ["r", "र"], ["l", "ल"], ["v", "व"], ["w", "व"], ["s", "स"], ["h", "ह"], ["z", "ज़"],
-  ["q", "क"], ["c", "क"], ["x", "क्स"],
+  ["chh", "छ"],
+  ["kh", "ख"],
+  ["gh", "घ"],
+  ["ch", "च"],
+  ["jh", "झ"],
+  ["th", "थ"],
+  ["dh", "ध"],
+  ["ph", "फ"],
+  ["bh", "भ"],
+  ["sh", "श"],
+  ["k", "क"],
+  ["g", "ग"],
+  ["j", "ज"],
+  ["t", "ट"],
+  ["d", "ड"],
+  ["n", "न"],
+  ["p", "प"],
+  ["f", "फ़"],
+  ["b", "ब"],
+  ["m", "म"],
+  ["y", "य"],
+  ["r", "र"],
+  ["l", "ल"],
+  ["v", "व"],
+  ["w", "व"],
+  ["s", "स"],
+  ["h", "ह"],
+  ["z", "ज़"],
+  ["q", "क"],
+  ["c", "क"],
+  ["x", "क्स"],
 ];
 const LATIN_TO_DEV_VOWEL: Array<[string, string, string]> = [
   // [latin, independent, matra]
-  ["aa", "आ", "ा"], ["ee", "ई", "ी"], ["oo", "ऊ", "ू"], ["ai", "ऐ", "ै"], ["au", "औ", "ौ"],
-  ["a", "अ", ""], ["i", "इ", "ि"], ["u", "उ", "ु"], ["e", "ए", "े"], ["o", "ओ", "ो"],
+  ["aa", "आ", "ा"],
+  ["ee", "ई", "ी"],
+  ["oo", "ऊ", "ू"],
+  ["ai", "ऐ", "ै"],
+  ["au", "औ", "ौ"],
+  ["a", "अ", ""],
+  ["i", "इ", "ि"],
+  ["u", "उ", "ु"],
+  ["e", "ए", "े"],
+  ["o", "ओ", "ो"],
 ];
 
 /**

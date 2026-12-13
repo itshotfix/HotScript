@@ -48,7 +48,8 @@ export const de: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "Die Bearbeitung benötigt SharedArrayBuffer, dafür muss die Seite Cross-Origin-isoliert sein. Probiere eine aktuelle Version von Chrome, Edge, Safari oder Firefox über HTTPS.",
   "upload.unsupportedSimd": "Dieses Gerät kann den Editor nicht ausführen",
-  "upload.unsupportedSimdHelp": "Zum Bearbeiten wird WebAssembly SIMD benötigt, das dieser Prozessor nicht meldet. Aktualisiere auf einem Windows-on-Arm-PC auf die neueste HotScript-Version — aktuelle Installer enthalten einen nativen Arm64-Build, der nicht emuliert läuft.",
+  "upload.unsupportedSimdHelp":
+    "Zum Bearbeiten wird WebAssembly SIMD benötigt, das dieser Prozessor nicht meldet. Aktualisiere auf einem Windows-on-Arm-PC auf die neueste HotScript-Version — aktuelle Installer enthalten einen nativen Arm64-Build, der nicht emuliert läuft.",
   "upload.compatibilityNotice":
     "Kompatibilitätsmodus: Cross-Origin-Isolierung (SharedArrayBuffer) ist nicht verfügbar, daher laufen Audioextraktion und Transkription im Browser einzelthreadig und können länger dauern.",
   "upload.transcribeTitle": "Transkribieren",
@@ -66,26 +67,33 @@ export const de: Record<MessageKey, string> = {
   "regen.placeholder": "Neue Zeile eingeben",
   "regen.generate": "Erzeugen",
   "regen.generating": "Wird in der Stimme dieser Person erzeugt…",
-  "regen.firstRun": "Bei der ersten Zeile wird das Stimmmodell auf diesem Computer geladen. Das kann einige Minuten dauern.",
+  "regen.firstRun":
+    "Bei der ersten Zeile wird das Stimmmodell auf diesem Computer geladen. Das kann einige Minuten dauern.",
   "regen.fitOk": "Passt an diese Stelle",
   "regen.fitRushed": "Etwas lang: wird {ratio}× schneller abgespielt",
   "regen.fitTooLong": "Zu lang für diese Stelle. Kürze die Zeile oder wähle mehr Wörter aus.",
   "regen.restore": "Original wiederherstellen",
-  "regen.consent": "Nur für eigene Aufnahmen oder mit Einverständnis der sprechenden Person verwenden.",
-  "regen.notInstalled": "Die Sprach-Engine ist nicht installiert. Führe {command} im HotScript-Ordner aus und versuche es erneut.",
+  "regen.consent":
+    "Nur für eigene Aufnahmen oder mit Einverständnis der sprechenden Person verwenden.",
+  "regen.notInstalled":
+    "Die Sprach-Engine ist nicht installiert. Führe {command} im HotScript-Ordner aus und versuche es erneut.",
   "regen.install": "Sprach-Engine installieren",
-  "regen.installing": "Die Sprach-Engine wird installiert. Dabei werden etwa 4 GB geladen, das kann 10 bis 30 Minuten dauern. Du kannst weiter bearbeiten.",
-  "regen.installNote": "Die Installation lädt einmalig etwa 4 GB und braucht uv oder Python 3.11 auf diesem Computer.",
+  "regen.installing":
+    "Die Sprach-Engine wird installiert. Dabei werden etwa 4 GB geladen, das kann 10 bis 30 Minuten dauern. Du kannst weiter bearbeiten.",
+  "regen.installNote":
+    "Die Installation lädt einmalig etwa 4 GB und braucht uv oder Python 3.11 auf diesem Computer.",
   "regen.installFailed": "Installation fehlgeschlagen:",
   "regen.problemDeleted": "Wähle nur Wörter aus, die nicht geschnitten sind.",
   "regen.problemSpeakers": "Wähle Wörter einer einzigen Person aus.",
   "regen.problemCut": "Die Auswahl darf keinen Schnitt überspannen.",
   "regen.problemTooLong": "Wähle höchstens 20 Sekunden auf einmal.",
-  "regen.problemReference": "Diese Person braucht mindestens 4 Sekunden saubere Sprache, um die Stimme zu übernehmen.",
+  "regen.problemReference":
+    "Diese Person braucht mindestens 4 Sekunden saubere Sprache, um die Stimme zu übernehmen.",
   "regen.changed": "Das Transkript hat sich während der Erzeugung geändert. Versuche es erneut.",
   "regen.failed": "Diese Zeile konnte nicht erzeugt werden.",
   "settings.followInstagram": "Auf Instagram folgen",
-  "duplicates.betaNote": "Doppelte Aufnahmen ist in der Beta. Die Ergebnisse können je nach Sprache variieren, prüfe daher jeden Schnitt vor dem Export.",
+  "duplicates.betaNote":
+    "Doppelte Aufnahmen ist in der Beta. Die Ergebnisse können je nach Sprache variieren, prüfe daher jeden Schnitt vor dem Export.",
   "upload.heroText":
     "Transkribiere auf deinem Gerät, streiche Füllwörter, Pausen und Wiederholungen und exportiere den fertigen Schnitt.",
   "editor.chooseTranscript": "Wähle zuerst eine Transkriptdatei im Quellenmenü.",
@@ -100,7 +108,8 @@ export const de: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} Wörter",
   "transcript.replaceConfirm": "Aktuelles Transkript durch diese Datei ersetzen?",
   "transcript.invalidFile": "Wähle eine SRT-, VTT- oder JSON-Transkriptdatei.",
-  "transcript.noSpeech": "Keine Sprache erkannt. Stelle sicher, dass diese Datei Audio enthält, oder importiere ein Transkript.",
+  "transcript.noSpeech":
+    "Keine Sprache erkannt. Stelle sicher, dass diese Datei Audio enthält, oder importiere ein Transkript.",
   "transcript.cut": "Schneiden",
   "transcript.follow": "Abspielposition folgen",
   "transcript.hideDeleted": "Gelöschte Wörter ausblenden",
@@ -109,9 +118,11 @@ export const de: Record<MessageKey, string> = {
   "transcript.scrollWithPlayhead": "Mit der Abspielposition scrollen",
   "transcript.joinSplit": "Clip geteilt — klicken, um diese Clips zu verbinden",
   "transcript.joinClips": "Clips verbinden",
-  "transcript.hesitation": "Zögern erkannt (nicht transkribiert) — mit Füllwörter entfernen schneiden",
+  "transcript.hesitation":
+    "Zögern erkannt (nicht transkribiert) — mit Füllwörter entfernen schneiden",
   "transcript.textLabel": "Transkripttext",
-  "transcript.textHint": "Pfeiltasten bewegen sich durch die Wörter und versetzen den Abspielkopf. Umschalt mit Pfeiltasten wählt aus. Rücktaste oder Entf schneidet Wörter, Eingabe korrigiert sie, Leertaste spielt ab oder pausiert, und Rückgängig holt Schnitte zurück.",
+  "transcript.textHint":
+    "Pfeiltasten bewegen sich durch die Wörter und versetzen den Abspielkopf. Umschalt mit Pfeiltasten wählt aus. Rücktaste oder Entf schneidet Wörter, Eingabe korrigiert sie, Leertaste spielt ab oder pausiert, und Rückgängig holt Schnitte zurück.",
   "transcript.textHesitation": "[Zögern]",
   "transcript.textCut": "Geschnitten: {text}",
   "transcript.textNothingToCut": "Nichts zu schneiden",
@@ -119,11 +130,12 @@ export const de: Record<MessageKey, string> = {
   "transcript.textRedo": "Wiederholen",
   "tools.bulk": "Transkript gesammelt bereinigen",
   "tools.removeFillers": "Füllwörter entfernen",
-  "tools.removeFillersTitle": "Füllwörter (\"ähm\", \"äh\", \"...\", …) aus dem Video schneiden",
+  "tools.removeFillersTitle": 'Füllwörter ("ähm", "äh", "...", …) aus dem Video schneiden',
   "tools.restoreFillers": "Füllwörter wiederherstellen",
   "tools.restoreFillersTitle": "Alle geschnittenen Füllwörter zurückholen",
   "tools.reviewFillers": "Mögliche Füllwörter prüfen",
-  "tools.reviewFillersTitle": "Kontextabhängige Wörter und nicht transkribierte Sprache vor dem Schneiden prüfen",
+  "tools.reviewFillersTitle":
+    "Kontextabhängige Wörter und nicht transkribierte Sprache vor dem Schneiden prüfen",
   "tools.removeSilences": "Stille entfernen",
   "tools.removeSilencesTitle": "Pausen und Stille (≥{seconds} s) aus dem Video schneiden",
   "tools.restoreSilences": "Stille wiederherstellen",
@@ -140,7 +152,8 @@ export const de: Record<MessageKey, string> = {
   "timeline.deleteDisabled": "Wähle einen Clip in der Timeline aus, um ihn zu löschen",
   "timeline.restore": "Wiederherstellen",
   "timeline.restoreTitle": "Ausgewählten Schnitt wiederherstellen (Delete)",
-  "timeline.restoreDisabled": "Wähle einen Schnitt oder Stille-Abschnitt in der Timeline aus, um ihn wiederherzustellen",
+  "timeline.restoreDisabled":
+    "Wähle einen Schnitt oder Stille-Abschnitt in der Timeline aus, um ihn wiederherzustellen",
   "timeline.speed": "Tempo",
   "timeline.speedTitle": "Wiedergabetempo des ausgewählten Clips",
   "timeline.speedTitleAll": "Wiedergabetempo des ganzen Videos",
@@ -149,14 +162,16 @@ export const de: Record<MessageKey, string> = {
   "timeline.speedCustom": "Eigenes Tempo",
   "timeline.speedApplyAll": "Auf alle Clips anwenden",
   "timeline.maintainPitch": "Tonhöhe beibehalten",
-  "export.speedTimelineNote": "Clip-Tempo gilt für Video-, Audio- und Untertitel-Exporte. Timeline-Exporte behalten das Originaltempo.",
+  "export.speedTimelineNote":
+    "Clip-Tempo gilt für Video-, Audio- und Untertitel-Exporte. Timeline-Exporte behalten das Originaltempo.",
   "timeline.zoomOut": "Verkleinern",
   "timeline.fit": "An Fenster anpassen",
   "timeline.zoomIn": "Vergrößern — Wortkanten ziehen, um Timing zu verfeinern",
   "timeline.joinClips": "Diese Clips verbinden (Teilung entfernen)",
   "timeline.trimStart": "Clip-Anfang trimmen",
   "timeline.trimEnd": "Clip-Ende trimmen",
-  "timeline.hesitationAdjust": "… Zögern erkannt — Kanten ziehen zum Anpassen oder mit Füllwörter entfernen schneiden",
+  "timeline.hesitationAdjust":
+    "… Zögern erkannt — Kanten ziehen zum Anpassen oder mit Füllwörter entfernen schneiden",
   "timeline.hesitationCut": "… Zögern erkannt — mit Füllwörter entfernen schneiden",
   "timeline.dragTiming": "{word} — Kanten ziehen, um Timing anzupassen",
   "timeline.scrollZoom": "Scrollen zum Vergrößern / Verkleinern",
@@ -175,7 +190,7 @@ export const de: Record<MessageKey, string> = {
   "speaker.button": "Sprecher",
   "speaker.search": "Suchen oder erstellen…",
   "speaker.defaultName": "Sprecher {number}",
-  "speaker.create": "\"{name}\" erstellen",
+  "speaker.create": '"{name}" erstellen',
   "export.title": "Exportieren",
   "export.type": "Exporttyp",
   "export.video": "Video",
@@ -221,7 +236,8 @@ export const de: Record<MessageKey, string> = {
   "export.downloadFormat": ".{format} herunterladen",
   "export.exportFormat": "{format} exportieren",
   "export.timeline": "Timeline",
-  "export.timelineTitle": "NLE-/DAW-Sequenz exportieren (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "NLE-/DAW-Sequenz exportieren (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "Format",
   "export.frameRate": "Bildrate",
   "export.timelineHelp":
@@ -231,8 +247,7 @@ export const de: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML (xmeml).",
   "export.timelineHelpResolve": "DaVinci Resolve XML (xmeml).",
   "export.timelineHelpReaper": "Reaper-Projekt (.rpp).",
-  "export.timelineHelpSamplitude":
-    "Samplitude-EDL (.edl) — öffnet sich auch direkt in Reaper.",
+  "export.timelineHelpSamplitude": "Samplitude-EDL (.edl) — öffnet sich auch direkt in Reaper.",
   "export.timelineHelpBlender":
     "Blender-Videoschnittprojekt (.blend, Blender 5.2+) — im selben Ordner wie die Originaldatei speichern.",
   "export.aafOverCap":
@@ -272,17 +287,22 @@ export const de: Record<MessageKey, string> = {
   "progress.speakers": "Sprecher werden erkannt…",
   "error.selectModel": "Wähle ein Sprachmodell zum Transkribieren aus.",
   "error.workerCrashed": "Transkriptions-Worker ist abgestürzt.",
-  "error.mediaEngineNetwork": "Die Medien-Engine konnte nicht geladen werden — die Verbindung wurde unterbrochen. Prüfe deine Internetverbindung und versuche es erneut.",
-  "error.mediaEngineStalled": "Die Medien-Engine hat nicht mehr reagiert und wurde neu gestartet. Schließe andere Apps und Tabs, um Speicher freizugeben, und versuche es erneut.",
-  "error.mediaEngineNotReady": "Die Medien-Engine ist noch nicht bereit — lade die Seite neu und versuche es erneut.",
-  "error.simdUnsupported": "Dieser Prozessor unterstützt kein WebAssembly SIMD, das die Medien-Engine benötigt. Aktualisiere auf einem Windows-on-Arm-PC auf die neueste HotScript-Version — aktuelle Installer enthalten einen nativen Arm64-Build, der nicht emuliert läuft.",
+  "error.mediaEngineNetwork":
+    "Die Medien-Engine konnte nicht geladen werden — die Verbindung wurde unterbrochen. Prüfe deine Internetverbindung und versuche es erneut.",
+  "error.mediaEngineStalled":
+    "Die Medien-Engine hat nicht mehr reagiert und wurde neu gestartet. Schließe andere Apps und Tabs, um Speicher freizugeben, und versuche es erneut.",
+  "error.mediaEngineNotReady":
+    "Die Medien-Engine ist noch nicht bereit — lade die Seite neu und versuche es erneut.",
+  "error.simdUnsupported":
+    "Dieser Prozessor unterstützt kein WebAssembly SIMD, das die Medien-Engine benötigt. Aktualisiere auf einem Windows-on-Arm-PC auf die neueste HotScript-Version — aktuelle Installer enthalten einen nativen Arm64-Build, der nicht emuliert läuft.",
   "error.processFile": "Diese Datei konnte nicht verarbeitet werden.",
   "error.extractAudio": "Audio konnte aus dieser Datei nicht extrahiert werden.",
   "error.nothingToExport": "Alles wurde gelöscht — nichts zu exportieren.",
   "error.videoExport": "Export beim Rendern des Videos fehlgeschlagen.",
   "error.audioExport": "Export beim Rendern des Audios fehlgeschlagen.",
   "error.exportSave": "Die exportierte Datei konnte nicht gesichert werden.",
-  "error.diskFull": "Nicht genügend freier Speicherplatz. Gib Speicher frei und versuche es erneut.",
+  "error.diskFull":
+    "Nicht genügend freier Speicherplatz. Gib Speicher frei und versuche es erneut.",
   "error.export": "Export fehlgeschlagen.",
   "error.timelineExport": "Timeline-Export fehlgeschlagen.",
   "error.timelineEmpty": "Nichts auf die Timeline zu setzen.",
@@ -299,6 +319,8 @@ export const de: Record<MessageKey, string> = {
   "error.clearRecent": "Letzte Projekte konnten nicht gelöscht werden.",
   "error.modelDownload":
     "Der Download des Sprachmodells konnte nicht abgeschlossen werden — die Verbindung wurde unterbrochen. Prüfe deine Internetverbindung und versuche es erneut; bereits heruntergeladene Teile bleiben erhalten.",
-  "error.gpuReset": "Die Transkription wurde unterbrochen, als die GPU zurückgesetzt wurde (oft nach dem Sperren des Bildschirms). Bitte versuche es erneut.",
-  "confirm.clearRecent": "Alle letzten Projekte entfernen? Ihre gespeicherten Bearbeitungen werden gelöscht.",
+  "error.gpuReset":
+    "Die Transkription wurde unterbrochen, als die GPU zurückgesetzt wurde (oft nach dem Sperren des Bildschirms). Bitte versuche es erneut.",
+  "confirm.clearRecent":
+    "Alle letzten Projekte entfernen? Ihre gespeicherten Bearbeitungen werden gelöscht.",
 };

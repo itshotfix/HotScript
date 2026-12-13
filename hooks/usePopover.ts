@@ -48,11 +48,7 @@ export function usePopover({
     // by a transformed ancestor.
     transform: false,
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(offsetMain),
-      flip({ padding }),
-      shift({ padding }),
-    ],
+    middleware: [offset(offsetMain), flip({ padding }), shift({ padding })],
   });
 
   // Destructure callback refs so JSX can use them without tripping the

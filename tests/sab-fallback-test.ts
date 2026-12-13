@@ -13,15 +13,8 @@ import {
   isCrossOriginIsolated,
   isSecureContextEnv,
 } from "../lib/wasmFeatures";
-import {
-  detectMediaEngineSupport,
-  isMediaEngineReady,
-} from "../hooks/useMediaEngineSupport";
-import {
-  exportCoreKind,
-  preferredExtractCoreKind,
-  resolveFFmpegCoreKind,
-} from "../lib/ffmpeg";
+import { detectMediaEngineSupport, isMediaEngineReady } from "../hooks/useMediaEngineSupport";
+import { exportCoreKind, preferredExtractCoreKind, resolveFFmpegCoreKind } from "../lib/ffmpeg";
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -185,10 +178,7 @@ function main() {
         preferredExtractCoreKind() === "st",
         "audio extraction selects single-threaded @ffmpeg/core"
       );
-      assert(
-        resolveFFmpegCoreKind("mt") === "st",
-        "mt request resolves to st without SAB"
-      );
+      assert(resolveFFmpegCoreKind("mt") === "st", "mt request resolves to st without SAB");
       assert(exportCoreKind() === "st", "export stays on st");
     }
   );
@@ -315,23 +305,14 @@ function main() {
         `expected max-performance/ok, got ${caps.mode}/${caps.reason}`
       );
       const support = detectMediaEngineSupport();
-      assert(
-        support === "ready",
-        `expected "ready" in isolated mode, got "${support}"`
-      );
+      assert(support === "ready", `expected "ready" in isolated mode, got "${support}"`);
       assert(isMediaEngineReady(support), "editor is ready in isolated mode");
       assert(
         preferredExtractCoreKind() === "mt",
         "audio extraction prefers multi-threaded @ffmpeg/core-mt when isolated"
       );
-      assert(
-        resolveFFmpegCoreKind("mt") === "mt",
-        "mt request stays mt when isolated"
-      );
-      assert(
-        resolveFFmpegCoreKind("st") === "st",
-        "st request stays st when isolated"
-      );
+      assert(resolveFFmpegCoreKind("mt") === "mt", "mt request stays mt when isolated");
+      assert(resolveFFmpegCoreKind("st") === "st", "st request stays st when isolated");
     }
   );
 

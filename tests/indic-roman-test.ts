@@ -99,11 +99,7 @@ const enFillersOnAnte = detectFillerCandidates({
   transcriptLanguage: "en",
   customEntries: [],
 });
-assert.equal(
-  enFillersOnAnte.possibleActive.length,
-  0,
-  "Telugu 'ante' must not trigger in English"
-);
+assert.equal(enFillersOnAnte.possibleActive.length, 0, "Telugu 'ante' must not trigger in English");
 
 // 5. Custom filler scoping across <Lang>ish <-> native base
 assert.equal(customFillerLanguageForTranscript("telugish"), "telugish");
@@ -132,12 +128,7 @@ const customPii = createCustomFillerEntry({
   language: "en",
   scope: "en",
 });
-const sanitized = sanitizeFillerContributions([
-  customValid,
-  customDup,
-  customBuiltin,
-  customPii,
-]);
+const sanitized = sanitizeFillerContributions([customValid, customDup, customBuiltin, customPii]);
 assert.equal(sanitized.length, 1);
 assert.equal(sanitized[0].expression, "kadhaa");
 assert.equal(sanitized[0].language, "telugish");
@@ -147,21 +138,40 @@ assert.ok(issueUrl.url.includes("kadhaa"));
 assert.equal(issueUrl.count, 1);
 
 // 7. Starter markers match HotScript's own transliteration, and stay in their language
-function possibleFor(text: string, lang: Parameters<typeof detectFillerCandidates>[0]["transcriptLanguage"]) {
+function possibleFor(
+  text: string,
+  lang: Parameters<typeof detectFillerCandidates>[0]["transcriptLanguage"]
+) {
   return detectFillerCandidates({
     words: [{ id: 0, text, start: 0, end: 0.3, speaker: 0, deleted: false }],
     transcriptLanguage: lang,
     customEntries: [],
   }).possibleActive.length;
 }
-assert.equal(possibleFor(transliterateBrahmicToRoman("வந்து", "Tamil"), "tanglish"), 1, "romanized வந்து");
-assert.equal(possibleFor(transliterateBrahmicToRoman("মানে", "Bengali"), "bengalish"), 1, "romanized মানে");
-assert.equal(possibleFor(transliterateBrahmicToRoman("म्हणजे", "Devanagari"), "marathish"), 1, "romanized म्हणजे");
+assert.equal(
+  possibleFor(transliterateBrahmicToRoman("வந்து", "Tamil"), "tanglish"),
+  1,
+  "romanized வந்து"
+);
+assert.equal(
+  possibleFor(transliterateBrahmicToRoman("মানে", "Bengali"), "bengalish"),
+  1,
+  "romanized মানে"
+);
+assert.equal(
+  possibleFor(transliterateBrahmicToRoman("म्हणजे", "Devanagari"), "marathish"),
+  1,
+  "romanized म्हणजे"
+);
 assert.equal(possibleFor("vandhu", "tanglish"), 1, "colloquial vandhu");
 assert.equal(possibleFor("sari", "kannadish"), 1, "Kannada ಸರಿ romanizes to sari too");
 assert.equal(possibleFor("sari", "tanglish"), 1);
 assert.equal(possibleFor("mane", "kannadish"), 0, "Bengali 'mane' must not fire in Kannadish");
-assert.equal(possibleFor("ante", "auto"), 0, "Telugu 'ante' must not fire in auto (Spanish 'ante')");
+assert.equal(
+  possibleFor("ante", "auto"),
+  0,
+  "Telugu 'ante' must not fire in auto (Spanish 'ante')"
+);
 assert.equal(possibleFor("alle", "auto"), 0);
 assert.equal(possibleFor("ante", "te"), 0, "Roman markers only fire in the <Lang>ish mode");
 assert.equal(possibleFor("matlab", "hinglish"), 1, "Hinglish markers unchanged");

@@ -39,7 +39,8 @@ export const es: Record<MessageKey, string> = {
   "upload.removeRecent": "Quitar de recientes",
   "upload.dropPrefix": "Suelta un archivo de video o audio aquí, o",
   "upload.browse": "explora",
-  "upload.chooseTranscriptFirst": "Elige una transcripción en el menú de arriba y luego suelta el medio",
+  "upload.chooseTranscriptFirst":
+    "Elige una transcripción en el menú de arriba y luego suelta el medio",
   "upload.willUseTranscript": "Se usará {name} · MP4, WebM, MOV, MP3, WAV, …",
   "upload.mediaFormats": "MP4, WebM, MOV, MP3, WAV, M4A, …",
   "upload.gettingReady": "Preparando todo",
@@ -48,7 +49,8 @@ export const es: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "La edición necesita SharedArrayBuffer, que requiere una página aislada entre orígenes. Prueba una versión reciente de Chrome, Edge, Safari o Firefox mediante HTTPS.",
   "upload.unsupportedSimd": "Este dispositivo no puede ejecutar el editor",
-  "upload.unsupportedSimdHelp": "La edición necesita WebAssembly SIMD, que este procesador no declara compatible. En un PC con Windows en Arm, actualiza a la última versión de HotScript: los instaladores actuales incluyen una versión Arm64 nativa que no se ejecuta emulada.",
+  "upload.unsupportedSimdHelp":
+    "La edición necesita WebAssembly SIMD, que este procesador no declara compatible. En un PC con Windows en Arm, actualiza a la última versión de HotScript: los instaladores actuales incluyen una versión Arm64 nativa que no se ejecuta emulada.",
   "upload.compatibilityNotice":
     "Modo de compatibilidad: el aislamiento entre orígenes (SharedArrayBuffer) no está disponible, por lo que la extracción de audio y la transcripción en el navegador se ejecutan en un solo hilo y pueden tardar más.",
   "upload.transcribeTitle": "Transcribir",
@@ -66,26 +68,32 @@ export const es: Record<MessageKey, string> = {
   "regen.placeholder": "Escribe la nueva frase",
   "regen.generate": "Generar",
   "regen.generating": "Generando con la voz de esta persona…",
-  "regen.firstRun": "La primera frase carga el modelo de voz en este ordenador; puede tardar unos minutos.",
+  "regen.firstRun":
+    "La primera frase carga el modelo de voz en este ordenador; puede tardar unos minutos.",
   "regen.fitOk": "Cabe en este hueco",
   "regen.fitRushed": "Un poco larga: se reproducirá {ratio}× más rápido",
   "regen.fitTooLong": "Demasiado larga para este hueco. Acorta la frase o selecciona más palabras.",
   "regen.restore": "Restaurar original",
   "regen.consent": "Úsalo solo con tus propias grabaciones o con el consentimiento de quien habla.",
-  "regen.notInstalled": "El motor de voz no está instalado. Ejecuta {command} en la carpeta de HotScript y vuelve a intentarlo.",
+  "regen.notInstalled":
+    "El motor de voz no está instalado. Ejecuta {command} en la carpeta de HotScript y vuelve a intentarlo.",
   "regen.install": "Instalar motor de voz",
-  "regen.installing": "Instalando el motor de voz. Se descargan unos 4 GB y puede tardar de 10 a 30 minutos. Puedes seguir editando.",
-  "regen.installNote": "La instalación descarga unos 4 GB una sola vez y necesita uv o Python 3.11 en este equipo.",
+  "regen.installing":
+    "Instalando el motor de voz. Se descargan unos 4 GB y puede tardar de 10 a 30 minutos. Puedes seguir editando.",
+  "regen.installNote":
+    "La instalación descarga unos 4 GB una sola vez y necesita uv o Python 3.11 en este equipo.",
   "regen.installFailed": "La instalación falló:",
   "regen.problemDeleted": "Selecciona solo palabras que no estén cortadas.",
   "regen.problemSpeakers": "Selecciona palabras de una sola persona.",
   "regen.problemCut": "La selección no puede abarcar un corte.",
   "regen.problemTooLong": "Selecciona hasta 20 segundos cada vez.",
-  "regen.problemReference": "Esta persona necesita al menos 4 segundos de voz limpia para copiar su voz.",
+  "regen.problemReference":
+    "Esta persona necesita al menos 4 segundos de voz limpia para copiar su voz.",
   "regen.changed": "La transcripción cambió durante la generación. Inténtalo de nuevo.",
   "regen.failed": "No se pudo generar esta frase.",
   "settings.followInstagram": "Seguir en Instagram",
-  "duplicates.betaNote": "Tomas duplicadas está en beta. Los resultados pueden variar según el idioma; revisa cada corte antes de exportar.",
+  "duplicates.betaNote":
+    "Tomas duplicadas está en beta. Los resultados pueden variar según el idioma; revisa cada corte antes de exportar.",
   "upload.heroText":
     "Transcribe en tu dispositivo, tacha muletillas, silencios y tomas repetidas y exporta el corte final.",
   "editor.chooseTranscript": "Primero elige un archivo de transcripción desde el menú de origen.",
@@ -100,7 +108,8 @@ export const es: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} palabras",
   "transcript.replaceConfirm": "¿Reemplazar la transcripción actual con este archivo?",
   "transcript.invalidFile": "Elige un archivo de transcripción SRT, VTT o JSON.",
-  "transcript.noSpeech": "No se detectó voz. Asegúrate de que este archivo tenga audio, o importa una transcripción.",
+  "transcript.noSpeech":
+    "No se detectó voz. Asegúrate de que este archivo tenga audio, o importa una transcripción.",
   "transcript.cut": "Cortar",
   "transcript.follow": "Seguir cabezal",
   "transcript.hideDeleted": "Ocultar palabras eliminadas",
@@ -111,7 +120,8 @@ export const es: Record<MessageKey, string> = {
   "transcript.joinClips": "Unir clips",
   "transcript.hesitation": "Vacilación detectada (no transcrita) — córtala con Quitar muletillas",
   "transcript.textLabel": "Texto de la transcripción",
-  "transcript.textHint": "Las flechas recorren las palabras y mueven el cabezal. Mayús con flechas selecciona. Retroceso o Supr cortan palabras, Intro las corrige, Espacio reproduce o pausa, y Deshacer recupera los cortes.",
+  "transcript.textHint":
+    "Las flechas recorren las palabras y mueven el cabezal. Mayús con flechas selecciona. Retroceso o Supr cortan palabras, Intro las corrige, Espacio reproduce o pausa, y Deshacer recupera los cortes.",
   "transcript.textHesitation": "[vacilación]",
   "transcript.textCut": "Cortado: {text}",
   "transcript.textNothingToCut": "Nada que cortar",
@@ -119,7 +129,7 @@ export const es: Record<MessageKey, string> = {
   "transcript.textRedo": "Rehacer",
   "tools.bulk": "Limpiezas masivas de transcripción",
   "tools.removeFillers": "Quitar muletillas",
-  "tools.removeFillersTitle": "Corta muletillas (\"eh\", \"mmm\", \"...\", …) del video",
+  "tools.removeFillersTitle": 'Corta muletillas ("eh", "mmm", "...", …) del video',
   "tools.restoreFillers": "Restaurar muletillas",
   "tools.restoreFillersTitle": "Devuelve cada muletilla cortada",
   "tools.reviewFillers": "Revisar posibles muletillas",
@@ -140,7 +150,8 @@ export const es: Record<MessageKey, string> = {
   "timeline.deleteDisabled": "Selecciona un clip en la línea de tiempo para eliminarlo",
   "timeline.restore": "Restaurar",
   "timeline.restoreTitle": "Restaurar corte seleccionado (Suprimir)",
-  "timeline.restoreDisabled": "Selecciona un corte o una sección de silencio en la línea de tiempo para restaurar",
+  "timeline.restoreDisabled":
+    "Selecciona un corte o una sección de silencio en la línea de tiempo para restaurar",
   "timeline.speed": "Velocidad",
   "timeline.speedTitle": "Velocidad del clip seleccionado",
   "timeline.speedTitleAll": "Velocidad de todo el vídeo",
@@ -149,14 +160,16 @@ export const es: Record<MessageKey, string> = {
   "timeline.speedCustom": "Velocidad personalizada",
   "timeline.speedApplyAll": "Aplicar a todos los clips",
   "timeline.maintainPitch": "Mantener el tono del audio",
-  "export.speedTimelineNote": "La velocidad de los clips se aplica a las exportaciones de vídeo, audio y subtítulos. Las exportaciones de línea de tiempo mantienen la velocidad original.",
+  "export.speedTimelineNote":
+    "La velocidad de los clips se aplica a las exportaciones de vídeo, audio y subtítulos. Las exportaciones de línea de tiempo mantienen la velocidad original.",
   "timeline.zoomOut": "Alejar",
   "timeline.fit": "Ajustar a la ventana",
   "timeline.zoomIn": "Acercar — arrastra los bordes de las palabras para ajustar el tiempo",
   "timeline.joinClips": "Unir estos clips (quitar división)",
   "timeline.trimStart": "Recortar inicio del clip",
   "timeline.trimEnd": "Recortar final del clip",
-  "timeline.hesitationAdjust": "… vacilación detectada — arrastra los bordes para ajustar, o córtala con Quitar muletillas",
+  "timeline.hesitationAdjust":
+    "… vacilación detectada — arrastra los bordes para ajustar, o córtala con Quitar muletillas",
   "timeline.hesitationCut": "… vacilación detectada — córtala con Quitar muletillas",
   "timeline.dragTiming": "{word} — arrastra los bordes para ajustar el tiempo",
   "timeline.scrollZoom": "Desplázate para acercar / alejar",
@@ -175,14 +188,15 @@ export const es: Record<MessageKey, string> = {
   "speaker.button": "Hablante",
   "speaker.search": "Buscar o crear…",
   "speaker.defaultName": "Hablante {number}",
-  "speaker.create": "Crear \"{name}\"",
+  "speaker.create": 'Crear "{name}"',
   "export.title": "Exportar",
   "export.type": "Tipo de exportación",
   "export.video": "Video",
   "export.audio": "Audio",
   "export.transcript": "Transcripción",
   "export.subtitles": "Subtítulos",
-  "export.videoUnavailable": "La exportación de video no está disponible para proyectos solo de audio",
+  "export.videoUnavailable":
+    "La exportación de video no está disponible para proyectos solo de audio",
   "export.noAudio": "Este archivo no tiene pista de audio",
   "export.noWordsFirst": "Transcribe o importa una transcripción primero",
   "export.format": "Formato",
@@ -221,7 +235,8 @@ export const es: Record<MessageKey, string> = {
   "export.downloadFormat": "Descargar .{format}",
   "export.exportFormat": "Exportar {format}",
   "export.timeline": "Línea de tiempo",
-  "export.timelineTitle": "Exportar una secuencia NLE/DAW (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "Exportar una secuencia NLE/DAW (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "Formato",
   "export.frameRate": "Velocidad de fotogramas",
   "export.timelineHelp":
@@ -272,17 +287,22 @@ export const es: Record<MessageKey, string> = {
   "progress.speakers": "Identificando hablantes…",
   "error.selectModel": "Selecciona un modelo de voz para transcribir.",
   "error.workerCrashed": "El worker de transcripción falló.",
-  "error.mediaEngineNetwork": "No se pudo cargar el motor multimedia — se cortó la conexión. Revisa tu internet e inténtalo de nuevo.",
-  "error.mediaEngineStalled": "El motor multimedia dejó de responder y se reinició. Cierra otras apps y pestañas para liberar memoria e inténtalo de nuevo.",
-  "error.mediaEngineNotReady": "El motor multimedia aún no está listo — recarga la página e inténtalo de nuevo.",
-  "error.simdUnsupported": "Este procesador no admite WebAssembly SIMD, que el motor multimedia necesita. En un PC con Windows en Arm, actualiza a la última versión de HotScript: los instaladores actuales incluyen una versión Arm64 nativa que no se ejecuta emulada.",
+  "error.mediaEngineNetwork":
+    "No se pudo cargar el motor multimedia — se cortó la conexión. Revisa tu internet e inténtalo de nuevo.",
+  "error.mediaEngineStalled":
+    "El motor multimedia dejó de responder y se reinició. Cierra otras apps y pestañas para liberar memoria e inténtalo de nuevo.",
+  "error.mediaEngineNotReady":
+    "El motor multimedia aún no está listo — recarga la página e inténtalo de nuevo.",
+  "error.simdUnsupported":
+    "Este procesador no admite WebAssembly SIMD, que el motor multimedia necesita. En un PC con Windows en Arm, actualiza a la última versión de HotScript: los instaladores actuales incluyen una versión Arm64 nativa que no se ejecuta emulada.",
   "error.processFile": "No se pudo procesar este archivo.",
   "error.extractAudio": "No se pudo extraer audio de este archivo.",
   "error.nothingToExport": "Todo se ha eliminado — no hay nada que exportar.",
   "error.videoExport": "La exportación falló al renderizar el video.",
   "error.audioExport": "La exportación falló al renderizar el audio.",
   "error.exportSave": "No se pudo guardar el archivo exportado.",
-  "error.diskFull": "No hay suficiente espacio en disco para terminar. Libera espacio e inténtalo de nuevo.",
+  "error.diskFull":
+    "No hay suficiente espacio en disco para terminar. Libera espacio e inténtalo de nuevo.",
   "error.export": "Error al exportar.",
   "error.timelineExport": "Error al exportar la línea de tiempo.",
   "error.timelineEmpty": "No hay nada que poner en la línea de tiempo.",
@@ -299,6 +319,8 @@ export const es: Record<MessageKey, string> = {
   "error.clearRecent": "No se pudieron borrar los proyectos recientes.",
   "error.modelDownload":
     "No se pudo terminar de descargar el modelo de voz — se cortó la conexión. Revisa tu internet e inténtalo de nuevo; las partes ya descargadas se conservan.",
-  "error.gpuReset": "La transcripción se interrumpió cuando se reinició la GPU (a menudo después de bloquear la pantalla). Inténtalo de nuevo.",
-  "confirm.clearRecent": "¿Quitar todos los proyectos recientes? Sus ediciones guardadas se eliminarán.",
+  "error.gpuReset":
+    "La transcripción se interrumpió cuando se reinició la GPU (a menudo después de bloquear la pantalla). Inténtalo de nuevo.",
+  "confirm.clearRecent":
+    "¿Quitar todos los proyectos recientes? Sus ediciones guardadas se eliminarán.",
 };

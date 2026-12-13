@@ -109,9 +109,7 @@ export function useFillerDetection(): FillerDetectionHookResult {
   const storePrefsVersion = useEditorStore((s) => s.fillerPrefsVersion);
   const cuts = useCutRanges();
 
-  const [customVersion, setCustomVersion] = useState(() =>
-    getCustomFillersVersion()
-  );
+  const [customVersion, setCustomVersion] = useState(() => getCustomFillersVersion());
 
   useEffect(() => {
     return subscribeCustomFillers(() => {

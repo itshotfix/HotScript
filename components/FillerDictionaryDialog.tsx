@@ -14,9 +14,7 @@ interface FillerDictionaryDialogProps {
  * outside the docked editor drawer; uses FloatingPortal so CSS backdrop-blur headers
  * never clip fixed positioning).
  */
-export default function FillerDictionaryDialog({
-  onClose,
-}: FillerDictionaryDialogProps) {
+export default function FillerDictionaryDialog({ onClose }: FillerDictionaryDialogProps) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {

@@ -73,8 +73,7 @@ export function voiceLanguageFor(language: TranscriptLanguage): VoiceLanguage | 
 
 export function isVoiceLanguage(value: unknown): value is VoiceLanguage {
   return (
-    typeof value === "string" &&
-    (Object.values(VOICE_LANGUAGE_FOR) as string[]).includes(value)
+    typeof value === "string" && (Object.values(VOICE_LANGUAGE_FOR) as string[]).includes(value)
   );
 }
 
@@ -103,11 +102,7 @@ const EPS = 1e-4;
 // ── Selection ────────────────────────────────────────────────────────────────
 
 export type SelectionProblem =
-  | "empty"
-  | "deleted"
-  | "multiple-speakers"
-  | "crosses-cut"
-  | "too-long";
+  "empty" | "deleted" | "multiple-speakers" | "crosses-cut" | "too-long";
 
 export interface RegenerateTarget {
   /** Index range in `words` (inclusive). */
@@ -315,12 +310,20 @@ export function pickReferenceWindow(
       let speech = 0;
       for (let k = i; k <= j; k++) speech += r[k].end - r[k].start;
       const density = speech / length;
-      const closeness = 1 - Math.min(1, Math.abs(length - REFERENCE_TARGET_SECONDS) / REFERENCE_TARGET_SECONDS);
+      const closeness =
+        1 - Math.min(1, Math.abs(length - REFERENCE_TARGET_SECONDS) / REFERENCE_TARGET_SECONDS);
       const score = density * 0.6 + closeness * 0.4;
       if (!best || score > best.score + 1e-9) {
         best = {
           score,
-          win: { start, end, text: r.slice(i, j + 1).map((w) => w.text).join(" ") },
+          win: {
+            start,
+            end,
+            text: r
+              .slice(i, j + 1)
+              .map((w) => w.text)
+              .join(" "),
+          },
         };
       }
     }
@@ -485,7 +488,10 @@ export function splitRangesByRegenerations<R extends { start: number; end: numbe
                 ...range,
                 start: cursor,
                 end: t,
-                voice: { offset: base + (cursor - regen.start) * regen.stretch, stretch: regen.stretch },
+                voice: {
+                  offset: base + (cursor - regen.start) * regen.stretch,
+                  stretch: regen.stretch,
+                },
               }
             : { ...range, start: cursor, end: t }
         );
@@ -507,7 +513,8 @@ export interface Pcm16 {
 export function parsePcm16Wav(bytes: Uint8Array): Pcm16 | null {
   if (bytes.byteLength < 44) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const tag = (o: number) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  const tag = (o: number) =>
+    String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
   if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
   let offset = 12;
   let sampleRate = 0;
@@ -659,7 +666,8 @@ export async function prepareVoiceExport<R extends { start: number; end: number 
   const items: Array<{ id: string; pcm: Pcm16 }> = [];
   for (const r of used) {
     const pcm = parsePcm16Wav(new Uint8Array(await r.audio.arrayBuffer()));
-    if (!pcm) throw new Error("A regenerated line's audio is damaged. Restore it and generate it again.");
+    if (!pcm)
+      throw new Error("A regenerated line's audio is damaged. Restore it and generate it again.");
     // Exactly the slot's length at its stretch, whatever rounding the file had.
     items.push({ id: r.id, pcm: fitPcmLength(pcm, (r.end - r.start) * r.stretch) });
   }

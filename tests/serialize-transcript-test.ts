@@ -231,9 +231,7 @@ const sample: Word[] = [
 
 {
   // SRT round-trip (no deletes, original timeline) keeps cue text/times/speakers.
-  const clean: Word[] = sample
-    .filter((w) => !w.deleted)
-    .map((w, i) => ({ ...w, id: i }));
+  const clean: Word[] = sample.filter((w) => !w.deleted).map((w, i) => ({ ...w, id: i }));
   const srt = serializeTranscript(clean, "srt", {
     editedTimeline: false,
     duration: 10,
@@ -247,9 +245,7 @@ const sample: Word[] = [
 }
 
 {
-  const clean: Word[] = sample
-    .filter((w) => !w.deleted)
-    .map((w, i) => ({ ...w, id: i }));
+  const clean: Word[] = sample.filter((w) => !w.deleted).map((w, i) => ({ ...w, id: i }));
   const vtt = serializeTranscript(clean, "vtt", {
     editedTimeline: false,
     duration: 10,
@@ -425,10 +421,7 @@ const sample: Word[] = [
     const body = block.split("\n").slice(2).join("\n");
     // Strip speaker prefix on the first body line for the length check.
     const dialogue = body.replace(/^Speaker \d+: /, "").replace(/\n/g, " ");
-    assert(
-      dialogue.length <= 90,
-      `cue dialogue too long (${dialogue.length})\n${block}`
-    );
+    assert(dialogue.length <= 90, `cue dialogue too long (${dialogue.length})\n${block}`);
     const bodyLines = block.split("\n").slice(2);
     assert(bodyLines.length <= 3, `cue should wrap to ≤3 lines\n${block}`);
   }

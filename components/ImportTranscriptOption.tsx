@@ -2,11 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Loader2 } from "lucide-react";
-import {
-  isTranscriptFile,
-  parseTranscriptFile,
-  TRANSCRIPT_ACCEPT,
-} from "@/lib/parseTranscript";
+import { isTranscriptFile, parseTranscriptFile, TRANSCRIPT_ACCEPT } from "@/lib/parseTranscript";
 import { isModelId, type ModelId } from "@/lib/models";
 import { useEditorStore } from "@/lib/store";
 import {
@@ -111,8 +107,8 @@ export default function ImportTranscriptOption() {
 
   return (
     <>
-    {/* Sibling of the option button — never nest <input> inside <button>. */}
-    <input
+      {/* Sibling of the option button — never nest <input> inside <button>. */}
+      <input
         ref={fileRef}
         type="file"
         accept={TRANSCRIPT_ACCEPT}
@@ -251,7 +247,9 @@ function ImportStatus({
   }
   if (error) {
     return (
-      <p className="mt-0.5 text-[11px] text-red-600 dark:text-red-400">{localizeRuntimeMessage(error, t)}</p>
+      <p className="mt-0.5 text-[11px] text-red-600 dark:text-red-400">
+        {localizeRuntimeMessage(error, t)}
+      </p>
     );
   }
   if (picking && !selected) {

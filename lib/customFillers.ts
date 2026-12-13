@@ -39,12 +39,7 @@ export type CustomFillerLanguage =
 
 export type FillerMatchScope = "project" | CustomFillerLanguage | "any";
 
-export type CustomFillerScript =
-  | "Devanagari"
-  | "Latin"
-  | "Urdu"
-  | "Mixed"
-  | "Other";
+export type CustomFillerScript = "Devanagari" | "Latin" | "Urdu" | "Mixed" | "Other";
 
 export interface CustomFillerEntry {
   id: string;
@@ -133,10 +128,29 @@ export function normalizeCustomExpression(expression: string): {
  */
 /** Transcript languages that have their own personal-dictionary scope. */
 const SCOPED_TRANSCRIPT_LANGUAGES: ReadonlySet<TranscriptLanguage> = new Set<TranscriptLanguage>([
-  "hinglish", "hi", "marathish", "mr", "en", "ur",
-  "bengalish", "bn", "tanglish", "ta", "telugish", "te",
-  "kannadish", "kn", "manglish", "ml", "gujaratish", "gu",
-  "punjabish", "pa", "as", "odish", "or",
+  "hinglish",
+  "hi",
+  "marathish",
+  "mr",
+  "en",
+  "ur",
+  "bengalish",
+  "bn",
+  "tanglish",
+  "ta",
+  "telugish",
+  "te",
+  "kannadish",
+  "kn",
+  "manglish",
+  "ml",
+  "gujaratish",
+  "gu",
+  "punjabish",
+  "pa",
+  "as",
+  "odish",
+  "or",
 ]);
 
 function scopedLanguage(lang: TranscriptLanguage): CustomFillerLanguage | null {
@@ -152,9 +166,7 @@ export function customFillerLanguageForTranscript(
   return "other";
 }
 
-export function defaultLearnScopeForLanguage(
-  lang: TranscriptLanguage
-): FillerMatchScope {
+export function defaultLearnScopeForLanguage(lang: TranscriptLanguage): FillerMatchScope {
   return scopedLanguage(lang) ?? "project";
 }
 
@@ -166,11 +178,7 @@ export function scopeMatchesTranscriptLanguage(
   if (scope === "project") return true;
   if (transcriptLanguage === "auto") {
     return (
-      scope === "hinglish" ||
-      scope === "hi" ||
-      scope === "mr" ||
-      scope === "en" ||
-      scope === "ur"
+      scope === "hinglish" || scope === "hi" || scope === "mr" || scope === "en" || scope === "ur"
     );
   }
   if (scope === transcriptLanguage) return true;
@@ -184,10 +192,7 @@ export function scopeMatchesTranscriptLanguage(
 }
 
 /** Strict script compatibility check so English `"to"` never matches Devanagari etc. */
-export function tokenMatchesEntryScript(
-  token: string,
-  entryScript: CustomFillerScript
-): boolean {
+export function tokenMatchesEntryScript(token: string, entryScript: CustomFillerScript): boolean {
   if (entryScript === "Other" || entryScript === "Mixed") return true;
   const tokScript = detectExpressionScript(token);
   if (tokScript === "Other") return true;
@@ -339,9 +344,7 @@ export function addCustomFillerWithStatus(input: {
   const next = createCustomFillerEntry(input);
   const duplicate = existing.find(
     (e) =>
-      e.normalized === next.normalized &&
-      e.scope === next.scope &&
-      e.language === next.language
+      e.normalized === next.normalized && e.scope === next.scope && e.language === next.language
   );
   if (duplicate) {
     const nextNote = input.note?.trim();
@@ -380,18 +383,14 @@ export function restoreCustomFillerEntry(entry: CustomFillerEntry): void {
 export function updateCustomFiller(
   id: string,
   patch: Partial<
-    Pick<
-      CustomFillerEntry,
-      "expression" | "language" | "scope" | "category" | "note" | "enabled"
-    >
+    Pick<CustomFillerEntry, "expression" | "language" | "scope" | "category" | "note" | "enabled">
   >
 ): CustomFillerEntry | null {
   const existing = loadCustomFillers();
   let updated: CustomFillerEntry | null = null;
   const nextList = existing.map((entry) => {
     if (entry.id !== id) return entry;
-    const expr =
-      patch.expression !== undefined ? patch.expression.trim() : entry.expression;
+    const expr = patch.expression !== undefined ? patch.expression.trim() : entry.expression;
     const { normalized, kind } = normalizeCustomExpression(expr);
     if (!normalized) return entry;
     updated = {
@@ -416,9 +415,7 @@ export function removeCustomFiller(id: string): boolean {
   return true;
 }
 
-export function formatCustomFillerLanguageLabel(
-  language: CustomFillerLanguage
-): string {
+export function formatCustomFillerLanguageLabel(language: CustomFillerLanguage): string {
   switch (language) {
     case "hinglish":
       return "Hinglish";

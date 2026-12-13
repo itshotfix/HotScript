@@ -33,9 +33,7 @@ export function useDesktopMenu(openFilePicker: () => void, ready: boolean): void
     if (!window.rescriptDesktop) return;
     try {
       const projects = await listProjects();
-      window.rescriptDesktop.setRecentProjects(
-        projects.map(({ id, name }) => ({ id, name }))
-      );
+      window.rescriptDesktop.setRecentProjects(projects.map(({ id, name }) => ({ id, name })));
     } catch (err) {
       console.warn("Failed to publish recent projects to the app menu.", err);
     }

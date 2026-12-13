@@ -40,7 +40,8 @@ export const en = {
   updateDetail: "Restart now to apply the update.",
   download: "Download",
   updateAvailableMessage: "HotScript {version} is available.",
-  updateDownloadDetail: "Download the new installer and replace HotScript in your Applications folder.",
+  updateDownloadDetail:
+    "Download the new installer and replace HotScript in your Applications folder.",
 } as const;
 
 export type DesktopMessageKey = keyof typeof en;

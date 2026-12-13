@@ -1,15 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import {
-  createHostPlatformEnv,
-  getTranscriptionConfigPath,
-  type PlatformEnv,
-} from "./paths";
-import type {
-  ComputeDeviceOption,
-  PreferredEngineOption,
-  TranscriptionConfig,
-} from "./types";
+import { createHostPlatformEnv, getTranscriptionConfigPath, type PlatformEnv } from "./paths";
+import type { ComputeDeviceOption, PreferredEngineOption, TranscriptionConfig } from "./types";
 
 const VALID_ENGINES = new Set<PreferredEngineOption>([
   "auto",
@@ -18,17 +10,9 @@ const VALID_ENGINES = new Set<PreferredEngineOption>([
   "whisper-cpp",
 ]);
 
-const VALID_DEVICES = new Set<ComputeDeviceOption>([
-  "auto",
-  "cuda",
-  "mps",
-  "metal",
-  "cpu",
-]);
+const VALID_DEVICES = new Set<ComputeDeviceOption>(["auto", "cuda", "mps", "metal", "cpu"]);
 
-export function sanitizeTranscriptionConfig(
-  raw: unknown
-): TranscriptionConfig {
+export function sanitizeTranscriptionConfig(raw: unknown): TranscriptionConfig {
   if (!raw || typeof raw !== "object") return {};
   const obj = raw as Record<string, unknown>;
   const out: TranscriptionConfig = {};
@@ -39,10 +23,7 @@ export function sanitizeTranscriptionConfig(
   if (typeof obj.customBinaryPath === "string" && obj.customBinaryPath.trim()) {
     out.customBinaryPath = obj.customBinaryPath.trim();
   }
-  if (
-    typeof obj.customWhisperCppModelPath === "string" &&
-    obj.customWhisperCppModelPath.trim()
-  ) {
+  if (typeof obj.customWhisperCppModelPath === "string" && obj.customWhisperCppModelPath.trim()) {
     out.customWhisperCppModelPath = obj.customWhisperCppModelPath.trim();
   }
   if (

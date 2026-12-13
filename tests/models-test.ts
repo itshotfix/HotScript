@@ -30,10 +30,7 @@ assert(!isTranscriptSource("tiny"), "tiny is not a transcript source");
 
 assert(MODELS.parakeet.backend === "parakeet", "parakeet backend");
 assert(MODELS.parakeet.id === "parakeet-tdt-0.6b-v3", "parakeet hub id");
-assert(
-  MODELS.parakeet.repoId === "ysdede/parakeet-tdt-0.6b-v3-onnx",
-  "parakeet HF repo id"
-);
+assert(MODELS.parakeet.repoId === "ysdede/parakeet-tdt-0.6b-v3-onnx", "parakeet HF repo id");
 assert(typeof MODELS.parakeet.label === "string", "parakeet label");
 assert(MODELS.base.backend === "whisper", "base backend");
 assert(typeof MODELS.base.id === "string", "whisper base id");

@@ -1,7 +1,4 @@
-import {
-  analyzeDuplicateTakes,
-  type DuplicateTakeAnalysis,
-} from "@/lib/duplicateTakes";
+import { analyzeDuplicateTakes, type DuplicateTakeAnalysis } from "@/lib/duplicateTakes";
 import type { TranscriptLanguage } from "@/lib/languages";
 import type { Word } from "@/lib/types";
 

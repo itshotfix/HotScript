@@ -2,12 +2,7 @@
 
 import { useEffect } from "react";
 import { reportError } from "@/lib/sentry";
-import {
-  loadUiLocalePreference,
-  resolveUiLocale,
-  systemLanguages,
-  translate,
-} from "@/lib/i18n";
+import { loadUiLocalePreference, resolveUiLocale, systemLanguages, translate } from "@/lib/i18n";
 
 /**
  * Last-resort boundary for a crash that escaped the editor's own error handling.
@@ -24,10 +19,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
-  const locale = resolveUiLocale(
-    loadUiLocalePreference(),
-    systemLanguages()
-  );
+  const locale = resolveUiLocale(loadUiLocalePreference(), systemLanguages());
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   useEffect(() => {
     reportError(error, "render");

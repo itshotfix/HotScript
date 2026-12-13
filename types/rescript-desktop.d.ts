@@ -21,16 +21,10 @@ export type MenuCommand =
 
 /** Why a native media call didn't succeed (mirrors `MediaFailure` in electron/media.ts). */
 export type NativeMediaFailure =
-  | "unavailable"
-  | "failed"
-  | "no-audio"
-  | "cancelled"
-  | "no-space"
-  | "invalid";
+  "unavailable" | "failed" | "no-audio" | "cancelled" | "no-space" | "invalid";
 
 export type NativeMediaResult<T = object> =
-  | ({ ok: true } & T)
-  | { ok: false; code: NativeMediaFailure; detail?: string };
+  ({ ok: true } & T) | { ok: false; code: NativeMediaFailure; detail?: string };
 
 /** Native ffmpeg in the Electron main process (electron/media.ts via preload). */
 export interface RescriptDesktopMedia {
@@ -151,9 +145,7 @@ export interface RescriptDesktopVoice {
 export interface RescriptDesktopTranscription {
   getStatus: (refresh?: boolean) => Promise<RuntimeDiagnostics>;
   repair: (targetPythonPath?: string) => Promise<RuntimeDiagnostics>;
-  updateConfig: (
-    patch: Partial<TranscriptionConfig>
-  ) => Promise<RuntimeDiagnostics>;
+  updateConfig: (patch: Partial<TranscriptionConfig>) => Promise<RuntimeDiagnostics>;
   transcribeWav: (
     wavBytes: Uint8Array,
     language: string,

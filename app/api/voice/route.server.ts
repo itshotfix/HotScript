@@ -42,7 +42,10 @@ export async function POST(request: NextRequest) {
   const text = form.get("text");
   const language = form.get("language");
   if (!(reference instanceof File) || reference.size > MAX_REFERENCE_BYTES) {
-    return NextResponse.json({ error: "Attach the voice reference as a WAV file." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Attach the voice reference as a WAV file." },
+      { status: 400 }
+    );
   }
   if (typeof text !== "string" || typeof language !== "string") {
     return NextResponse.json({ error: "Missing text or language." }, { status: 400 });
@@ -67,11 +70,18 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     const code = err instanceof VoiceEngineError ? err.code : "failed";
     const status =
-      code === "not-installed" ? 503 : code === "bad-text" || code === "language" || code === "bad-reference" ? 400 : 500;
+      code === "not-installed"
+        ? 503
+        : code === "bad-text" || code === "language" || code === "bad-reference"
+          ? 400
+          : 500;
     console.error("[HotScript:voice]", err);
     return NextResponse.json(
       {
-        error: err instanceof VoiceEngineError && status !== 500 ? err.message : "The voice engine couldn't generate this line.",
+        error:
+          err instanceof VoiceEngineError && status !== 500
+            ? err.message
+            : "The voice engine couldn't generate this line.",
         code,
       },
       { status }

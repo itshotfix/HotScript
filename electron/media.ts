@@ -70,12 +70,7 @@ import {
 
 /** Failure kinds the renderer distinguishes (see lib/nativeMedia.ts). */
 export type MediaFailure =
-  | "unavailable"
-  | "failed"
-  | "no-audio"
-  | "cancelled"
-  | "no-space"
-  | "invalid";
+  "unavailable" | "failed" | "no-audio" | "cancelled" | "no-space" | "invalid";
 
 type Fail = { ok: false; code: MediaFailure; detail?: string };
 /** A file with no audio track still reports its video frame rate. */
@@ -175,8 +170,7 @@ async function renderConfigs(
   if (!hardwareAllowed()) return [software];
   entry.video ??= probeVideoStream(bin, entry.path);
   const hardwareDecode = wantsHardwareDecode(await entry.video);
-  const hardwareEncode =
-    request.options.format === "mp4" && (await hardwareEncoderAvailable(bin));
+  const hardwareEncode = request.options.format === "mp4" && (await hardwareEncoderAvailable(bin));
   if (!hardwareDecode && !hardwareEncode) return [software];
   const fast: RenderConfig = {
     plan: hardwareEncode
@@ -192,9 +186,8 @@ async function renderConfigs(
 
 function configLabel({ hardwareDecode, hardwareEncode }: RenderConfig): string {
   return (
-    [hardwareDecode && "hw-decode", hardwareEncode && "hw-encode"]
-      .filter(Boolean)
-      .join("+") || "software"
+    [hardwareDecode && "hw-decode", hardwareEncode && "hw-encode"].filter(Boolean).join("+") ||
+    "software"
   );
 }
 
@@ -504,77 +497,71 @@ export function registerMediaIpc(): void {
    * voice reference. Small enough to return whole, so the page never has to
    * load the 1 GiB ffmpeg.wasm core just to cut it.
    */
-  ipcMain.handle(
-    "media:extract-clip",
-    async (event, id: unknown, start: unknown, end: unknown) => {
-      const entry = ownedMedia(event, id);
-      if (
-        !entry ||
-        typeof start !== "number" ||
-        typeof end !== "number" ||
-        !Number.isFinite(start) ||
-        !Number.isFinite(end) ||
-        start < 0 ||
-        end <= start ||
-        end - start > MAX_CLIP_SECONDS
-      ) {
-        return { ok: false, code: "invalid" } satisfies Fail;
-      }
-      const available = await ensureAvailable();
-      if (!available.ok || !binary) return available;
-
-      const out = tempPath(".wav");
-      const jobId = randomUUID();
-      const controller = new AbortController();
-      jobs.set(jobId, { controller, owner: event.sender.id });
-      const outcome = await runFFmpeg(binary, extractClipArgs(entry.path, out, start, end), {
-        signal: controller.signal,
-      });
-      jobs.delete(jobId);
-      try {
-        if (!outcome.ok) return failFromRun(outcome);
-        const buf = await readFile(out);
-        return { ok: true, data: new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) };
-      } catch (err) {
-        return ioFail(err);
-      } finally {
-        await removeQuietly(out);
-      }
+  ipcMain.handle("media:extract-clip", async (event, id: unknown, start: unknown, end: unknown) => {
+    const entry = ownedMedia(event, id);
+    if (
+      !entry ||
+      typeof start !== "number" ||
+      typeof end !== "number" ||
+      !Number.isFinite(start) ||
+      !Number.isFinite(end) ||
+      start < 0 ||
+      end <= start ||
+      end - start > MAX_CLIP_SECONDS
+    ) {
+      return { ok: false, code: "invalid" } satisfies Fail;
     }
-  );
+    const available = await ensureAvailable();
+    if (!available.ok || !binary) return available;
 
-  ipcMain.handle(
-    "media:read-pcm",
-    async (event, id: unknown, offset: unknown, length: unknown) => {
-      const entry = typeof id === "string" ? pcms.get(id) : undefined;
-      if (!entry || entry.owner !== event.sender.id) {
-        return { ok: false, code: "invalid" } satisfies Fail;
-      }
-      if (
-        typeof offset !== "number" ||
-        typeof length !== "number" ||
-        !Number.isSafeInteger(offset) ||
-        !Number.isSafeInteger(length) ||
-        offset < 0 ||
-        length <= 0 ||
-        length > MAX_CHUNK_BYTES
-      ) {
-        return { ok: false, code: "invalid" } satisfies Fail;
-      }
-      const size = Math.min(length, Math.max(0, entry.size - offset));
-      let handle: FileHandle | null = null;
-      try {
-        handle = await open(entry.path, "r");
-        const buf = Buffer.alloc(size);
-        const { bytesRead } = await handle.read(buf, 0, size, offset);
-        return { ok: true, data: new Uint8Array(buf.buffer, buf.byteOffset, bytesRead) };
-      } catch (err) {
-        return ioFail(err);
-      } finally {
-        await handle?.close().catch(() => {});
-      }
+    const out = tempPath(".wav");
+    const jobId = randomUUID();
+    const controller = new AbortController();
+    jobs.set(jobId, { controller, owner: event.sender.id });
+    const outcome = await runFFmpeg(binary, extractClipArgs(entry.path, out, start, end), {
+      signal: controller.signal,
+    });
+    jobs.delete(jobId);
+    try {
+      if (!outcome.ok) return failFromRun(outcome);
+      const buf = await readFile(out);
+      return { ok: true, data: new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) };
+    } catch (err) {
+      return ioFail(err);
+    } finally {
+      await removeQuietly(out);
     }
-  );
+  });
+
+  ipcMain.handle("media:read-pcm", async (event, id: unknown, offset: unknown, length: unknown) => {
+    const entry = typeof id === "string" ? pcms.get(id) : undefined;
+    if (!entry || entry.owner !== event.sender.id) {
+      return { ok: false, code: "invalid" } satisfies Fail;
+    }
+    if (
+      typeof offset !== "number" ||
+      typeof length !== "number" ||
+      !Number.isSafeInteger(offset) ||
+      !Number.isSafeInteger(length) ||
+      offset < 0 ||
+      length <= 0 ||
+      length > MAX_CHUNK_BYTES
+    ) {
+      return { ok: false, code: "invalid" } satisfies Fail;
+    }
+    const size = Math.min(length, Math.max(0, entry.size - offset));
+    let handle: FileHandle | null = null;
+    try {
+      handle = await open(entry.path, "r");
+      const buf = Buffer.alloc(size);
+      const { bytesRead } = await handle.read(buf, 0, size, offset);
+      return { ok: true, data: new Uint8Array(buf.buffer, buf.byteOffset, bytesRead) };
+    } catch (err) {
+      return ioFail(err);
+    } finally {
+      await handle?.close().catch(() => {});
+    }
+  });
 
   ipcMain.handle("media:release-pcm", async (event, id: unknown) => {
     const entry = typeof id === "string" ? pcms.get(id) : undefined;
@@ -604,7 +591,8 @@ export function registerMediaIpc(): void {
       const voiceTrackPath = request.voiceTrack ? tempPath(".wav") : undefined;
       try {
         await writeFile(graphPath, filter, "utf8");
-        if (voiceTrackPath && request.voiceTrack) await writeFile(voiceTrackPath, request.voiceTrack);
+        if (voiceTrackPath && request.voiceTrack)
+          await writeFile(voiceTrackPath, request.voiceTrack);
       } catch (err) {
         await removeQuietly(graphPath);
         if (voiceTrackPath) await removeQuietly(voiceTrackPath);

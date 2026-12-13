@@ -22,11 +22,7 @@ import {
 } from "lucide-react";
 import { FloatingPortal } from "@floating-ui/react";
 import { useEditorStore } from "@/lib/store";
-import {
-  findSpeakerByName,
-  speakerColor,
-  speakerLabel,
-} from "@/lib/speakers";
+import { findSpeakerByName, speakerColor, speakerLabel } from "@/lib/speakers";
 import type { SpeakerInfo } from "@/lib/types";
 import { useWordAnchorFloating } from "@/hooks/useWordAnchorFloating";
 import Popover, { PopoverContent, PopoverTrigger } from "./Popover";
@@ -62,9 +58,7 @@ export default function SpeakerLabel({
   const changeTurnSpeaker = useEditorStore((s) => s.changeTurnSpeaker);
   const renameSpeaker = useEditorStore((s) => s.renameSpeaker);
   const replaceSpeakerInProject = useEditorStore((s) => s.replaceSpeakerInProject);
-  const removeSpeakerFromProject = useEditorStore(
-    (s) => s.removeSpeakerFromProject
-  );
+  const removeSpeakerFromProject = useEditorStore((s) => s.removeSpeakerFromProject);
   const moveSpeakerLabel = useEditorStore((s) => s.moveSpeakerLabel);
 
   const label = speakerLabel(speakers, speakerId);
@@ -78,12 +72,15 @@ export default function SpeakerLabel({
   const inputRef = useRef<HTMLInputElement>(null);
   const panelId = useId();
 
-  const openPicker = useCallback((next: PickerMode) => {
-    setMode(next);
-    setQuery(next === "rename" ? label : "");
-    setMenuOpen(false);
-    setPickerOpen(true);
-  }, [label]);
+  const openPicker = useCallback(
+    (next: PickerMode) => {
+      setMode(next);
+      setQuery(next === "rename" ? label : "");
+      setMenuOpen(false);
+      setPickerOpen(true);
+    },
+    [label]
+  );
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -102,10 +99,7 @@ export default function SpeakerLabel({
 
   const exact = findSpeakerByName(speakers, query);
   const trimmedQuery = query.trim();
-  const canCreate =
-    mode !== "replace" &&
-    trimmedQuery.length > 0 &&
-    !exact;
+  const canCreate = mode !== "replace" && trimmedQuery.length > 0 && !exact;
   // Rename (and replace-with-typed-name) offer a "rename to …" row when the
   // query isn't already this speaker's label.
   const canRenameTo =
@@ -218,9 +212,7 @@ export default function SpeakerLabel({
   // Highlight the word under the drag cursor.
   useEffect(() => {
     if (dragOverWordId == null) return;
-    const el = document.querySelector(
-      `[data-wid="${dragOverWordId}"]`
-    ) as HTMLElement | null;
+    const el = document.querySelector(`[data-wid="${dragOverWordId}"]`) as HTMLElement | null;
     if (!el) return;
     const prev = el.style.boxShadow;
     el.style.boxShadow = `inset 3px 0 0 ${color}`;
@@ -263,10 +255,7 @@ export default function SpeakerLabel({
               aria-controls={panelId}
             >
               {displayLabel}
-              <ChevronDown
-                size={12}
-                className="opacity-50 transition group-hover:opacity-80"
-              />
+              <ChevronDown size={12} className="opacity-50 transition group-hover:opacity-80" />
             </button>
           </PopoverTrigger>
 
@@ -305,12 +294,7 @@ export default function SpeakerLabel({
               {canRenameTo && (
                 <button
                   type="button"
-                  onClick={() =>
-                    applySpeaker(
-                      mode === "replace" ? "new" : speakerId,
-                      trimmedQuery
-                    )
-                  }
+                  onClick={() => applySpeaker(mode === "replace" ? "new" : speakerId, trimmedQuery)}
                   className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
                 >
                   <UserRoundPen size={13} className="shrink-0 text-neutral-400" />
@@ -329,15 +313,11 @@ export default function SpeakerLabel({
                   className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
                 >
                   <Plus size={13} className="shrink-0 text-neutral-400" />
-                  <span>
-                    {t("speaker.create", { name: trimmedQuery })}
-                  </span>
+                  <span>{t("speaker.create", { name: trimmedQuery })}</span>
                 </button>
               )}
               {filtered.length === 0 && !canCreate && !canRenameTo && (
-                <p className="px-2.5 py-2 text-[12px] text-neutral-400">
-                  {t("speaker.noMatches")}
-                </p>
+                <p className="px-2.5 py-2 text-[12px] text-neutral-400">{t("speaker.noMatches")}</p>
               )}
               {filtered.map((s) => (
                 <SpeakerOption
@@ -523,9 +503,7 @@ export function SelectionSpeakerPopover({
               className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-[13px] text-neutral-700 transition hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/80"
             >
               <Plus size={13} className="shrink-0 text-neutral-400" />
-              <span>
-                {t("speaker.create", { name: trimmedQuery })}
-              </span>
+              <span>{t("speaker.create", { name: trimmedQuery })}</span>
             </button>
           )}
           {filtered.map((s) => (

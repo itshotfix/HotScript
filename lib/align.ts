@@ -415,9 +415,8 @@ export function estimateSpeechLag(
   const loFrame = Math.max(0, Math.floor((first - maxLagS) / frameS));
   const hiFrame = Math.min(speechFrames.length, Math.ceil((last + maxLagS) / frameS));
   if (hiFrame - loFrame < 2) return 0;
-  return pickBest((lag) =>
-    agreementAtLag(words, speechFrames, lag, frameS, loFrame, hiFrame)
-  ).bestLag;
+  return pickBest((lag) => agreementAtLag(words, speechFrames, lag, frameS, loFrame, hiFrame))
+    .bestLag;
 }
 
 /** How far back an onset may be dragged to find the true start of the sound. */
@@ -678,7 +677,10 @@ const SLIVER_MAX_S = 0.1;
 
 /** Rough syllable count: vowel groups, at least one. */
 function syllableCount(text: string): number {
-  const groups = text.toLowerCase().replace(/[^a-z]/g, "").match(/[aeiouy]+/g);
+  const groups = text
+    .toLowerCase()
+    .replace(/[^a-z]/g, "")
+    .match(/[aeiouy]+/g);
   return Math.max(1, groups ? groups.length : 1);
 }
 

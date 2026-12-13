@@ -27,10 +27,7 @@ const INSTALL_ID_KEY = "rescript.installId";
 const ENABLED_KEY = "rescript.telemetry";
 
 export type TelemetryEvent =
-  | "app_opened"
-  | "project_created"
-  | "transcription_completed"
-  | "export_completed";
+  "app_opened" | "project_created" | "transcription_completed" | "export_completed";
 
 type Props = Record<string, string | number | boolean>;
 

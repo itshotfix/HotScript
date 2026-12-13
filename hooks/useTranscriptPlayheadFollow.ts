@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useEditorStore } from "@/lib/store";
 import { findActiveWordId } from "@/lib/transcript";
 
@@ -57,9 +51,7 @@ export function useTranscriptPlayheadFollow({
     const { words, currentTime } = useEditorStore.getState();
     const activeId = findActiveWordId(words, currentTime);
     const el =
-      activeId < 0
-        ? null
-        : containerRef.current?.querySelector(`[data-wid="${activeId}"]`);
+      activeId < 0 ? null : containerRef.current?.querySelector(`[data-wid="${activeId}"]`);
     if (!el) {
       setFollowDirection(null);
       return { offscreen: false as const };
@@ -125,27 +117,19 @@ export function useTranscriptPlayheadFollow({
       scroller.removeEventListener("scroll", onScroll);
       window.clearTimeout(userScrollGestureTimerRef.current);
     };
-  }, [
-    scrollRef,
-    markUserScrollGesture,
-    measurePlayheadAnchor,
-    playing,
-  ]);
+  }, [scrollRef, markUserScrollGesture, measurePlayheadAnchor, playing]);
 
   // Keep the active word inside the comfort band during playback.
   useEffect(() => {
     if (!playing || !followPlayhead || activeWordId < 0) return;
     const scroller = scrollRef.current;
-    const el = containerRef.current?.querySelector(
-      `[data-wid="${activeWordId}"]`
-    );
+    const el = containerRef.current?.querySelector(`[data-wid="${activeWordId}"]`);
     if (!scroller || !el) return;
     const wordRect = el.getBoundingClientRect();
     const scrollerRect = scroller.getBoundingClientRect();
     const viewTop = scrollerRect.top + HEADER_H;
     const viewBottom = scrollerRect.bottom;
-    if (wordRect.top >= viewTop + EDGE_PAD && wordRect.bottom <= viewBottom - EDGE_PAD)
-      return;
+    if (wordRect.top >= viewTop + EDGE_PAD && wordRect.bottom <= viewBottom - EDGE_PAD) return;
     const wordCentre = wordRect.top + wordRect.height / 2;
     const paneCentre = (viewTop + viewBottom) / 2;
     scroller.scrollTo({
@@ -166,13 +150,7 @@ export function useTranscriptPlayheadFollow({
         resumeFollowPlayhead();
     });
     return () => cancelAnimationFrame(raf);
-  }, [
-    followPlayhead,
-    playing,
-    activeWordId,
-    measurePlayheadAnchor,
-    resumeFollowPlayhead,
-  ]);
+  }, [followPlayhead, playing, activeWordId, measurePlayheadAnchor, resumeFollowPlayhead]);
 
   return {
     showFollowControl: !followPlayhead && playing,

@@ -20,23 +20,14 @@ import {
   Languages,
   Loader2,
 } from "lucide-react";
-import {
-  SignalBarsHigh,
-  SignalBarsLow,
-  SignalBarsMedium,
-} from "./SignalBars";
+import { SignalBarsHigh, SignalBarsLow, SignalBarsMedium } from "./SignalBars";
 import {
   INDIAN_TRANSCRIPT_LANGUAGE_ORDER,
   INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER,
   TRANSCRIPT_LANGUAGES,
   type TranscriptLanguage,
 } from "@/lib/languages";
-import {
-  MODEL_ORDER,
-  MODELS,
-  isModelId,
-  isWhisperModel,
-} from "@/lib/models";
+import { MODEL_ORDER, MODELS, isModelId, isWhisperModel } from "@/lib/models";
 import type { TranscriptSource } from "@/lib/source";
 import {
   hydrateModelPreference,
@@ -111,11 +102,7 @@ export function useModelOption(): ModelOptionContextValue {
 }
 
 /** Let a custom option drive the closed trigger while it is selected. */
-export function useOptionTrigger(
-  id: TranscriptSource,
-  trigger: OptionTrigger,
-  enabled = true
-) {
+export function useOptionTrigger(id: TranscriptSource, trigger: OptionTrigger, enabled = true) {
   const selector = useSelectorCtx();
   const { label, icon, iconClassName, busy } = trigger;
   useEffect(() => {
@@ -212,8 +199,7 @@ export default function ModelSelector({
   const activeTrigger = triggers[source];
   // Prefer the option's registered trigger. Fall back carefully so an unmounted
   // custom option (e.g. import) never shows the raw id + default wave icon.
-  const TriggerIcon =
-    activeTrigger?.icon ?? (source === "import" ? FileText : AudioLines);
+  const TriggerIcon = activeTrigger?.icon ?? (source === "import" ? FileText : AudioLines);
   const baseTriggerLabel =
     activeTrigger?.label ??
     (isModelId(source)
@@ -221,12 +207,11 @@ export default function ModelSelector({
       : source === "whisperx"
         ? "WhisperX Large-v3"
         : source === "import"
-        ? t("model.importTranscript")
-        : String(source));
+          ? t("model.importTranscript")
+          : String(source));
   const languageInfo = TRANSCRIPT_LANGUAGES[transcriptLanguage];
   const showLanguageInTrigger =
-    (source === "whisperx" || isWhisperModel(source)) &&
-    !activeTrigger?.busy;
+    (source === "whisperx" || isWhisperModel(source)) && !activeTrigger?.busy;
 
   // Always mount options (hidden when closed) so custom triggers stay registered.
   const options = children ?? (
@@ -252,12 +237,7 @@ export default function ModelSelector({
 
   return (
     <ModelSelectorCtx.Provider value={ctx}>
-      <Popover
-        open={open}
-        onOpenChange={setOpen}
-        placement="bottom-end"
-        backdrop
-      >
+      <Popover open={open} onOpenChange={setOpen} placement="bottom-end" backdrop>
         <div className="relative z-30 shrink-0">
           <PopoverTrigger>
             <button
@@ -397,21 +377,28 @@ export function ModelOption({
         role="option"
         aria-selected={selected}
         onClick={handleClick}
-        className={`flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition cursor-pointer ${selected
+        className={`flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition cursor-pointer ${
+          selected
             ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
             : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
-          }`}
+        }`}
       >
         <span className="flex w-full items-center gap-2.5">
           <Icon
             size={15}
-            className={selected ? "text-neutral-700 dark:text-neutral-200" : "text-neutral-400 dark:text-neutral-500"}
+            className={
+              selected
+                ? "text-neutral-700 dark:text-neutral-200"
+                : "text-neutral-400 dark:text-neutral-500"
+            }
           />
           <span className="min-w-0 flex-1 text-[13px] font-medium leading-tight">
             {resolvedLabel}
           </span>
           {resolvedMeta && (
-            <span className="shrink-0 text-[11px] text-neutral-400 dark:text-neutral-500">{resolvedMeta}</span>
+            <span className="shrink-0 text-[11px] text-neutral-400 dark:text-neutral-500">
+              {resolvedMeta}
+            </span>
           )}
         </span>
         {children}
@@ -422,7 +409,9 @@ export function ModelOption({
 
 /** Separator between option groups (e.g. Whisper vs import). */
 export function ModelOptionSeparator() {
-  return <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" role="separator" />;
+  return (
+    <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" role="separator" />
+  );
 }
 
 /** Language hint as a flyout submenu inside the model / transcript-source menu. */
@@ -467,10 +456,11 @@ export function LanguageSection() {
                 setSubmenuOpen((v) => !v);
                 selector.keepMenuOpen();
               }}
-              className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${submenuOpen
+              className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${
+                submenuOpen
                   ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
                   : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
-                }`}
+              }`}
             >
               <LanguageGlyph
                 id={language}
@@ -482,8 +472,9 @@ export function LanguageSection() {
               </span>
               <ChevronRight
                 size={14}
-                className={`shrink-0 text-neutral-400 transition dark:text-neutral-500 ${submenuOpen ? "rotate-180" : ""
-                  }`}
+                className={`shrink-0 text-neutral-400 transition dark:text-neutral-500 ${
+                  submenuOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
           </PopoverTrigger>
@@ -495,9 +486,16 @@ export function LanguageSection() {
             className="z-50 w-56 overflow-hidden p-1"
           >
             {LANGUAGE_GROUPS.map(({ labelKey, ids }, groupIndex) => (
-              <div key={labelKey ?? "detect"} role="group" aria-label={labelKey ? t(labelKey) : undefined}>
+              <div
+                key={labelKey ?? "detect"}
+                role="group"
+                aria-label={labelKey ? t(labelKey) : undefined}
+              >
                 {groupIndex > 0 && (
-                  <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" role="separator" />
+                  <div
+                    className="my-1 border-t border-neutral-100 dark:border-neutral-800"
+                    role="separator"
+                  />
                 )}
                 {labelKey && (
                   <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
@@ -514,15 +512,20 @@ export function LanguageSection() {
                       role="menuitemradio"
                       aria-checked={selected}
                       onClick={() => select(id)}
-                      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${selected
+                      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${
+                        selected
                           ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
                           : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
-                        }`}
+                      }`}
                     >
                       <LanguageGlyph
                         id={id}
                         size="sm"
-                        className={selected ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" : "bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100"}
+                        className={
+                          selected
+                            ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                            : "bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100"
+                        }
                       />
                       <span className="min-w-0 flex-1 text-[13px] font-medium leading-tight">
                         {option.nativeLabel}

@@ -42,5 +42,6 @@ export const de: Record<DesktopMessageKey, string> = {
   updateDetail: "Starten Sie jetzt neu, um das Update anzuwenden.",
   download: "Herunterladen",
   updateAvailableMessage: "HotScript {version} ist verfügbar.",
-  updateDownloadDetail: "Laden Sie das neue Installationsprogramm herunter und ersetzen Sie HotScript im Ordner „Programme“.",
+  updateDownloadDetail:
+    "Laden Sie das neue Installationsprogramm herunter und ersetzen Sie HotScript im Ordner „Programme“.",
 };

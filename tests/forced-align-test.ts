@@ -50,26 +50,11 @@ function word(id: number, text: string, start: number, end: number): Word {
   assert(normalizeForCtc("Shot.") === "SHOT", "punctuation is stripped");
   assert(normalizeForCtc("don't") === "DON'T", "apostrophes survive");
   assert(normalizeForCtc("1985") === "", "digits have no spelling");
-  assert(
-    normalizeForCtc("café", "latin-upper") === "CAFE",
-    "accents fold for Latin-upper"
-  );
-  assert(
-    normalizeForCtc("niño", "latin-lower") === "nino",
-    "accents fold for Latin-lower / MMS"
-  );
-  assert(
-    normalizeForCtc("über", "latin-lower") === "uber",
-    "German umlaut folds"
-  );
-  assert(
-    normalizeForCtc("你好世界!", "cjk") === "你好世界",
-    "CJK keeps Han and drops punctuation"
-  );
-  assert(
-    normalizeForCtc("OK了", "cjk") === "OK了",
-    "CJK keeps Latin letters uppercased"
-  );
+  assert(normalizeForCtc("café", "latin-upper") === "CAFE", "accents fold for Latin-upper");
+  assert(normalizeForCtc("niño", "latin-lower") === "nino", "accents fold for Latin-lower / MMS");
+  assert(normalizeForCtc("über", "latin-lower") === "uber", "German umlaut folds");
+  assert(normalizeForCtc("你好世界!", "cjk") === "你好世界", "CJK keeps Han and drops punctuation");
+  assert(normalizeForCtc("OK了", "cjk") === "OK了", "CJK keeps Latin letters uppercased");
   console.log("normalisation: ok");
 }
 
@@ -157,16 +142,16 @@ function word(id: number, text: string, start: number, end: number): Word {
   for (let i = 0; i < 60; i++) many.push(word(i, "w", i * 0.5, i * 0.5 + 0.4));
   const batches = groupWordsForAlignment(many, 10, 0.05);
   assert(batches.length > 1, "long input should be split");
-  assert(
-    batches.reduce((n, b) => n + b.length, 0) === many.length,
-    "batching must not drop words"
-  );
+  assert(batches.reduce((n, b) => n + b.length, 0) === many.length, "batching must not drop words");
   for (const b of batches) {
     assert(b.length > 0, "no empty batches");
     assert(b[b.length - 1]!.end - b[0]!.start <= 16, "batches stay near the limit");
   }
   const flat = batches.flat().map((w) => w.id);
-  assert(flat.every((id, i) => id === i), "order is preserved across batches");
+  assert(
+    flat.every((id, i) => id === i),
+    "order is preserved across batches"
+  );
   assert(groupWordsForAlignment([], 10).length === 0, "no words -> no batches");
   console.log(`batching: ok (${many.length} words -> ${batches.length} batches)`);
 }
@@ -201,10 +186,7 @@ function word(id: number, text: string, start: number, end: number): Word {
   const mms = fakeTokenizer({ "<blank>": 0, "<pad>": 1, "</s>": 2, "<unk>": 3 }, 1, 3);
   const v2 = ctcVocabFromTokenizer(mms, "latin-lower");
   assert(v2.blankId === 0, "MMS blank is <blank> at 0, not pad_token_id (1)");
-  assert(
-    v2.delimiterId === undefined,
-    "MMS has no |; encode() would have returned <unk> here"
-  );
+  assert(v2.delimiterId === undefined, "MMS has no |; encode() would have returned <unk> here");
 
   // A tokenizer with no vocabulary lookup at all still has to yield something.
   const bare: CtcTokenizerLike = { pad_token_id: 0, encode: () => [] };

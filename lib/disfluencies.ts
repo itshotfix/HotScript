@@ -92,7 +92,7 @@ function uncoveredSpeechRuns(
   }
 
   const runs: Array<{ start: number; end: number }> = [];
-  for (let i = 0; i < speechFrames.length; ) {
+  for (let i = 0; i < speechFrames.length;) {
     if (!speechFrames[i] || covered[i]) {
       i++;
       continue;
@@ -134,9 +134,7 @@ function collectUncoveredSpeechSpans(
   const runs = uncoveredSpeechRuns(sorted, speechFrames, frameS);
   if (runs.length === 0) return { spans: [], kept };
 
-  const byEnd = kept
-    .map((w, i) => ({ end: w.end, index: i }))
-    .sort((a, b) => a.end - b.end);
+  const byEnd = kept.map((w, i) => ({ end: w.end, index: i })).sort((a, b) => a.end - b.end);
 
   let endPtr = 0;
   let prevIndex = -1;
@@ -200,9 +198,7 @@ export function insertDisfluencyPlaceholders(
     deleted: false,
   }));
 
-  const merged = [...sorted, ...placeholders].sort(
-    (a, b) => a.start - b.start || a.end - b.end
-  );
+  const merged = [...sorted, ...placeholders].sort((a, b) => a.start - b.start || a.end - b.end);
   return merged.map((w, i) => (w.id === i ? w : { ...w, id: i }));
 }
 
@@ -256,9 +252,7 @@ export function findUncoveredSpeechCandidates(
  * re-transcribe such words first; whatever is still oversized is flagged.
  */
 export function findOversizedWordCandidates(words: Word[]): UntranscribedSpeechCandidate[] {
-  const sorted = words
-    .filter((w) => !w.deleted)
-    .sort((a, b) => a.start - b.start || a.end - b.end);
+  const sorted = words.filter((w) => !w.deleted).sort((a, b) => a.start - b.start || a.end - b.end);
   const out: UntranscribedSpeechCandidate[] = [];
   sorted.forEach((w, i) => {
     const letters = Array.from(w.text.normalize("NFC")).filter((ch) => /\p{L}/u.test(ch)).length;
@@ -271,8 +265,14 @@ export function findOversizedWordCandidates(words: Word[]): UntranscribedSpeechC
       key: `oversized-${w.id}-${start.toFixed(3)}-${end.toFixed(3)}`,
       start,
       end,
-      beforeText: sorted.slice(Math.max(0, i - 2), i + 1).map((x) => x.text).join(" "),
-      afterText: sorted.slice(i + 1, i + 4).map((x) => x.text).join(" "),
+      beforeText: sorted
+        .slice(Math.max(0, i - 2), i + 1)
+        .map((x) => x.text)
+        .join(" "),
+      afterText: sorted
+        .slice(i + 1, i + 4)
+        .map((x) => x.text)
+        .join(" "),
       reason: `"${w.text}" lasts ${(w.end - w.start).toFixed(1)} s — it may hide untranscribed speech (often a retake). Review required.`,
     });
   });

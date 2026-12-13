@@ -31,7 +31,12 @@ import {
   type SelectionProblem,
 } from "@/lib/regenerate";
 import { useEditorStore } from "@/lib/store";
-import { fetchVoiceStatus, generateLine, installVoiceEngine, VoiceClientError } from "@/lib/voiceClient";
+import {
+  fetchVoiceStatus,
+  generateLine,
+  installVoiceEngine,
+  VoiceClientError,
+} from "@/lib/voiceClient";
 import type { VoiceStatusInfo } from "@/lib/voice/types";
 import type { MessageKey } from "@/lib/i18n/messages/en";
 
@@ -168,7 +173,12 @@ export default function RegenerateSpeechPopover({
     const state = useEditorStore.getState();
     const file = state.videoFile;
     if (!file) return;
-    const reference = pickReferenceWindow(state.words, target.speaker, isFillerWord, state.regenerations);
+    const reference = pickReferenceWindow(
+      state.words,
+      target.speaker,
+      isFillerWord,
+      state.regenerations
+    );
     if (!reference) {
       setError(t("regen.problemReference"));
       return;
@@ -222,7 +232,13 @@ export default function RegenerateSpeechPopover({
   }, [target, voiceLanguage, busy, text, t, onClose]);
 
   const notInstalled = status && !status.ready;
-  const canGenerate = !!target && !!voiceLanguage && !!text.trim() && !busy && status?.ready === true && fit?.status !== "too-long";
+  const canGenerate =
+    !!target &&
+    !!voiceLanguage &&
+    !!text.trim() &&
+    !busy &&
+    status?.ready === true &&
+    fit?.status !== "too-long";
 
   return (
     <FloatingPortal>

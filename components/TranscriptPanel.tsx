@@ -34,18 +34,11 @@ import { duplicateBadgeCount, planDuplicateRemoval } from "@/lib/duplicateTakes"
 import { useDuplicateTakes } from "@/hooks/useDuplicateTakes";
 import TranscriptToolsMenu from "./TranscriptToolsMenu";
 import { LiveTranscriptPreview } from "./LiveTranscriptPreview";
-import {
-  isTranscriptFile,
-  parseTranscriptFile,
-  TRANSCRIPT_ACCEPT,
-} from "@/lib/parseTranscript";
+import { isTranscriptFile, parseTranscriptFile, TRANSCRIPT_ACCEPT } from "@/lib/parseTranscript";
 import type { Word } from "@/lib/types";
 import TranscriptScrollIndicator from "./TranscriptScrollIndicator";
 import TranscriptTextLayer from "./TranscriptTextLayer";
-import SpeakerLabel, {
-  SelectionSpeakerButton,
-  SelectionSpeakerPopover,
-} from "./SpeakerLabel";
+import SpeakerLabel, { SelectionSpeakerButton, SelectionSpeakerPopover } from "./SpeakerLabel";
 import {
   getActiveSceneBoundaries,
   getKeepRanges,
@@ -55,10 +48,7 @@ import {
 } from "@/lib/edits";
 import { useTranscriptSelection } from "@/hooks/useTranscriptSelection";
 import { useTranscriptPlayheadFollow } from "@/hooks/useTranscriptPlayheadFollow";
-import {
-  getCachedTranscriptionAudio,
-  useTranscriber,
-} from "@/hooks/useTranscriber";
+import { getCachedTranscriptionAudio, useTranscriber } from "@/hooks/useTranscriber";
 import TranscriptionRuntimeDialog from "./TranscriptionRuntimeDialog";
 import { VAD_SAMPLE_RATE } from "@/lib/vad";
 import { useWordAnchorFloating } from "@/hooks/useWordAnchorFloating";
@@ -112,26 +102,24 @@ const WordSpan = memo(function WordSpan({
   const onlyReplacementGlyph = /^[\uFFFD\s]+$/.test(word.text);
   if (onlyReplacementGlyph) return null;
   const needsReview =
-    word.unicodeIssue === "replacement-char" ||
-    word.unicodeIssue === "script-review";
-  const tooltip =
-    needsReview
-      ? "Verify spelling — click to correct"
-      : fillerReason
-        ? `${effectiveCategory === "confirmed" ? "Confirmed filler" : "Possible filler"}: ${fillerReason}`
-        : placeholder
-          ? t("transcript.hesitation")
-          : cutOut && duplicateCut
-            ? "Duplicate take — removed"
+    word.unicodeIssue === "replacement-char" || word.unicodeIssue === "script-review";
+  const tooltip = needsReview
+    ? "Verify spelling — click to correct"
+    : fillerReason
+      ? `${effectiveCategory === "confirmed" ? "Confirmed filler" : "Possible filler"}: ${fillerReason}`
+      : placeholder
+        ? t("transcript.hesitation")
+        : cutOut && duplicateCut
+          ? "Duplicate take — removed"
           : duplicatePending === "remove"
             ? "Duplicate take — still plays until you press Remove all duplicates"
             : duplicatePending === "review"
               ? "Possible duplicate — needs review"
               : word.regenId
                 ? "Regenerated voice (Beta)"
-              : word.altText
-                ? `${word.altText} — Alt+click to switch script`
-                : undefined;
+                : word.altText
+                  ? `${word.altText} — Alt+click to switch script`
+                  : undefined;
 
   // The trailing space lives inside the span so that selection and deletion
   // highlights are continuous across words instead of breaking at each gap.
@@ -150,28 +138,29 @@ const WordSpan = memo(function WordSpan({
         if (e.altKey) e.preventDefault();
       }}
       onClick={(e) => onClick(word, e.currentTarget, e.altKey)}
-      className={`py-0.5 cursor-pointer transition-colors duration-75 ${cutOut && duplicateCut
-        ? "word-deleted word-dup-cut"
-        : cutOut
-        ? "word-deleted word-cut"
-        : active
-          ? "bg-neutral-200/80 text-neutral-900 dark:bg-neutral-700/80 dark:text-neutral-50"
-          : placeholder
-            ? "italic text-neutral-400 hover:bg-neutral-50 dark:text-neutral-500 dark:hover:bg-neutral-800/60"
-            : duplicatePending === "remove"
-              ? "word-dup-pending"
-              : duplicatePending === "review"
-                ? "underline decoration-amber-400 decoration-dotted decoration-2 underline-offset-[3px] text-neutral-800 hover:bg-amber-50 dark:text-neutral-200 dark:decoration-amber-600 dark:hover:bg-amber-950/30"
-            : effectiveCategory === "confirmed"
-              ? "rounded bg-rose-100/90 px-0.5 text-rose-800 ring-1 ring-rose-300/70 hover:bg-rose-200/70 dark:bg-rose-950/55 dark:text-rose-300 dark:ring-rose-800/70"
-              : effectiveCategory === "possible"
-                ? "rounded bg-amber-100/90 px-0.5 text-amber-900 ring-1 ring-amber-300/70 hover:bg-amber-200/70 dark:bg-amber-950/45 dark:text-amber-200 dark:ring-amber-700/60"
-                : needsReview
-                  ? "underline decoration-neutral-400/70 decoration-dotted underline-offset-2 text-neutral-800 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
-                  : word.regenId
-                    ? "underline decoration-[#6E56CF]/60 decoration-dotted decoration-2 underline-offset-[3px] text-neutral-800 hover:bg-violet-50 dark:text-neutral-200 dark:decoration-[#8E7CFF]/70 dark:hover:bg-violet-950/30"
-                  : "text-neutral-800 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
-        }`}
+      className={`py-0.5 cursor-pointer transition-colors duration-75 ${
+        cutOut && duplicateCut
+          ? "word-deleted word-dup-cut"
+          : cutOut
+            ? "word-deleted word-cut"
+            : active
+              ? "bg-neutral-200/80 text-neutral-900 dark:bg-neutral-700/80 dark:text-neutral-50"
+              : placeholder
+                ? "italic text-neutral-400 hover:bg-neutral-50 dark:text-neutral-500 dark:hover:bg-neutral-800/60"
+                : duplicatePending === "remove"
+                  ? "word-dup-pending"
+                  : duplicatePending === "review"
+                    ? "underline decoration-amber-400 decoration-dotted decoration-2 underline-offset-[3px] text-neutral-800 hover:bg-amber-50 dark:text-neutral-200 dark:decoration-amber-600 dark:hover:bg-amber-950/30"
+                    : effectiveCategory === "confirmed"
+                      ? "rounded bg-rose-100/90 px-0.5 text-rose-800 ring-1 ring-rose-300/70 hover:bg-rose-200/70 dark:bg-rose-950/55 dark:text-rose-300 dark:ring-rose-800/70"
+                      : effectiveCategory === "possible"
+                        ? "rounded bg-amber-100/90 px-0.5 text-amber-900 ring-1 ring-amber-300/70 hover:bg-amber-200/70 dark:bg-amber-950/45 dark:text-amber-200 dark:ring-amber-700/60"
+                        : needsReview
+                          ? "underline decoration-neutral-400/70 decoration-dotted underline-offset-2 text-neutral-800 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
+                          : word.regenId
+                            ? "underline decoration-[#6E56CF]/60 decoration-dotted decoration-2 underline-offset-[3px] text-neutral-800 hover:bg-violet-50 dark:text-neutral-200 dark:decoration-[#8E7CFF]/70 dark:hover:bg-violet-950/30"
+                            : "text-neutral-800 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
+      }`}
     >
       {word.text}{" "}
     </span>
@@ -246,34 +235,27 @@ export default function TranscriptPanel() {
   const source = useEditorStore((s) => s.source);
   const videoFile = useEditorStore((s) => s.videoFile);
   const transcriptLanguage = useEditorStore((s) => s.transcriptLanguage);
-  const lastTranscriptionFailure = useEditorStore(
-    (s) => s.lastTranscriptionFailure
-  );
+  const lastTranscriptionFailure = useEditorStore((s) => s.lastTranscriptionFailure);
   const { transcribe, transcribeWithWhisperX } = useTranscriber();
   const [runtimeDialogOpen, setRuntimeDialogOpen] = useState(false);
   const [displayProgress, setDisplayProgress] = useState(0);
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   const prevBusyRef = useRef(false);
   const dismissReviewCandidates = useEditorStore((s) => s.dismissReviewCandidates);
-  const addTranscriptCustomFiller = useEditorStore(
-    (s) => s.addTranscriptCustomFiller
-  );
+  const addTranscriptCustomFiller = useEditorStore((s) => s.addTranscriptCustomFiller);
   const undo = useEditorStore((s) => s.undo);
   const playing = useEditorStore((s) => s.playing);
-  const ignoredDuplicateGroupIds = useEditorStore(
-    (s) => s.ignoredDuplicateGroupIds
-  );
+  const ignoredDuplicateGroupIds = useEditorStore((s) => s.ignoredDuplicateGroupIds);
   const activeToolPanel = useEditorStore((s) => s.activeToolPanel);
   const setActiveToolPanel = useEditorStore((s) => s.setActiveToolPanel);
   const activeWordId = useEditorStore((s) => findActiveWordId(s.words, s.currentTime));
 
-  const { analysis: duplicateAnalysis } =
-    useDuplicateTakes({
-      words,
-      language: transcriptLanguage,
-      ignoredGroupIds: ignoredDuplicateGroupIds,
-      enabled: status === "ready",
-    });
+  const { analysis: duplicateAnalysis } = useDuplicateTakes({
+    words,
+    language: transcriptLanguage,
+    ignoredGroupIds: ignoredDuplicateGroupIds,
+    enabled: status === "ready",
+  });
 
   // Same number as the panel headline and the drawer badge.
   const activeDuplicateCount = useMemo(
@@ -297,14 +279,9 @@ export default function TranscriptPanel() {
     return map;
   }, [activeToolPanel, words, duplicateAnalysis]);
 
-  const {
-    confirmedByWordId,
-    possibleByWordId,
-  } = useFillerDetection();
+  const { confirmedByWordId, possibleByWordId } = useFillerDetection();
 
-  const [askLangSelectionKey, setAskLangSelectionKey] = useState<string | null>(
-    null
-  );
+  const [askLangSelectionKey, setAskLangSelectionKey] = useState<string | null>(null);
   const [learnToast, setLearnToast] = useState<{
     text: string;
     undoable: boolean;
@@ -359,30 +336,21 @@ export default function TranscriptPanel() {
   // Correct opened from the screen-reader textarea hands focus back on close.
   const correctReturnFocusRef = useRef<HTMLElement | null>(null);
 
-  const {
-    selection,
-    clearSelection,
-    clearMarks,
-    handleWordClick,
-    releaseToolbar,
-  } = useTranscriptSelection({
-    containerRef,
-    scrollRef,
-    cutOutIds,
-    freezeSelectionRef,
-  });
+  const { selection, clearSelection, clearMarks, handleWordClick, releaseToolbar } =
+    useTranscriptSelection({
+      containerRef,
+      scrollRef,
+      cutOutIds,
+      freezeSelectionRef,
+    });
 
-  const {
-    showFollowControl,
-    followDirection,
-    resumeFollowPlayhead,
-    markUserScrollGesture,
-  } = useTranscriptPlayheadFollow({
-    scrollRef,
-    containerRef,
-    playing,
-    activeWordId,
-  });
+  const { showFollowControl, followDirection, resumeFollowPlayhead, markUserScrollGesture } =
+    useTranscriptPlayheadFollow({
+      scrollRef,
+      containerRef,
+      playing,
+      activeWordId,
+    });
 
   // Clicking a word seeks — resume following so playback stays in view.
   const toggleWordScript = useEditorStore((s) => s.toggleWordScript);
@@ -414,23 +382,21 @@ export default function TranscriptPanel() {
   );
 
   const toolbarOpen = !!(selection && !correcting && !assigningSpeaker && !regenerating);
-  const { setFloating: setToolbarFloating, floatingStyles: toolbarStyles } =
-    useWordAnchorFloating({
-      open: toolbarOpen,
-      wordIds: selection?.ids,
-      containerRef,
-      placement: "top",
-      offsetMain: 8,
-    });
+  const { setFloating: setToolbarFloating, floatingStyles: toolbarStyles } = useWordAnchorFloating({
+    open: toolbarOpen,
+    wordIds: selection?.ids,
+    containerRef,
+    placement: "top",
+    offsetMain: 8,
+  });
 
-  const { setFloating: setCorrectFloating, floatingStyles: correctStyles } =
-    useWordAnchorFloating({
-      open: !!correcting,
-      wordIds: correcting?.ids,
-      containerRef,
-      placement: "top",
-      offsetMain: 12,
-    });
+  const { setFloating: setCorrectFloating, floatingStyles: correctStyles } = useWordAnchorFloating({
+    open: !!correcting,
+    wordIds: correcting?.ids,
+    containerRef,
+    placement: "top",
+    offsetMain: 12,
+  });
 
   const turns = useMemo(() => groupWordsBySpeaker(words), [words]);
 
@@ -443,10 +409,7 @@ export default function TranscriptPanel() {
         alert(t("transcript.invalidFile"));
         return;
       }
-      if (
-        words.length > 0 &&
-        !confirm(t("transcript.replaceConfirm"))
-      ) {
+      if (words.length > 0 && !confirm(t("transcript.replaceConfirm"))) {
         return;
       }
       try {
@@ -455,9 +418,7 @@ export default function TranscriptPanel() {
       } catch (err) {
         console.error(err);
         alert(
-          err instanceof Error
-            ? localizeRuntimeMessage(err.message, t)
-            : t("error.readTranscript")
+          err instanceof Error ? localizeRuntimeMessage(err.message, t) : t("error.readTranscript")
         );
       }
     },
@@ -498,14 +459,12 @@ export default function TranscriptPanel() {
   }, [selection, words, confirmedByWordId, possibleByWordId]);
 
   const currentSelectionKey = selection ? selection.ids.join(",") : null;
-  const askFillerLang =
-    askLangSelectionKey !== null && askLangSelectionKey === currentSelectionKey;
+  const askFillerLang = askLangSelectionKey !== null && askLangSelectionKey === currentSelectionKey;
 
   const applyCustomFiller = useCallback(
     (explicitLang?: CustomFillerLanguage) => {
       if (!selectionDetails || !selectionDetails.canLearn) return;
-      const autoLang =
-        explicitLang ?? customFillerLanguageForTranscript(transcriptLanguage);
+      const autoLang = explicitLang ?? customFillerLanguageForTranscript(transcriptLanguage);
       if (!autoLang) {
         setAskLangSelectionKey(currentSelectionKey);
         return;
@@ -719,16 +678,21 @@ export default function TranscriptPanel() {
     Math.max(displayProgress, Math.min(0.99, targetProgress)),
     false
   );
-  const busyTitle =
-    mediaKind === "audio" ? USER_TRANSCRIBING_AUDIO : USER_TRANSCRIBING_VIDEO;
+  const busyTitle = mediaKind === "audio" ? USER_TRANSCRIBING_AUDIO : USER_TRANSCRIBING_VIDEO;
 
   return (
     // min-h-0 keeps this pane from growing to the transcript's full height —
     // without it the panel wrapper scrolls instead of the list below.
-    <section data-tour="transcript" className="@container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+    <section
+      data-tour="transcript"
+      className="@container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm shadow-neutral-950/[0.03] dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none"
+    >
       {/* Floats above the scroller rather than sticking inside it, so the
           rubber-band overscroll only carries the transcript, not the bar. */}
-      <div data-tour="transcript-header" className="absolute inset-x-0 top-0 z-10 flex h-10 items-center gap-2 border-b border-neutral-100/80 bg-white/75 px-3 backdrop-blur-md sm:px-4 dark:border-neutral-800/80 dark:bg-neutral-900/75">
+      <div
+        data-tour="transcript-header"
+        className="absolute inset-x-0 top-0 z-10 flex h-10 items-center gap-2 border-b border-neutral-100/80 bg-white/75 px-3 backdrop-blur-md sm:px-4 dark:border-neutral-800/80 dark:bg-neutral-900/75"
+      >
         <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
           {t("transcript.header")}
         </span>
@@ -751,12 +715,9 @@ export default function TranscriptPanel() {
         <div className="ml-auto flex items-center gap-2">
           {deletedCount > 0 && (
             <span className="shrink-0 whitespace-nowrap rounded-full bg-[#E5484D]/10 px-2 py-0.5 text-[10px] font-medium text-[#CE2C31] line-through decoration-[#E5484D] dark:bg-[#E5484D]/20 dark:text-[#FF9592]">
-              {t(
-                deletedCount === 1
-                  ? "transcript.wordDeleted"
-                  : "transcript.wordsDeleted",
-                { count: deletedCount }
-              )}
+              {t(deletedCount === 1 ? "transcript.wordDeleted" : "transcript.wordsDeleted", {
+                count: deletedCount,
+              })}
             </span>
           )}
           {status === "ready" && (
@@ -765,9 +726,7 @@ export default function TranscriptPanel() {
               data-testid="duplicates-panel-toggle"
               data-tour="duplicates"
               onClick={() =>
-                setActiveToolPanel(
-                  activeToolPanel === "duplicates" ? null : "duplicates"
-                )
+                setActiveToolPanel(activeToolPanel === "duplicates" ? null : "duplicates")
               }
               title="Review duplicate takes"
               className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition ${
@@ -972,9 +931,9 @@ export default function TranscriptPanel() {
           )}
 
           {status === "ready" && words.length === 0 && (
-              <p className="mt-2 flex items-center gap-1 text-sm font-medium text-neutral-500 dark:text-neutral-500">
-                <VolumeOff size={16} /> {t("transcript.noSpeech")}
-              </p>
+            <p className="mt-2 flex items-center gap-1 text-sm font-medium text-neutral-500 dark:text-neutral-500">
+              <VolumeOff size={16} /> {t("transcript.noSpeech")}
+            </p>
           )}
 
           {status === "ready" && (
@@ -1005,10 +964,7 @@ export default function TranscriptPanel() {
                               <SilenceMarker seconds={silenceBeforeWordId.get(w.id)!} />
                             )}
                             {split && (
-                              <SplitMarker
-                                boundaryId={split.id}
-                                onJoin={removeSceneBoundary}
-                              />
+                              <SplitMarker boundaryId={split.id} onJoin={removeSceneBoundary} />
                             )}
                             <WordSpan
                               word={w}
@@ -1017,15 +973,9 @@ export default function TranscriptPanel() {
                               cutOut={cutOutIds.has(w.id)}
                               active={w.id === activeWordId}
                               fillerCategory={
-                                confirmedCand
-                                  ? "confirmed"
-                                  : possibleCand
-                                    ? "possible"
-                                    : null
+                                confirmedCand ? "confirmed" : possibleCand ? "possible" : null
                               }
-                              fillerReason={
-                                confirmedCand?.reason ?? possibleCand?.reason
-                              }
+                              fillerReason={confirmedCand?.reason ?? possibleCand?.reason}
                               onClick={onWordClick}
                             />
                             {showDeleted && w.id === lastWordId && silenceBeforeWordId.has(-1) && (
@@ -1136,17 +1086,16 @@ export default function TranscriptPanel() {
                     )}
                   </div>
                 )}
-                {selectionDetails &&
-                  selectionDetails.overlappingPossibleIds.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleDismissPossibleSelection}
-                      className="cursor-pointer rounded-full px-2.5 py-1.5 text-[12px] font-medium text-neutral-500 transition hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-700"
-                      title="Keep / mark as meaningful speech"
-                    >
-                      Not filler
-                    </button>
-                  )}
+                {selectionDetails && selectionDetails.overlappingPossibleIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleDismissPossibleSelection}
+                    className="cursor-pointer rounded-full px-2.5 py-1.5 text-[12px] font-medium text-neutral-500 transition hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-700"
+                    title="Keep / mark as meaningful speech"
+                  >
+                    Not filler
+                  </button>
+                )}
               </div>
             </FloatingPortal>
           )}
@@ -1202,7 +1151,9 @@ export default function TranscriptPanel() {
                 style={correctStyles}
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-neutral-800 dark:text-neutral-100">{t("transcript.correct")}</span>
+                  <span className="text-[13px] font-semibold text-neutral-800 dark:text-neutral-100">
+                    {t("transcript.correct")}
+                  </span>
                   <button
                     onClick={closeCorrect}
                     aria-label="Close"

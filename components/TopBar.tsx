@@ -84,9 +84,7 @@ export default function TopBar({ children }: { children?: React.ReactNode }) {
         </div>
       )}
 
-      <div className="app-no-drag ml-auto flex items-center gap-1">
-        {children}
-      </div>
+      <div className="app-no-drag ml-auto flex items-center gap-1">{children}</div>
     </header>
   );
 }

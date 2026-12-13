@@ -45,17 +45,8 @@ import {
   type WhisperModel,
 } from "@/lib/models";
 import { cleanTranscript } from "@/lib/hallucinations";
-import {
-  ALIGN_LEAD_S,
-  alignWordsToSpeech,
-  applyAlignLead,
-  speechEnvelope,
-} from "@/lib/align";
-import {
-  ALIGN_MODELS,
-  alignModelFor,
-  type AlignModelInfo,
-} from "@/lib/alignModels";
+import { ALIGN_LEAD_S, alignWordsToSpeech, applyAlignLead, speechEnvelope } from "@/lib/align";
+import { ALIGN_MODELS, alignModelFor, type AlignModelInfo } from "@/lib/alignModels";
 import { insertDisfluencyPlaceholders } from "@/lib/disfluencies";
 import {
   diarizationWindows,
@@ -235,10 +226,7 @@ function postLive(msg: WorkerResponse) {
 function postPartial(text: string) {
   postLive({
     type: "partial",
-    text:
-      text.length > PARTIAL_TAIL_CHARS
-        ? `…${text.slice(-PARTIAL_TAIL_CHARS)}`
-        : text,
+    text: text.length > PARTIAL_TAIL_CHARS ? `…${text.slice(-PARTIAL_TAIL_CHARS)}` : text,
   });
 }
 
@@ -388,10 +376,7 @@ function parakeetModel(): ModelDefinition<ParakeetInstance> {
           asrDevice = "webgpu";
           return model as ParakeetInstance;
         } catch (err) {
-          console.warn(
-            "Parakeet WebGPU/fp16 load failed; falling back to WASM int8.",
-            err
-          );
+          console.warn("Parakeet WebGPU/fp16 load failed; falling back to WASM int8.", err);
           fallbackDevicePolicy.preferWasm();
         }
       }
@@ -419,7 +404,7 @@ function parakeetModel(): ModelDefinition<ParakeetInstance> {
  * file. Scoping it to the load keeps both paths clean.
  */
 function servedLocally<T>(definition: ModelDefinition<T>): ModelDefinition<T> {
-  const withLocalPath = async <R,>(fn: () => Promise<R>): Promise<R> => {
+  const withLocalPath = async <R>(fn: () => Promise<R>): Promise<R> => {
     const previousAllow = env.allowLocalModels;
     const previousPath = env.localModelPath;
     env.allowLocalModels = true;
@@ -479,9 +464,7 @@ models.subscribe((snap) => {
   post({
     type: "progress",
     message:
-      rec.fromCache === true
-        ? en["progress.loadingSpeechCache"]
-        : en["progress.downloadingSpeech"],
+      rec.fromCache === true ? en["progress.loadingSpeechCache"] : en["progress.downloadingSpeech"],
     value: rec.indeterminate ? null : rec.percent,
   });
 });
@@ -519,9 +502,7 @@ const CRISPER_PROMPT_TOKENS = [
  *
  * Idempotent, so re-running it after a WebGPU-to-WASM reload is harmless.
  */
-function markCrisperPromptTokensSpecial(
-  transcriber: AutomaticSpeechRecognitionPipeline
-): void {
+function markCrisperPromptTokensSpecial(transcriber: AutomaticSpeechRecognitionPipeline): void {
   try {
     // Tokenizer internals are untyped in transformers.js.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -569,17 +550,13 @@ function buildAlignerRegistry(): Record<string, ModelDefinition<Aligner>> {
   for (const info of Object.values(ALIGN_MODELS)) {
     if (!byId.has(info.id)) byId.set(info.id, info);
   }
-  return Object.fromEntries(
-    [...byId.entries()].map(([id, info]) => [id, alignerModel(info)])
-  );
+  return Object.fromEntries([...byId.entries()].map(([id, info]) => [id, alignerModel(info)]));
 }
 
 const aligners = new ModelManager({ models: buildAlignerRegistry() });
 
 async function getAsr(choice: WhisperModel) {
-  const transcriber = await models.load<AutomaticSpeechRecognitionPipeline>(
-    MODELS[choice].id
-  );
+  const transcriber = await models.load<AutomaticSpeechRecognitionPipeline>(MODELS[choice].id);
   // Keyed on the checkpoint, not on the prefix: the repair is required by
   // CrisperWhisper's vocabulary layout, so it applies even without one.
   if (isCrisperModel(choice)) {
@@ -673,10 +650,7 @@ function getVad(): Promise<VadModel | null> {
   return vadPromise;
 }
 
-async function speechFramesWithSilero(
-  model: VadModel,
-  audio: Float32Array
-): Promise<boolean[]> {
+async function speechFramesWithSilero(model: VadModel, audio: Float32Array): Promise<boolean[]> {
   const frameSize = VAD_FRAME_SIZE;
   const n = Math.ceil(audio.length / frameSize) || 0;
   const out: boolean[] = new Array(n);
@@ -703,10 +677,7 @@ async function speechFramesWithSilero(
 }
 
 /** Turn speech-frame flags into segments, with a full-audio fallback. */
-function segmentsOrFull(
-  frames: boolean[],
-  audio: Float32Array
-): SpeechSegment[] {
+function segmentsOrFull(frames: boolean[], audio: Float32Array): SpeechSegment[] {
   const segments = speechSegmentsFromFrames(frames, audio.length, {
     maxGapS: SPEECH_MAX_GAP_S,
     padS: SPEECH_PAD_S,
@@ -727,9 +698,7 @@ async function detectSpeechSegments(
   vad: VadModel | null
 ): Promise<{ segments: SpeechSegment[]; frames: boolean[] }> {
   try {
-    const frames = vad
-      ? await speechFramesWithSilero(vad, audio)
-      : energySpeechFrames(audio);
+    const frames = vad ? await speechFramesWithSilero(vad, audio) : energySpeechFrames(audio);
     return { segments: segmentsOrFull(frames, audio), frames };
   } catch (err) {
     console.warn("Speech segmentation failed; falling back to full audio.", err);
@@ -762,9 +731,7 @@ function wordsFromChunks(
     // word. (Clamping to the media duration instead once produced a single
     // 13.7 s "word" covering the whole tail of the timeline.)
     const next = usable[i + 1];
-    const nextStart = next
-      ? clampLocal(next.timestamp[0] ?? segmentDuration)
-      : segmentDuration;
+    const nextStart = next ? clampLocal(next.timestamp[0] ?? segmentDuration) : segmentDuration;
     const rawEnd = c.timestamp[1];
     const localEnd =
       rawEnd != null && rawEnd <= segmentDuration
@@ -801,10 +768,9 @@ function getDiarizer(): Promise<Diarizer> {
   if (!diarizerPromise) {
     diarizerPromise = (async () => {
       const processor = await AutoProcessor.from_pretrained(DIARIZATION_MODEL, {});
-      const model = await AutoModelForAudioFrameClassification.from_pretrained(
-        DIARIZATION_MODEL,
-        { dtype: "fp32" }
-      );
+      const model = await AutoModelForAudioFrameClassification.from_pretrained(DIARIZATION_MODEL, {
+        dtype: "fp32",
+      });
       return { processor, model };
     })();
     diarizerPromise.catch(() => {
@@ -912,9 +878,7 @@ async function forceAlign(
     post({
       type: "progress",
       message:
-        rec.fromCache === true
-          ? en["progress.loadingAlignCache"]
-          : en["progress.downloadingAlign"],
+        rec.fromCache === true ? en["progress.loadingAlignCache"] : en["progress.downloadingAlign"],
       value: rec.indeterminate ? null : rec.percent,
     });
   };
@@ -1127,10 +1091,7 @@ function wordsFromParakeet(
   });
 }
 
-async function finishWithDiarization(
-  words: Word[],
-  audio: Float32Array
-): Promise<Word[]> {
+async function finishWithDiarization(words: Word[], audio: Float32Array): Promise<Word[]> {
   try {
     post({ type: "progress", message: en["progress.speakers"], value: 0 });
     const segments = await diarize(audio);
@@ -1155,14 +1116,10 @@ async function runParakeet(
   let model = loaded;
 
   post({ type: "progress", message: en["progress.detectingSpeech"], value: 0 });
-  const { segments: speechSegments, frames: speechFrames } =
-    await detectSpeechSegments(audio, vad);
+  const { segments: speechSegments, frames: speechFrames } = await detectSpeechSegments(audio, vad);
 
   post({ type: "progress", message: en["progress.transcribing"], value: 0 });
-  const speechSamples = speechSegments.reduce(
-    (n, s) => n + (s.endSample - s.startSample),
-    0
-  );
+  const speechSamples = speechSegments.reduce((n, s) => n + (s.endSample - s.startSample), 0);
 
   const rawWords: Word[] = [];
   let partial = "";
@@ -1189,18 +1146,13 @@ async function runParakeet(
       if (asrDevice !== "webgpu" || !isWebGpuDeviceLostError(err)) {
         throw err;
       }
-      console.warn(
-        "WebGPU lost during Parakeet transcription; reloading on WASM.",
-        err
-      );
+      console.warn("WebGPU lost during Parakeet transcription; reloading on WASM.", err);
       await fallbackAsrToWasm();
       model = await getParakeet();
       result = await runSlice();
     }
 
-    rawWords.push(
-      ...wordsFromParakeet(result.words ?? [], offsetS, sliceDuration, duration)
-    );
+    rawWords.push(...wordsFromParakeet(result.words ?? [], offsetS, sliceDuration, duration));
     const piece = (result.utterance_text ?? "").trim();
     if (piece) {
       partial = partial ? `${partial} ${piece}` : piece;
@@ -1208,8 +1160,7 @@ async function runParakeet(
     }
 
     speechDone += segmentSamples;
-    const value =
-      speechSamples > 0 ? Math.min(1, speechDone / speechSamples) : 1;
+    const value = speechSamples > 0 ? Math.min(1, speechDone / speechSamples) : 1;
     postLive({ type: "progress", message: en["progress.transcribing"], value });
   }
 
@@ -1242,13 +1193,9 @@ async function runWhisper(
   let transcriber = asr;
 
   post({ type: "progress", message: en["progress.detectingSpeech"], value: 0 });
-  const { segments: speechSegments, frames: speechFrames } =
-    await detectSpeechSegments(audio, vad);
+  const { segments: speechSegments, frames: speechFrames } = await detectSpeechSegments(audio, vad);
 
-  const speechSamples = speechSegments.reduce(
-    (n, s) => n + (s.endSample - s.startSample),
-    0
-  );
+  const speechSamples = speechSegments.reduce((n, s) => n + (s.endSample - s.startSample), 0);
 
   post({ type: "progress", message: en["progress.transcribing"], value: 0 });
 
@@ -1273,10 +1220,7 @@ async function runWhisper(
       : 0.05;
 
   const reportProgress = (segmentLocalT: number, segmentSamples: number) => {
-    const local = Math.min(
-      segmentSamples,
-      Math.max(0, segmentLocalT * VAD_SAMPLE_RATE)
-    );
+    const local = Math.min(segmentSamples, Math.max(0, segmentLocalT * VAD_SAMPLE_RATE));
     const next = Math.max(
       transcribed,
       Math.min(1, speechSamples > 0 ? (speechDone + local) / speechSamples : 1)
@@ -1355,10 +1299,7 @@ async function runWhisper(
         on_chunk_start: (t: number) => {
           if (t < lastChunkStartT) windowOffsetS += windowJumpS;
           lastChunkStartT = t;
-          reportProgress(
-            Math.max(0, windowOffsetS + t - WHISPER_LEAD_PAD_S),
-            segmentSamples
-          );
+          reportProgress(Math.max(0, windowOffsetS + t - WHISPER_LEAD_PAD_S), segmentSamples);
         },
         callback_function: (text: string) => {
           partial += text;
@@ -1433,8 +1374,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const { audio, duration, model, language } = event.data;
   try {
     const choice: ModelId = model ?? "base";
-    const transcriptLanguage: TranscriptLanguage =
-      language ?? DEFAULT_TRANSCRIPT_LANGUAGE;
+    const transcriptLanguage: TranscriptLanguage = language ?? DEFAULT_TRANSCRIPT_LANGUAGE;
 
     let words: Word[];
     if (isParakeetModel(choice)) {

@@ -20,13 +20,7 @@ function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);
 }
 
-function w(
-  id: number,
-  text: string,
-  speaker: number,
-  start = id,
-  end = id + 0.5
-): Word {
+function w(id: number, text: string, speaker: number, start = id, end = id + 0.5): Word {
   return { id, text, start, end, speaker, deleted: false };
 }
 
@@ -45,7 +39,10 @@ function w(
       { id: 1, name: "Bob" },
     ]
   );
-  assert(kept.some((s) => s.id === 1 && s.name === "Bob"), "keep unused");
+  assert(
+    kept.some((s) => s.id === 1 && s.name === "Bob"),
+    "keep unused"
+  );
   assert(speakerLabel(kept, 0) === "Alice", "label lookup");
   console.log("derive: ok");
 }
@@ -108,18 +105,16 @@ function w(
   ];
   const merged = replaceSpeaker(words, speakers, 1, 0);
   assert(merged !== null, "merge");
-  assert(merged!.words.every((x) => x.speaker === 0), "all alice");
+  assert(
+    merged!.words.every((x) => x.speaker === 0),
+    "all alice"
+  );
   assert(merged!.speakers.length === 1, "bob removed");
   console.log("replace: ok");
 }
 
 {
-  const words = [
-    w(0, "a", 0),
-    w(1, "b", 1),
-    w(2, "c", 1),
-    w(3, "d", 2),
-  ];
+  const words = [w(0, "a", 0), w(1, "b", 1), w(2, "c", 1), w(3, "d", 2)];
   const speakers: SpeakerInfo[] = [
     { id: 0, name: "A" },
     { id: 1, name: "B" },

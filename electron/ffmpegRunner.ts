@@ -234,16 +234,20 @@ export function nativeExportArgs(
     // -hwaccel_output_format), so the CPU filtergraph works unchanged, and a
     // stream VideoToolbox can't decode quietly falls back to software.
     ...(hardwareDecode ? ["-hwaccel", "videotoolbox"] : []),
-    "-i", input,
+    "-i",
+    input,
     // Regenerate Speech voice track: input 1 (VOICE_TRACK_INPUT in lib/exportArgs.ts).
     ...(voiceTrackPath ? ["-i", voiceTrackPath] : []),
-    "-filter_complex_script", graphPath,
+    "-filter_complex_script",
+    graphPath,
     ...plan.streamArgs,
     ...plan.codecArgs,
     // Cheap insurance against "Too many packets buffered" when one stream of
     // a long multi-cut graph runs ahead of the other.
-    "-max_muxing_queue_size", "1024",
-    "-y", out,
+    "-max_muxing_queue_size",
+    "1024",
+    "-y",
+    out,
   ];
 }
 
@@ -285,17 +289,10 @@ export async function runAttempts(
   for (let i = 0; ; i++) {
     const outcome = await runFFmpeg(bin, attempts[i].args, options);
     const last = i === attempts.length - 1;
-    if (
-      outcome.ok ||
-      last ||
-      outcome.code === "cancelled" ||
-      isNoSpace(outcome.stderrTail)
-    ) {
+    if (outcome.ok || last || outcome.code === "cancelled" || isNoSpace(outcome.stderrTail)) {
       return { outcome, used: i, fallbacks };
     }
-    fallbacks.push(
-      `${attempts[i].label}: ${outcome.detail}\n${outcome.stderrTail.slice(-2000)}`
-    );
+    fallbacks.push(`${attempts[i].label}: ${outcome.detail}\n${outcome.stderrTail.slice(-2000)}`);
     await beforeRetry?.();
   }
 }
@@ -318,9 +315,7 @@ export interface VideoStreamInfo {
 export function parseVideoStream(log: string): VideoStreamInfo | null {
   for (const line of log.split(/\r?\n/)) {
     if (/\(attached pic\)/.test(line)) continue;
-    const m = /Stream #\d+:\d+.*?: Video: (\w+)[^,]*, (\w+)(?:\([^)]*\))?, (\d+)x(\d+)/.exec(
-      line
-    );
+    const m = /Stream #\d+:\d+.*?: Video: (\w+)[^,]*, (\w+)(?:\([^)]*\))?, (\d+)x(\d+)/.exec(line);
     if (m) {
       return { codec: m[1], pixFmt: m[2], width: Number(m[3]), height: Number(m[4]) };
     }
@@ -329,10 +324,7 @@ export function parseVideoStream(log: string): VideoStreamInfo | null {
 }
 
 /** Describe `path`'s video stream (null for audio-only or unreadable files). */
-export async function probeVideoStream(
-  bin: string,
-  path: string
-): Promise<VideoStreamInfo | null> {
+export async function probeVideoStream(bin: string, path: string): Promise<VideoStreamInfo | null> {
   const lines: string[] = [];
   // No output: ffmpeg prints the input dump and exits non-zero, which is fine.
   await runFFmpeg(bin, ["-i", path], { onStderrLine: (line) => lines.push(line) });
@@ -373,16 +365,24 @@ export async function probeHardwareEncoder(
 ): Promise<boolean> {
   if (platform !== "darwin") return false;
   const outcome = await runFFmpeg(bin, [
-    "-f", "lavfi", "-i", "color=s=256x144:r=30:d=0.2",
-    "-c:v", "h264_videotoolbox", "-q:v", String(quality),
-    "-pix_fmt", "yuv420p", "-f", "null", "-",
+    "-f",
+    "lavfi",
+    "-i",
+    "color=s=256x144:r=30:d=0.2",
+    "-c:v",
+    "h264_videotoolbox",
+    "-q:v",
+    String(quality),
+    "-pix_fmt",
+    "yuv420p",
+    "-f",
+    "null",
+    "-",
   ]);
   return outcome.ok;
 }
 
-export type ProbeOutcome =
-  | { ok: true; version: string }
-  | { ok: false; detail: string };
+export type ProbeOutcome = { ok: true; version: string } | { ok: false; detail: string };
 
 /**
  * Check that `bin` starts and carries everything the export presets need. A
@@ -398,8 +398,7 @@ export async function probeFFmpeg(bin: string): Promise<ProbeOutcome> {
   if (!version.outcome.ok) return { ok: false, detail: version.outcome.detail };
   const encoders = await collect("-encoders");
   const filters = await collect("-filters");
-  const has = (text: string, name: string) =>
-    new RegExp(`^\\s*\\S+\\s+${name}\\s`, "m").test(text);
+  const has = (text: string, name: string) => new RegExp(`^\\s*\\S+\\s+${name}\\s`, "m").test(text);
   const missing = [
     ...REQUIRED_ENCODERS.filter((n) => !has(encoders.text, n)).map((n) => `encoder ${n}`),
     ...REQUIRED_FILTERS.filter((n) => !has(filters.text, n)).map((n) => `filter ${n}`),
@@ -426,7 +425,10 @@ function runRawFFmpeg(
       windowsHide: true,
     });
     child.stdout.setEncoding("utf8");
-    child.stdout.on("data", lineSplitter((line) => lines.push(line)));
+    child.stdout.on(
+      "data",
+      lineSplitter((line) => lines.push(line))
+    );
     child.on("error", (err: NodeJS.ErrnoException) => {
       settle({ ok: false, detail: `spawn ${err.code ?? "error"}: ${err.message}` });
     });

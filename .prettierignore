@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+dist
+build
+electron-dist
+public/vendor
+package-lock.json
+*.md
+*.yml
+*.yaml
+tests/fixtures
+patches

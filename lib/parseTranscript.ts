@@ -3,17 +3,14 @@ import { defaultSpeakerName, speakersFromWords } from "./speakers";
 import type { SpeakerInfo, Word } from "./types";
 
 /** Caption / transcript files we can turn into timed words. */
-export const TRANSCRIPT_ACCEPT =
-  ".srt,.vtt,.json,application/json,text/vtt,text/plain";
+export const TRANSCRIPT_ACCEPT = ".srt,.vtt,.json,application/json,text/vtt,text/plain";
 export const TRANSCRIPT_FILE_ERROR = en["transcript.invalidFile"];
 
 const TRANSCRIPT_EXT = /\.(srt|vtt|json)$/i;
 
 export function isTranscriptFile(file: File): boolean {
   return (
-    TRANSCRIPT_EXT.test(file.name) ||
-    file.type === "application/json" ||
-    file.type === "text/vtt"
+    TRANSCRIPT_EXT.test(file.name) || file.type === "application/json" || file.type === "text/vtt"
   );
 }
 
@@ -34,10 +31,7 @@ interface Cue {
  * Cue text is split on whitespace; each cue's time span is distributed
  * across its tokens by character length (same idea as word correction).
  */
-export function parseTranscript(
-  text: string,
-  filename = ""
-): ParsedTranscript {
+export function parseTranscript(text: string, filename = ""): ParsedTranscript {
   const trimmed = text.replace(/^\uFEFF/, "").trim();
   if (!trimmed) throw new Error(en["error.emptyTranscript"]);
 
@@ -82,9 +76,7 @@ function looksLikeJson(text: string): boolean {
 }
 
 function looksLikeSrt(text: string): boolean {
-  return /\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}/.test(
-    text
-  );
+  return /\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}/.test(text);
 }
 
 function wordsFromJson(text: string): ParsedTranscript {
@@ -97,9 +89,7 @@ function wordsFromJson(text: string): ParsedTranscript {
 
   const rows = Array.isArray(data)
     ? data
-    : data &&
-        typeof data === "object" &&
-        Array.isArray((data as { words?: unknown }).words)
+    : data && typeof data === "object" && Array.isArray((data as { words?: unknown }).words)
       ? (data as { words: unknown[] }).words
       : null;
   if (!rows) {
@@ -164,9 +154,7 @@ function readSpeakerInfos(data: unknown): SpeakerInfo[] {
     const id = Number(r.id ?? r.index);
     if (!Number.isFinite(id) || id < 0 || seen.has(id)) continue;
     const name =
-      typeof r.name === "string" && r.name.trim()
-        ? r.name.trim()
-        : defaultSpeakerName(id);
+      typeof r.name === "string" && r.name.trim() ? r.name.trim() : defaultSpeakerName(id);
     seen.add(id);
     out.push({ id: Math.floor(id), name });
   }
@@ -177,10 +165,14 @@ function parseSrt(text: string): Cue[] {
   const blocks = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split(/\n\n+/);
   const cues: Cue[] = [];
   for (const block of blocks) {
-    const lines = block.split("\n").map((l) => l.trimEnd()).filter((l, i, arr) => {
-      // Keep blank lines out; allow content lines.
-      return l.length > 0 || i === arr.length - 1;
-    }).filter((l) => l.length > 0);
+    const lines = block
+      .split("\n")
+      .map((l) => l.trimEnd())
+      .filter((l, i, arr) => {
+        // Keep blank lines out; allow content lines.
+        return l.length > 0 || i === arr.length - 1;
+      })
+      .filter((l) => l.length > 0);
     if (lines.length < 2) continue;
     let idx = 0;
     if (/^\d+$/.test(lines[0].trim())) idx = 1;
@@ -311,8 +303,7 @@ function wordsFromCues(cues: Cue[]): ParsedTranscript {
     for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i];
       const dur = (span * t.length) / totalChars;
-      const end =
-        i === tokens.length - 1 ? cue.end : Math.min(cue.end, cursor + dur);
+      const end = i === tokens.length - 1 ? cue.end : Math.min(cue.end, cursor + dur);
       words.push({
         id: id++,
         text: t,

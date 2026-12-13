@@ -2,13 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { FloatingPortal } from "@floating-ui/react";
-import {
-  Undo2,
-  VolumeX,
-  WandSparkles,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { Undo2, VolumeX, WandSparkles, Zap, type LucideIcon } from "lucide-react";
 import { useFillerDetection } from "@/hooks/useFillerDetection";
 import { findDeletedFillerWordIds } from "@/lib/fillers";
 import { findSilenceCuts } from "@/lib/silences";
@@ -40,14 +34,11 @@ export default function TranscriptToolsMenu() {
   const restoreWords = useEditorStore((s) => s.restoreWords);
   const cutRanges = useEditorStore((s) => s.cutRanges);
   const restoreRanges = useEditorStore((s) => s.restoreRanges);
-  const removeFillerCandidates = useEditorStore(
-    (s) => s.removeFillerCandidates
-  );
+  const removeFillerCandidates = useEditorStore((s) => s.removeFillerCandidates);
   const restoreFillerCategory = useEditorStore((s) => s.restoreFillerCategory);
   const undo = useEditorStore((s) => s.undo);
 
-  const { confirmedActive, confirmedByWordId, confirmedRemovedRecords } =
-    useFillerDetection();
+  const { confirmedActive, confirmedByWordId, confirmedRemovedRecords } = useFillerDetection();
 
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -59,21 +50,12 @@ export default function TranscriptToolsMenu() {
     return () => clearTimeout(id);
   }, [toast]);
 
-  const { ranges: silenceRanges, minSeconds: minSilenceSeconds } =
-    useSilenceRanges();
-  const silenceCuts = useMemo(
-    () => findSilenceCuts(words, manualCuts),
-    [words, manualCuts]
-  );
+  const { ranges: silenceRanges, minSeconds: minSilenceSeconds } = useSilenceRanges();
+  const silenceCuts = useMemo(() => findSilenceCuts(words, manualCuts), [words, manualCuts]);
 
-  const deletedFillerIds = useMemo(
-    () => findDeletedFillerWordIds(words),
-    [words]
-  );
+  const deletedFillerIds = useMemo(() => findDeletedFillerWordIds(words), [words]);
   const restoreFillerCount =
-    confirmedRemovedRecords.length > 0
-      ? confirmedRemovedRecords.length
-      : deletedFillerIds.length;
+    confirmedRemovedRecords.length > 0 ? confirmedRemovedRecords.length : deletedFillerIds.length;
 
   const removeFillersCount = confirmedByWordId.size;
 
@@ -84,9 +66,7 @@ export default function TranscriptToolsMenu() {
         key: "remove-fillers",
         label: t("tools.removeFillers"),
         title:
-          removeFillersCount === 0
-            ? "No filler words detected"
-            : t("tools.removeFillersTitle"),
+          removeFillersCount === 0 ? "No filler words detected" : t("tools.removeFillersTitle"),
         Icon: WandSparkles,
         count: removeFillersCount,
         alwaysShow: true,
@@ -165,12 +145,7 @@ export default function TranscriptToolsMenu() {
   return (
     <>
       {availableTools.length > 0 && (
-        <Popover
-          open={open}
-          onOpenChange={setOpen}
-          placement="bottom-end"
-          backdrop
-        >
+        <Popover open={open} onOpenChange={setOpen} placement="bottom-end" backdrop>
           <div className="relative z-30 shrink-0">
             <PopoverTrigger>
               <button

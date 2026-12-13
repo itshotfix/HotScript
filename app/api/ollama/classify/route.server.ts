@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   const prompt = [
     "You analyze a speech transcript for conversational disfluencies (pet phrases, false starts, stutters, or context-dependent fillers like मतलब, यार, अच्छा, तो, basically, actually, you know).",
     "NEVER suggest meaningful content words or valid pronouns like हम, मैंने, मेरा, वीडियो.",
-    "Return ONLY valid JSON matching: {\"proposals\":[{\"wordIds\":[12],\"reason\":\"short explanation\"}]} using existing numeric word IDs from the input.",
+    'Return ONLY valid JSON matching: {"proposals":[{"wordIds":[12],"reason":"short explanation"}]} using existing numeric word IDs from the input.',
     `Language mode: ${body.language || "hinglish"}.`,
     `Transcript (id:word): ${compactWords}`,
   ].join("\n");

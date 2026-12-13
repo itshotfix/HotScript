@@ -42,9 +42,7 @@ const nextConfig: NextConfig = {
   // export can't contain dynamic route handlers at all, and the desktop app
   // reaches the same code over Electron IPC instead, so the export leaves the
   // `server.ts` extension out and Next skips those files.
-  pageExtensions: isExport
-    ? ["tsx", "ts", "jsx", "js"]
-    : ["tsx", "ts", "jsx", "js", "server.ts"],
+  pageExtensions: isExport ? ["tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js", "server.ts"],
   ...(isExport
     ? {
         output: "export" as const,

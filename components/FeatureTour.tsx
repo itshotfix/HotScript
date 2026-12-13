@@ -1,14 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  autoUpdate,
-  flip,
-  FloatingPortal,
-  offset,
-  shift,
-  useFloating,
-} from "@floating-ui/react";
+import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating } from "@floating-ui/react";
 import { useEditorStore } from "@/lib/store";
 import { voiceLanguageFor } from "@/lib/regenerate";
 import { findTourAnchor, hasSeenTour, tourStepsFor, useTourStore } from "@/lib/tour";
@@ -157,9 +150,7 @@ function TourOverlay() {
         if (items.length === 0) return;
         const pos = items.indexOf(document.activeElement as HTMLElement);
         e.preventDefault();
-        const nextPos = e.shiftKey
-          ? (pos <= 0 ? items.length : pos) - 1
-          : (pos + 1) % items.length;
+        const nextPos = e.shiftKey ? (pos <= 0 ? items.length : pos) - 1 : (pos + 1) % items.length;
         items[nextPos].focus();
       }
     };
@@ -173,14 +164,15 @@ function TourOverlay() {
 
   if (!step) return null;
 
-  const spotlight = rect && anchor
-    ? {
-        top: rect.top - SPOTLIGHT_PAD,
-        left: rect.left - SPOTLIGHT_PAD,
-        width: rect.width + SPOTLIGHT_PAD * 2,
-        height: rect.height + SPOTLIGHT_PAD * 2,
-      }
-    : null;
+  const spotlight =
+    rect && anchor
+      ? {
+          top: rect.top - SPOTLIGHT_PAD,
+          left: rect.left - SPOTLIGHT_PAD,
+          width: rect.width + SPOTLIGHT_PAD * 2,
+          height: rect.height + SPOTLIGHT_PAD * 2,
+        }
+      : null;
 
   return (
     <FloatingPortal>

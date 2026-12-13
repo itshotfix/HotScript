@@ -4,10 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildWordsFromWhisperX, type WhisperXJsonInput } from "../../hinglish";
 import { resolveAsrLanguageMode, type TranscriptLanguage } from "../../languages";
-import type {
-  LocalTranscriptionAdapter,
-  TranscriptionJobResult,
-} from "../types";
+import type { LocalTranscriptionAdapter, TranscriptionJobResult } from "../types";
 
 interface WhisperCppToken {
   text?: string;
@@ -179,9 +176,7 @@ export const whisperCppAdapter: LocalTranscriptionAdapter = {
         if (code === 0) resolve();
         else {
           reject(
-            new Error(
-              (stderr || stdout || `whisper-cli exited with code ${code}`).slice(-6000)
-            )
+            new Error((stderr || stdout || `whisper-cli exited with code ${code}`).slice(-6000))
           );
         }
       });
@@ -195,10 +190,7 @@ export const whisperCppAdapter: LocalTranscriptionAdapter = {
 
     const parsedRaw = JSON.parse(await readFile(jsonPath, "utf8")) as WhisperCppOutput;
     const normalizedInput = convertWhisperCppJson(parsedRaw);
-    const { words, rawWords, changes } = buildWordsFromWhisperX(
-      normalizedInput,
-      language
-    );
+    const { words, rawWords, changes } = buildWordsFromWhisperX(normalizedInput, language);
 
     const activeDevice =
       device === "cpu"
@@ -213,9 +205,7 @@ export const whisperCppAdapter: LocalTranscriptionAdapter = {
       normalizations: changes,
       language,
       detectedLanguage:
-        typeof normalizedInput.language === "string"
-          ? normalizedInput.language
-          : language,
+        typeof normalizedInput.language === "string" ? normalizedInput.language : language,
       engine: "whisper-cpp",
       device: activeDevice,
       speechSegments: [],

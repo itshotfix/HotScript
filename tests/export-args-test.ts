@@ -47,9 +47,20 @@ function main() {
     eq(
       plan.codecArgs,
       [
-        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
-        "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "ultrafast",
+        "-crf",
+        "22",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-movflags",
+        "+faststart",
       ],
       "mp4 codec args (wasm keeps ultrafast)"
     );
@@ -66,15 +77,28 @@ function main() {
   // muxer flags stay identical, so a software retry renders the same edit.
   {
     const x264 = buildVideoExport(ranges, { resolution: "1080" });
-    const vt = buildVideoExport(ranges, { resolution: "1080" }, { h264Encoder: "h264_videotoolbox" });
+    const vt = buildVideoExport(
+      ranges,
+      { resolution: "1080" },
+      { h264Encoder: "h264_videotoolbox" }
+    );
     eq(vt.filter, x264.filter, "VideoToolbox keeps the filtergraph");
     eq(vt.streamArgs, x264.streamArgs, "VideoToolbox keeps the maps");
     eq(
       vt.codecArgs,
       [
-        "-c:v", "h264_videotoolbox", "-q:v", "65",
-        "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        "-c:v",
+        "h264_videotoolbox",
+        "-q:v",
+        "65",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-movflags",
+        "+faststart",
       ],
       "VideoToolbox codec args"
     );
@@ -102,8 +126,18 @@ function main() {
     eq(
       plan.codecArgs,
       [
-        "-c:v", "libvpx-vp9", "-crf", "35", "-b:v", "0", "-row-mt", "1",
-        "-cpu-used", "8", "-pix_fmt", "yuv420p",
+        "-c:v",
+        "libvpx-vp9",
+        "-crf",
+        "35",
+        "-b:v",
+        "0",
+        "-row-mt",
+        "1",
+        "-cpu-used",
+        "8",
+        "-pix_fmt",
+        "yuv420p",
       ],
       "webm codec args without audio"
     );
@@ -134,11 +168,7 @@ function main() {
       "audio filtergraph"
     );
     eq(m4a.streamArgs, ["-map", "[outa]"], "audio maps");
-    eq(
-      m4a.codecArgs,
-      ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
-      "m4a codec args"
-    );
+    eq(m4a.codecArgs, ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"], "m4a codec args");
     eq([m4a.ext, m4a.mime], ["m4a", "audio/mp4"], "m4a container");
     const mp3 = buildAudioExport(ranges, { format: "mp3" });
     eq(mp3.codecArgs, ["-c:a", "libmp3lame", "-b:a", "192k"], "mp3 codec args");
@@ -180,7 +210,13 @@ function main() {
       { ...video, kind: "gif" },
       { ...video, keepRanges: [] },
       { ...video, keepRanges: [{ start: 2, end: 1 }] },
-      { ...video, keepRanges: [{ start: 0, end: 2 }, { start: 1, end: 3 }] },
+      {
+        ...video,
+        keepRanges: [
+          { start: 0, end: 2 },
+          { start: 1, end: 3 },
+        ],
+      },
       { ...video, keepRanges: [{ start: Number.NaN, end: 1 }] },
       { ...video, keepRanges: [{ start: "0;[0:v]", end: 1 }] },
       { ...video, editedDuration: -1 },
@@ -188,7 +224,10 @@ function main() {
       { ...video, options: { ...video.options, resolution: "480" } },
       { ...video, options: { ...video.options, withAudio: "yes" } },
       { ...audio, options: { format: "flac" } },
-      { ...video, keepRanges: Array.from({ length: 20_001 }, (_, i) => ({ start: i, end: i + 0.5 })) },
+      {
+        ...video,
+        keepRanges: Array.from({ length: 20_001 }, (_, i) => ({ start: i, end: i + 0.5 })),
+      },
     ];
     bad.forEach((request, i) => {
       eq(parseExportRequest(request), null, `malformed request #${i} is rejected`);
@@ -199,7 +238,11 @@ function main() {
       ...video,
       options: { ...video.options, args: ["-f", "null"] },
     });
-    eq(extra?.options, { ...video.options, maintainPitch: true }, "unknown option keys are dropped");
+    eq(
+      extra?.options,
+      { ...video.options, maintainPitch: true },
+      "unknown option keys are dropped"
+    );
   }
 
   // -progress parsing: split across chunks, N/A and negative values ignored.
@@ -230,13 +273,30 @@ function main() {
     const v = buildVideoExport(many, { withAudio: true });
     const coarseV = v.filter.match(/\[0:v\]trim=[^;]*split=\d+/g) ?? [];
     const coarseA = v.filter.match(/\[0:a\]atrim=[^;]*asplit=\d+/g) ?? [];
-    assert(coarseV.length === 10 && coarseA.length === 10, `10 coarse groups each, got ${coarseV.length}/${coarseA.length}`);
-    assert(!/\[0:v\]trim=start=2\.250/.test(v.filter), "fine trims no longer read the input directly");
-    assert(v.filter.includes("[vg1_10]trim=start=20.250:end=21.500,setpts=PTS-STARTPTS[v10]"), "fine trim keeps its exact bounds");
-    assert(coarseV[0].startsWith("[0:v]trim=start=0.250:end=19.500,split=10"), `first group spans its ranges: ${coarseV[0]}`);
-    const withVoice = many.map((r, i) => (i === 3 ? { ...r, voice: { offset: 0, stretch: 1 } } : r));
+    assert(
+      coarseV.length === 10 && coarseA.length === 10,
+      `10 coarse groups each, got ${coarseV.length}/${coarseA.length}`
+    );
+    assert(
+      !/\[0:v\]trim=start=2\.250/.test(v.filter),
+      "fine trims no longer read the input directly"
+    );
+    assert(
+      v.filter.includes("[vg1_10]trim=start=20.250:end=21.500,setpts=PTS-STARTPTS[v10]"),
+      "fine trim keeps its exact bounds"
+    );
+    assert(
+      coarseV[0].startsWith("[0:v]trim=start=0.250:end=19.500,split=10"),
+      `first group spans its ranges: ${coarseV[0]}`
+    );
+    const withVoice = many.map((r, i) =>
+      i === 3 ? { ...r, voice: { offset: 0, stretch: 1 } } : r
+    );
     const a = buildAudioExport(withVoice, { format: "wav" });
-    assert(a.filter.includes("[1:a]atrim=") && !a.filter.includes("[ag0_3]"), "a voice range reads the voice track, not a group");
+    assert(
+      a.filter.includes("[1:a]atrim=") && !a.filter.includes("[ag0_3]"),
+      "a voice range reads the voice track, not a group"
+    );
     const few = buildVideoExport(many.slice(0, 5), { withAudio: true });
     assert(!few.filter.includes("split="), "short cut lists keep direct trims");
   }

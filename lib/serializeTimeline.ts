@@ -9,28 +9,15 @@
 
 import { writeFCPXML } from "../node_modules/@chatoctopus/timeline/dist/fcpxml/writer.js";
 import { writeXMEML } from "../node_modules/@chatoctopus/timeline/dist/xmeml/writer.js";
-import {
-  FRAME_RATES,
-  rational,
-  ZERO,
-} from "../node_modules/@chatoctopus/timeline/dist/time.js";
+import { FRAME_RATES, rational, ZERO } from "../node_modules/@chatoctopus/timeline/dist/time.js";
 import type { Timeline } from "@chatoctopus/timeline";
-import {
-  writeAafComposition,
-  type AafFrameRate,
-} from "@/lib/aaf/patchAaf";
+import { writeAafComposition, type AafFrameRate } from "@/lib/aaf/patchAaf";
 import { writeBlendProject } from "@/lib/blend/writeBlend";
 import type { FrameRate } from "@/lib/exportArgs";
 import type { TimeRange } from "@/lib/types";
 
 export type TimelineExportFormat =
-  | "resolve"
-  | "premiere"
-  | "fcpx"
-  | "aaf"
-  | "reaper"
-  | "samplitude"
-  | "blender";
+  "resolve" | "premiere" | "fcpx" | "aaf" | "reaper" | "samplitude" | "blender";
 
 export type TimelineFrameRate = AafFrameRate;
 
@@ -102,9 +89,7 @@ export function mediaFileUrl(fileName: string, forResolve = false): string {
     .split("/")
     .map((p) => encodeURIComponent(p))
     .join("/");
-  return forResolve
-    ? `file://localhost/${encoded}`
-    : `file:///${encoded}`;
+  return forResolve ? `file://localhost/${encoded}` : `file:///${encoded}`;
 }
 
 export function buildNleTimeline(options: TimelineExportOptions): Timeline {
@@ -133,10 +118,7 @@ export function buildNleTimeline(options: TimelineExportOptions): Timeline {
 
   const makeClip = (range: TimeRange, index: number, kind: "video" | "audio") => {
     const startTime = secondsToRational(range.start, frameRate);
-    const clipDur = secondsToRational(
-      Math.max(range.end - range.start, 1 / 120),
-      frameRate
-    );
+    const clipDur = secondsToRational(Math.max(range.end - range.start, 1 / 120), frameRate);
     return {
       kind: "clip" as const,
       name: `${mediaFileName} ${index + 1}`,
@@ -278,8 +260,7 @@ function reaperSourceKind(fileName: string, withVideo: boolean): string {
  * next to the source file.
  */
 export function serializeReaperRpp(options: TimelineExportOptions): string {
-  const { keepRanges, mediaFileName, projectName, withVideo, audioRate = 48000 } =
-    options;
+  const { keepRanges, mediaFileName, projectName, withVideo, audioRate = 48000 } = options;
   if (keepRanges.length === 0) {
     throw new Error("Everything has been deleted — nothing to export.");
   }
@@ -369,8 +350,7 @@ export function serializeSamplitudeEdl(options: TimelineExportOptions): string {
   }
 
   const rate = Math.round(audioRate);
-  const title =
-    projectName || mediaFileName.replace(/\.[^.]+$/, "") || "HotScript Edit";
+  const title = projectName || mediaFileName.replace(/\.[^.]+$/, "") || "HotScript Edit";
   const lines: string[] = [
     `Samplitude EDL File Format Version 1.5`,
     `Title: "${title.replace(/"/g, "'")}"`,
@@ -401,7 +381,7 @@ export function serializeSamplitudeEdl(options: TimelineExportOptions): string {
         padSample(playOut),
         padSample(recordIn),
         padSample(recordOut),
-        "     0.0  0  0            0     0                         \"*default\"            0     0                         \"*default\"",
+        '     0.0  0  0            0     0                         "*default"            0     0                         "*default"',
         `"${clipName}"`,
       ].join(" ")
     );
@@ -411,9 +391,7 @@ export function serializeSamplitudeEdl(options: TimelineExportOptions): string {
   return lines.join("\n") + "\n";
 }
 
-export async function serializeTimelineAaf(
-  options: TimelineExportOptions
-): Promise<Blob> {
+export async function serializeTimelineAaf(options: TimelineExportOptions): Promise<Blob> {
   return writeAafComposition({
     keepRanges: options.keepRanges,
     duration: options.duration,
@@ -428,9 +406,7 @@ export async function serializeTimelineAaf(
  * Blender's scene rate must equal the source's, or strips play at the wrong
  * speed; the NLE frame-rate pick is only the fallback when it's unknown.
  */
-export async function serializeTimelineBlend(
-  options: TimelineExportOptions
-): Promise<Blob> {
+export async function serializeTimelineBlend(options: TimelineExportOptions): Promise<Blob> {
   return writeBlendProject({
     keepRanges: options.keepRanges,
     duration: options.duration,
@@ -444,15 +420,9 @@ export async function serializeTimelineBlend(
 }
 
 /** Trigger a browser download for an XML/FCPXML string or AAF/.blend blob. */
-export function downloadTimelineBlob(
-  data: string | Blob,
-  filename: string,
-  mime: string
-): void {
+export function downloadTimelineBlob(data: string | Blob, filename: string, mime: string): void {
   const blob =
-    typeof data === "string"
-      ? new Blob([data], { type: `${mime};charset=utf-8` })
-      : data;
+    typeof data === "string" ? new Blob([data], { type: `${mime};charset=utf-8` }) : data;
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -465,10 +435,7 @@ export async function downloadTimelineExport(
   format: TimelineExportFormat,
   options: TimelineExportOptions
 ): Promise<void> {
-  const base = (options.projectName || options.mediaFileName || "edited").replace(
-    /\.[^.]+$/,
-    ""
-  );
+  const base = (options.projectName || options.mediaFileName || "edited").replace(/\.[^.]+$/, "");
   const ext = timelineExtension(format);
   const filename = `${base}.edited.${ext}`;
 
@@ -485,20 +452,12 @@ export async function downloadTimelineExport(
   }
 
   if (format === "reaper") {
-    downloadTimelineBlob(
-      serializeReaperRpp(options),
-      filename,
-      "application/x-reaper-project"
-    );
+    downloadTimelineBlob(serializeReaperRpp(options), filename, "application/x-reaper-project");
     return;
   }
 
   if (format === "samplitude") {
-    downloadTimelineBlob(
-      serializeSamplitudeEdl(options),
-      filename,
-      "text/plain"
-    );
+    downloadTimelineBlob(serializeSamplitudeEdl(options), filename, "text/plain");
     return;
   }
 

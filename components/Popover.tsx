@@ -11,11 +11,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import {
-  FloatingPortal,
-  type Placement,
-  type UseFloatingReturn,
-} from "@floating-ui/react";
+import { FloatingPortal, type Placement, type UseFloatingReturn } from "@floating-ui/react";
 import { usePopover } from "@/hooks/usePopover";
 import PopupDismissBackdrop from "./PopupDismissBackdrop";
 
@@ -118,18 +114,10 @@ export default function Popover({
       onOpenChange(false);
     };
     document.addEventListener("pointerdown", onPointer);
-    document.addEventListener(
-      "keydown",
-      onKey,
-      escapeStopPropagation ? true : undefined
-    );
+    document.addEventListener("keydown", onKey, escapeStopPropagation ? true : undefined);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener(
-        "keydown",
-        onKey,
-        escapeStopPropagation ? true : undefined
-      );
+      document.removeEventListener("keydown", onKey, escapeStopPropagation ? true : undefined);
     };
   }, [open, onOpenChange, refs, escapeStopPropagation]);
 
@@ -139,18 +127,12 @@ export default function Popover({
   // dismiss layer instead of links / controls inside the menu.
   const backdropNode =
     backdrop && open ? (
-      <PopupDismissBackdrop
-        onDismiss={() => onOpenChange(false)}
-        zClassName={backdropZClassName}
-      />
+      <PopupDismissBackdrop onDismiss={() => onOpenChange(false)} zClassName={backdropZClassName} />
     ) : null;
 
   return (
-    <PopoverContext.Provider
-      value={{ open, setReference, setFloating, floatingStyles, portal }}
-    >
-      {backdropNode &&
-        (portal ? <FloatingPortal>{backdropNode}</FloatingPortal> : backdropNode)}
+    <PopoverContext.Provider value={{ open, setReference, setFloating, floatingStyles, portal }}>
+      {backdropNode && (portal ? <FloatingPortal>{backdropNode}</FloatingPortal> : backdropNode)}
       {children}
     </PopoverContext.Provider>
   );
@@ -199,9 +181,7 @@ export function PopoverContent({
         open ? undefined : "pointer-events-none"
       )}
       style={
-        open
-          ? { ...floatingStyles, ...style }
-          : { ...floatingStyles, ...style, display: "none" }
+        open ? { ...floatingStyles, ...style } : { ...floatingStyles, ...style, display: "none" }
       }
       {...rest}
     >

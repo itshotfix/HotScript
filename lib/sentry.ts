@@ -9,8 +9,7 @@ import { isTelemetryEnabled } from "./telemetry";
  * off, the SDK is never initialised, so nothing is captured and nothing is sent.
  */
 
-const MEDIA_EXT =
-  "mp4|mov|m4v|webm|mkv|avi|mp3|wav|m4a|aac|flac|ogg|opus|srt|vtt|json|txt|md";
+const MEDIA_EXT = "mp4|mov|m4v|webm|mkv|avi|mp3|wav|m4a|aac|flac|ogg|opus|srt|vtt|json|txt|md";
 
 /**
  * Keep the directory shape, replace only the account-name segment: knowing a
@@ -26,10 +25,7 @@ const USER_DIR_RE = new RegExp(
  * excluded from the inner class so a quoted *path* falls through to USER_DIR_RE
  * and FILENAME_RE instead of being swallowed whole.
  */
-const QUOTED_FILE_RE = new RegExp(
-  String.raw`(['"])([^'"\/\\]*\.(?:${MEDIA_EXT}))\1`,
-  "gi"
-);
+const QUOTED_FILE_RE = new RegExp(String.raw`(['"])([^'"\/\\]*\.(?:${MEDIA_EXT}))\1`, "gi");
 
 /**
  * Bare filename token, bounded by whitespace, quotes, or separators. Bounding
@@ -38,10 +34,7 @@ const QUOTED_FILE_RE = new RegExp(
  * "<filename>" — which would collapse every import failure into one
  * indistinguishable Sentry group.
  */
-const FILENAME_RE = new RegExp(
-  String.raw`[^\s\/\\'"<>|]*\.(?:${MEDIA_EXT})\b`,
-  "gi"
-);
+const FILENAME_RE = new RegExp(String.raw`[^\s\/\\'"<>|]*\.(?:${MEDIA_EXT})\b`, "gi");
 
 /** `blob:` and `file:` URLs can both identify the user's media. */
 const URL_RE = /\b(?:blob|file):[^\s"')]+/gi;
@@ -65,10 +58,7 @@ function scrubDeep(value: unknown, depth = 0): unknown {
   if (Array.isArray(value)) return value.map((v) => scrubDeep(v, depth + 1));
   if (value && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [
-        k,
-        scrubDeep(v, depth + 1),
-      ])
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, scrubDeep(v, depth + 1)])
     );
   }
   return value;

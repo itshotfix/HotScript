@@ -9,14 +9,7 @@
  *   - assets/blend     -> public/vendor/blend/      (Blender .blend scaffold)
  * Runs automatically on `npm install` (postinstall).
  */
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -64,10 +57,7 @@ copyOrtWasm(ortSrc, ortDst);
 
 // Parakeet.js pins onnxruntime-web@1.24.1 (nested). Keep its WASM separate so
 // the JS package and binaries stay version-matched.
-const parakeetOrtSrc = join(
-  root,
-  "node_modules/parakeet.js/node_modules/onnxruntime-web/dist"
-);
+const parakeetOrtSrc = join(root, "node_modules/parakeet.js/node_modules/onnxruntime-web/dist");
 const parakeetOrtDst = join(root, "public/vendor/ort-parakeet");
 if (existsSync(parakeetOrtSrc)) {
   copyOrtWasm(parakeetOrtSrc, parakeetOrtDst);
@@ -91,8 +81,7 @@ function patchParakeetWasmPaths() {
   const eol = src.includes("\r\n") ? "\r\n" : "\n";
   const normalized = src.replace(/\r\n/g, "\n");
   const needle =
-    "  // Set up WASM paths first (needed for all backends)\n" +
-    "  if (!ort.env.wasm.wasmPaths) {";
+    "  // Set up WASM paths first (needed for all backends)\n" + "  if (!ort.env.wasm.wasmPaths) {";
   const replacement =
     "  // Set up WASM paths first (needed for all backends)\n" +
     "  /* rescript-wasmPaths-patch */\n" +
@@ -100,9 +89,7 @@ function patchParakeetWasmPaths() {
     "    ort.env.wasm.wasmPaths = wasmPaths;\n" +
     "  } else if (!ort.env.wasm.wasmPaths) {";
   if (!normalized.includes(needle)) {
-    console.warn(
-      "[copy-assets] Could not patch parakeet.js wasmPaths (needle not found)"
-    );
+    console.warn("[copy-assets] Could not patch parakeet.js wasmPaths (needle not found)");
     return;
   }
   let patched = normalized.replace(needle, replacement);

@@ -231,7 +231,10 @@ runTest("TYPE 2.2: Three progressive Hinglish takes (2 incomplete + 1 complete)"
   assert(g.matchType === "type2", `Expected type2, got ${g.matchType}`);
   assert(g.takes.length === 3, `Expected 3 takes, got ${g.takes.length}`);
   assert(g.recommendedKeeperId === g.takes[2].id, `Expected 3rd complete take as keeper`);
-  assert(g.suggestedRemovalIds.length === 2, `Expected 2 suggested removals, got ${g.suggestedRemovalIds.length}`);
+  assert(
+    g.suggestedRemovalIds.length === 2,
+    `Expected 2 suggested removals, got ${g.suggestedRemovalIds.length}`
+  );
 });
 
 runTest("TYPE 2.3: Same opening repeated 3 times before continuing", () => {
@@ -271,7 +274,10 @@ runTest("TYPE 2.5: Abandoned thought inline + full restart inside single continu
     },
   ]);
   const res = analyzeDuplicateTakes(words, { language: "hinglish" });
-  assert(res.groups.length === 1, `Expected inline restart to split and form 1 group, got ${res.groups.length}`);
+  assert(
+    res.groups.length === 1,
+    `Expected inline restart to split and form 1 group, got ${res.groups.length}`
+  );
   const g = res.groups[0];
   assert(g.takes.length === 2, `Expected 2 split takes, got ${g.takes.length}`);
   assert(g.recommendedKeeperId === g.takes[1].id, `Expected restarted full sentence as keeper`);
@@ -283,8 +289,14 @@ runTest("TYPE 2.6: Partial overlap in middle/end of take", () => {
     { text: "और आखिर में timeline पर अनावश्यक कट्स हटाने से वीडियो तेज चलता है ताकि दर्शक जुड़े रहें।" },
   ]);
   const res = analyzeDuplicateTakes(words, { language: "hinglish" });
-  assert(res.groups.length === 1, `Expected partial containment overlap group, got ${res.groups.length}`);
-  assert(res.groups[0].recommendedKeeperId === res.groups[0].takes[1].id, `Expected fuller take kept`);
+  assert(
+    res.groups.length === 1,
+    `Expected partial containment overlap group, got ${res.groups.length}`
+  );
+  assert(
+    res.groups[0].recommendedKeeperId === res.groups[0].takes[1].id,
+    `Expected fuller take kept`
+  );
 });
 
 runTest("TYPE 2.7: Interrupted sentence repeated later in the recording (distant repeat)", () => {
@@ -296,7 +308,10 @@ runTest("TYPE 2.7: Interrupted sentence repeated later in the recording (distant
   ]);
   const res = analyzeDuplicateTakes(words, { language: "en" });
   assert(res.groups.length === 1, `Expected distant repeat group, got ${res.groups.length}`);
-  assert(res.groups[0].takes.length === 2, `Expected the 2 takes grouped together despite intervening lines`);
+  assert(
+    res.groups[0].takes.length === 2,
+    `Expected the 2 takes grouped together despite intervening lines`
+  );
 });
 
 // =========================================================================
@@ -317,20 +332,29 @@ runTest("GROUP 1 (Rule A): 3 takes, 1 complete, 2 incomplete -> keep complete, r
   assert(g.suggestedRemovalIds.length === 2, `Expected 2 takes recommended for removal`);
 });
 
-runTest("GROUP 2 (Rule B): 3 takes, 1 incomplete + 2 identical complete -> remove incomplete & earlier complete, keep later", () => {
-  const words = buildWordsFromUtterances([
-    { text: "दोस्तों आज हम सीखेंगे..." },
-    { text: "दोस्तों आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
-    { text: "दोस्तों आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
-  ]);
-  const res = analyzeDuplicateTakes(words, { language: "hinglish" });
-  assert(res.groups.length === 1, `Expected 1 group`);
-  const g = res.groups[0];
-  assert(g.recommendedKeeperId === g.takes[2].id, `Expected later complete Take 3 kept`);
-  assert(g.suggestedRemovalIds.includes(g.takes[0].id), `Expected incomplete take 0 suggested for removal`);
-  assert(g.suggestedRemovalIds.includes(g.takes[1].id), `Expected earlier identical complete take 1 suggested for removal`);
-  assert(g.takes[2].recommendedAction === "keep", `Expected take 2 action=keep`);
-});
+runTest(
+  "GROUP 2 (Rule B): 3 takes, 1 incomplete + 2 identical complete -> remove incomplete & earlier complete, keep later",
+  () => {
+    const words = buildWordsFromUtterances([
+      { text: "दोस्तों आज हम सीखेंगे..." },
+      { text: "दोस्तों आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
+      { text: "दोस्तों आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
+    ]);
+    const res = analyzeDuplicateTakes(words, { language: "hinglish" });
+    assert(res.groups.length === 1, `Expected 1 group`);
+    const g = res.groups[0];
+    assert(g.recommendedKeeperId === g.takes[2].id, `Expected later complete Take 3 kept`);
+    assert(
+      g.suggestedRemovalIds.includes(g.takes[0].id),
+      `Expected incomplete take 0 suggested for removal`
+    );
+    assert(
+      g.suggestedRemovalIds.includes(g.takes[1].id),
+      `Expected earlier identical complete take 1 suggested for removal`
+    );
+    assert(g.takes[2].recommendedAction === "keep", `Expected take 2 action=keep`);
+  }
+);
 
 runTest("GROUP 3 (Rule C): All 3 takes incomplete -> manual review, zero auto-remove", () => {
   const words = buildWordsFromUtterances([
@@ -341,26 +365,36 @@ runTest("GROUP 3 (Rule C): All 3 takes incomplete -> manual review, zero auto-re
   const res = analyzeDuplicateTakes(words, { language: "hinglish" });
   assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
   const g = res.groups[0];
-  assert(g.status === "manual-review", `Expected manual-review when all incomplete, got ${g.status}`);
+  assert(
+    g.status === "manual-review",
+    `Expected manual-review when all incomplete, got ${g.status}`
+  );
   assert(g.suggestedRemovalIds.length === 0, `Expected 0 suggested removals when all incomplete`);
 });
 
-runTest("GROUP 4 (Rule D): Unique important detail in take 1 -> warning + do not blindly discard", () => {
-  const words = buildWordsFromUtterances([
-    { text: "Our quarterly revenue reached 450000 dollars in September because of creator sponsorships." },
-    { text: "Our quarterly revenue reached strong ongoing growth in September because of creator sponsorships." },
-  ]);
-  const res = analyzeDuplicateTakes(words, { language: "en" });
-  assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
-  const g = res.groups[0];
-  assert(g.hasUniqueContentWarning, `Expected unique content warning for '450000 dollars'`);
-  const firstTake = g.takes[0];
-  assert(firstTake.uniqueWordIds.length > 0, `Expected uniqueWordIds flagged on take 1`);
-  assert(
-    firstTake.recommendedAction !== "remove",
-    `Rule D: unique-detail take should never be suggested for removal, got ${firstTake.recommendedAction}`
-  );
-});
+runTest(
+  "GROUP 4 (Rule D): Unique important detail in take 1 -> warning + do not blindly discard",
+  () => {
+    const words = buildWordsFromUtterances([
+      {
+        text: "Our quarterly revenue reached 450000 dollars in September because of creator sponsorships.",
+      },
+      {
+        text: "Our quarterly revenue reached strong ongoing growth in September because of creator sponsorships.",
+      },
+    ]);
+    const res = analyzeDuplicateTakes(words, { language: "en" });
+    assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
+    const g = res.groups[0];
+    assert(g.hasUniqueContentWarning, `Expected unique content warning for '450000 dollars'`);
+    const firstTake = g.takes[0];
+    assert(firstTake.uniqueWordIds.length > 0, `Expected uniqueWordIds flagged on take 1`);
+    assert(
+      firstTake.recommendedAction !== "remove",
+      `Rule D: unique-detail take should never be suggested for removal, got ${firstTake.recommendedAction}`
+    );
+  }
+);
 
 runTest("GROUP 5: Unrelated sentences sharing common stopwords NEVER merged", () => {
   const words = buildWordsFromUtterances([
@@ -379,8 +413,12 @@ runTest("GROUP 6: Transitive A~B and B~C without A~C must NOT chain unrelated A 
   // C matches only B's unrelated second clause (zero overlap with A).
   const words = buildWordsFromUtterances([
     { text: "Lighting setup determines camera exposure across every indoor studio shot." },
-    { text: "Lighting setup determines camera exposure while condenser microphones capture clean vocal dialogue." },
-    { text: "Wireless condenser microphones capture clean vocal dialogue during outdoor documentary interviews." },
+    {
+      text: "Lighting setup determines camera exposure while condenser microphones capture clean vocal dialogue.",
+    },
+    {
+      text: "Wireless condenser microphones capture clean vocal dialogue during outdoor documentary interviews.",
+    },
   ]);
   const res = analyzeDuplicateTakes(words, { language: "en" });
   for (const g of res.groups) {
@@ -407,79 +445,86 @@ runTest("GROUP 7 (Rule F): Cross-speaker repeats trigger manual review", () => {
 // EDITING SAFETY, BATCH CONFIRMATION, UNDO / REDO & PROJECT ISOLATION TESTS
 // =========================================================================
 
-runTest("SAFETY 1: Non-destructive batch removal keeps original text/timestamps & excludes unrelated adjacent words", () => {
-  useEditorStore.getState().reset();
-  const words = buildWordsFromUtterances([
-    { text: "Intro welcome creators to HotScript." },
-    { text: "Aaj hum dekhenge—" },
-    { text: "Aaj hum dekhenge ki editing kaise kare." },
-    { text: "Finally subscribe for more updates." },
-  ]);
-  useEditorStore.setState({ words, duration: 25, status: "ready" });
+runTest(
+  "SAFETY 1: Non-destructive batch removal keeps original text/timestamps & excludes unrelated adjacent words",
+  () => {
+    useEditorStore.getState().reset();
+    const words = buildWordsFromUtterances([
+      { text: "Intro welcome creators to HotScript." },
+      { text: "Aaj hum dekhenge—" },
+      { text: "Aaj hum dekhenge ki editing kaise kare." },
+      { text: "Finally subscribe for more updates." },
+    ]);
+    useEditorStore.setState({ words, duration: 25, status: "ready" });
 
-  const analysis = analyzeDuplicateTakes(words, { language: "hinglish" });
-  assert(analysis.groups.length === 1, "Expected 1 duplicate group");
-  const g = analysis.groups[0];
-  const idsToRemove = g.takes
-    .filter((t) => g.suggestedRemovalIds.includes(t.id))
-    .flatMap((t) => t.wordIds);
-
-  // Adjacent intro and outro word IDs
-  const introWordId = words[0].id;
-  const outroWordId = words[words.length - 1].id;
-  assert(!idsToRemove.includes(introWordId), "Intro word must not be in removal batch");
-  assert(!idsToRemove.includes(outroWordId), "Outro word must not be in removal batch");
-
-  const removedCount = useEditorStore.getState().removeDuplicateTakeBatch(idsToRemove);
-  assert(removedCount === idsToRemove.length, `Expected ${idsToRemove.length} removed`);
-
-  const afterWords = useEditorStore.getState().words;
-  assert(afterWords.length === words.length, "Word array length & timestamps remain preserved");
-  assert(!afterWords[0].deleted, "Adjacent intro word stays kept");
-  assert(!afterWords[afterWords.length - 1].deleted, "Adjacent outro word stays kept");
-  const cutRanges = getCutRanges(afterWords, 25, []);
-  assert(cutRanges.length > 0, "Deleted duplicate take creates non-destructive cut range");
-});
-
-runTest("SAFETY 2: Single atomic Undo & Redo restores/reapplies multi-group batch completely", () => {
-  useEditorStore.getState().reset();
-  const words = buildWordsFromUtterances([
-    { text: "First take intro is very clear." },
-    { text: "First take intro is very clear." },
-    { text: "Middle narrative connects scenes together cleanly." },
-    { text: "Second line about audio..." },
-    { text: "Second line about audio normalization works reliably." },
-  ]);
-  useEditorStore.setState({ words, duration: 30, status: "ready" });
-
-  const analysis = analyzeDuplicateTakes(words, { language: "en" });
-  assert(analysis.groups.length === 2, `Expected 2 groups, got ${analysis.groups.length}`);
-  const batchIds = analysis.groups.flatMap((g) =>
-    g.takes
+    const analysis = analyzeDuplicateTakes(words, { language: "hinglish" });
+    assert(analysis.groups.length === 1, "Expected 1 duplicate group");
+    const g = analysis.groups[0];
+    const idsToRemove = g.takes
       .filter((t) => g.suggestedRemovalIds.includes(t.id))
-      .flatMap((t) => t.wordIds)
-  );
-  assert(batchIds.length > 0, "Expected non-empty batch removal ids");
+      .flatMap((t) => t.wordIds);
 
-  const removed = useEditorStore.getState().removeDuplicateTakeBatch(batchIds);
-  assert(removed === batchIds.length, "All batch words marked deleted in one batch");
-  assert(useEditorStore.getState().past.length === 1, "Batch creates exactly 1 undo history step");
+    // Adjacent intro and outro word IDs
+    const introWordId = words[0].id;
+    const outroWordId = words[words.length - 1].id;
+    assert(!idsToRemove.includes(introWordId), "Intro word must not be in removal batch");
+    assert(!idsToRemove.includes(outroWordId), "Outro word must not be in removal batch");
 
-  // Single Undo restores all takes across both groups
-  useEditorStore.getState().undo();
-  assert(
-    useEditorStore.getState().words.every((w) => !w.deleted),
-    "Single Undo must restore every duplicate take in batch"
-  );
-  assert(useEditorStore.getState().future.length === 1, "Redo stack has the undone batch");
+    const removedCount = useEditorStore.getState().removeDuplicateTakeBatch(idsToRemove);
+    assert(removedCount === idsToRemove.length, `Expected ${idsToRemove.length} removed`);
 
-  // Single Redo reapplies entire batch cleanly
-  useEditorStore.getState().redo();
-  for (const wid of batchIds) {
-    const found = useEditorStore.getState().words.find((w) => w.id === wid);
-    assert(Boolean(found?.deleted), `Redo must re-delete word ${wid}`);
+    const afterWords = useEditorStore.getState().words;
+    assert(afterWords.length === words.length, "Word array length & timestamps remain preserved");
+    assert(!afterWords[0].deleted, "Adjacent intro word stays kept");
+    assert(!afterWords[afterWords.length - 1].deleted, "Adjacent outro word stays kept");
+    const cutRanges = getCutRanges(afterWords, 25, []);
+    assert(cutRanges.length > 0, "Deleted duplicate take creates non-destructive cut range");
   }
-});
+);
+
+runTest(
+  "SAFETY 2: Single atomic Undo & Redo restores/reapplies multi-group batch completely",
+  () => {
+    useEditorStore.getState().reset();
+    const words = buildWordsFromUtterances([
+      { text: "First take intro is very clear." },
+      { text: "First take intro is very clear." },
+      { text: "Middle narrative connects scenes together cleanly." },
+      { text: "Second line about audio..." },
+      { text: "Second line about audio normalization works reliably." },
+    ]);
+    useEditorStore.setState({ words, duration: 30, status: "ready" });
+
+    const analysis = analyzeDuplicateTakes(words, { language: "en" });
+    assert(analysis.groups.length === 2, `Expected 2 groups, got ${analysis.groups.length}`);
+    const batchIds = analysis.groups.flatMap((g) =>
+      g.takes.filter((t) => g.suggestedRemovalIds.includes(t.id)).flatMap((t) => t.wordIds)
+    );
+    assert(batchIds.length > 0, "Expected non-empty batch removal ids");
+
+    const removed = useEditorStore.getState().removeDuplicateTakeBatch(batchIds);
+    assert(removed === batchIds.length, "All batch words marked deleted in one batch");
+    assert(
+      useEditorStore.getState().past.length === 1,
+      "Batch creates exactly 1 undo history step"
+    );
+
+    // Single Undo restores all takes across both groups
+    useEditorStore.getState().undo();
+    assert(
+      useEditorStore.getState().words.every((w) => !w.deleted),
+      "Single Undo must restore every duplicate take in batch"
+    );
+    assert(useEditorStore.getState().future.length === 1, "Redo stack has the undone batch");
+
+    // Single Redo reapplies entire batch cleanly
+    useEditorStore.getState().redo();
+    for (const wid of batchIds) {
+      const found = useEditorStore.getState().words.find((w) => w.id === wid);
+      assert(Boolean(found?.deleted), `Redo must re-delete word ${wid}`);
+    }
+  }
+);
 
 runTest("SAFETY 3: Ignored groups persist in store & reset cleanly between projects", () => {
   useEditorStore.getState().reset();
@@ -522,131 +567,171 @@ runTest("SAFETY 3: Ignored groups persist in store & reset cleanly between proje
   useEditorStore.getState().reset();
 });
 
-runTest("SAFETY 5: planSafeDuplicateCuts absorbs dangling fragments, aligns to silences, and keeps sentences whole", () => {
-  // Utterance 0: "तो" (dangling starter, 0.1s before duplicate take) + "आज हम सीखेंगे" (duplicate take)
-  // Silence 0.9s
-  // Utterance 1: "आज हम सीखेंगे HotScript कैसे काम करता है।" (protected best take)
-  const words = buildWordsFromUtterances([
-    { text: "तो आज हम सीखेंगे" },
-    { text: "आज हम सीखेंगे HotScript कैसे काम करता है।", gapBefore: 0.9 },
-  ]);
-  // Candidate duplicate take excludes "तो" (id 0), targeting ids 1..3
-  const candidateIds = [1, 2, 3];
-  const protectedIds = new Set(words.slice(4).map((w) => w.id));
+runTest(
+  "SAFETY 5: planSafeDuplicateCuts absorbs dangling fragments, aligns to silences, and keeps sentences whole",
+  () => {
+    // Utterance 0: "तो" (dangling starter, 0.1s before duplicate take) + "आज हम सीखेंगे" (duplicate take)
+    // Silence 0.9s
+    // Utterance 1: "आज हम सीखेंगे HotScript कैसे काम करता है।" (protected best take)
+    const words = buildWordsFromUtterances([
+      { text: "तो आज हम सीखेंगे" },
+      { text: "आज हम सीखेंगे HotScript कैसे काम करता है।", gapBefore: 0.9 },
+    ]);
+    // Candidate duplicate take excludes "तो" (id 0), targeting ids 1..3
+    const candidateIds = [1, 2, 3];
+    const protectedIds = new Set(words.slice(4).map((w) => w.id));
 
-  const plan = planSafeDuplicateCuts(words, candidateIds, protectedIds);
-  assert(plan.expandedWordIds.includes(0), "Dangling starter 'तो' absorbed to avoid broken fragment");
-  assert(plan.wordIds.includes(0) && plan.wordIds.includes(3), "Full incomplete take span included");
-  assert(!plan.wordIds.some((id) => protectedIds.has(id)), "Protected best take never cut");
-  assert(plan.brokenSentenceCount === 0, `Expected 0 broken sentences, got ${plan.brokenSentenceCount}`);
-  assert(plan.cutRanges.length === 1 && plan.cutRanges[0].end > words[3].end, "Cut range aligned into silence gap");
-});
-
-runTest("SAFETY 4: restoreDuplicateTakeBatch restores only batch-removed words and respects independent cuts", () => {
-  const words = buildWordsFromUtterances([
-    { text: "welcome to hotscript today" },
-    { text: "welcome to hotscript today", gapBefore: 1.0 },
-    { text: "unrelated intro sentence", gapBefore: 1.0 },
-  ]);
-  useEditorStore.getState().reset();
-  useEditorStore.getState().setWords(words);
-
-  // User manually deletes "unrelated" (id 8) beforehand
-  useEditorStore.getState().deleteWords([8]);
-  assert(useEditorStore.getState().words[8].deleted === true, "Manual cut applied first");
-
-  // Remove duplicate take (take 1: ids 0..3)
-  useEditorStore.getState().removeDuplicateTakeBatch([0, 1, 2, 3]);
-  assert(useEditorStore.getState().removedDuplicateWordIds.length === 4, "Tracked 4 batch-removed words");
-  assert(useEditorStore.getState().words[0].deleted === true, "Duplicate take marked deleted");
-  assert(useEditorStore.getState().words[4].deleted === false, "Best take kept active");
-
-  // Restore removed duplicates
-  const restored = useEditorStore.getState().restoreDuplicateTakeBatch();
-  assert(restored === 4, `Expected 4 words restored, got ${restored}`);
-  assert(useEditorStore.getState().removedDuplicateWordIds.length === 0, "Cleared removedDuplicateWordIds after restore");
-  assert(useEditorStore.getState().words[0].deleted === false, "Duplicate take restored");
-  assert(useEditorStore.getState().words[8].deleted === true, "Unrelated manual cut preserved");
-
-  // Undo restores the removed state, Redo re-restores
-  useEditorStore.getState().undo();
-  assert(useEditorStore.getState().words[0].deleted === true, "Undo re-deletes restored duplicates");
-  assert(useEditorStore.getState().removedDuplicateWordIds.length === 4, "Undo restores removedDuplicateWordIds");
-  useEditorStore.getState().redo();
-  assert(useEditorStore.getState().words[0].deleted === false, "Redo re-restores duplicates");
-
-  useEditorStore.getState().reset();
-});
-
-runTest("REPRO 1: Three identical complete takes -> remove/remove/keep via planDuplicateRemoval", () => {
-  const words = buildWordsFromUtterances([
-    { text: "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
-    { text: "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
-    { text: "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
-  ]);
-  const res = analyzeDuplicateTakes(words, { language: "hinglish" });
-  assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
-  assert(
-    res.groups[0].takes.map((t) => t.recommendedAction).join("/") === "remove/remove/keep",
-    `Expected remove/remove/keep, got ${res.groups[0].takes.map((t) => t.recommendedAction).join("/")}`
-  );
-  const removal = planDuplicateRemoval(words, res);
-  const keptText = words
-    .filter((w) => !removal.plan.wordIds.includes(w.id))
-    .map((w) => w.text)
-    .join(" ");
-  assert(
-    keptText === "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।",
-    `Unexpected kept text: ${keptText}`
-  );
-});
-
-runTest("REPRO 2A & 2B: Cross-script Devanagari <-> Latin matching + negatives + 70-segment index path", () => {
-  // 2A
-  const wordsA = buildWordsFromUtterances([
-    { text: "मैं जस्ट ट्राइंग टू बिल्ड मोर स्किल्स।" },
-    { text: "I am just trying to build more skills." },
-  ]);
-  const resA = analyzeDuplicateTakes(wordsA, { language: "hinglish" });
-  assert(resA.groups.length === 1 && resA.groups[0].matchType === "type1", "Repro 2A must group as type1");
-
-  // 2B
-  const wordsB = buildWordsFromUtterances([
-    { text: "मैं जस्ट ट्राइंग टू—" },
-    { text: "I am just trying to build more skills." },
-  ]);
-  const resB = analyzeDuplicateTakes(wordsB, { language: "hinglish" });
-  assert(resB.groups.length === 1, "Repro 2B must group");
-  assert(
-    resB.groups[0].status === "manual-review" ||
-      resB.groups[0].takes.some((t) => t.recommendedAction === "needs-review") ||
-      resB.groups[0].recommendedKeeperId === resB.groups[0].takes[1].id,
-    "Repro 2B should surface group cleanly"
-  );
-
-  // Negatives (must NOT group)
-  for (const pair of [
-    ["मैं जस्ट ट्राइंग टू बिल्ड मोर स्किल्स।", "I am just trying to sell more cakes."],
-    ["मेरा मकसद है ज्यादा लोगों तक पहुंचना।", "My goal is to reach more people."],
-    ["आज का टॉपिक है कंसिस्टेंसी।", "Today the topic is consistency."],
-  ]) {
-    const negWords = buildWordsFromUtterances([{ text: pair[0] }, { text: pair[1] }]);
-    const negRes = analyzeDuplicateTakes(negWords, { language: "hinglish" });
-    assert(negRes.groups.length === 0, `Negative pair must NOT group: ${pair[0]} vs ${pair[1]}`);
+    const plan = planSafeDuplicateCuts(words, candidateIds, protectedIds);
+    assert(
+      plan.expandedWordIds.includes(0),
+      "Dangling starter 'तो' absorbed to avoid broken fragment"
+    );
+    assert(
+      plan.wordIds.includes(0) && plan.wordIds.includes(3),
+      "Full incomplete take span included"
+    );
+    assert(!plan.wordIds.some((id) => protectedIds.has(id)), "Protected best take never cut");
+    assert(
+      plan.brokenSentenceCount === 0,
+      `Expected 0 broken sentences, got ${plan.brokenSentenceCount}`
+    );
+    assert(
+      plan.cutRanges.length === 1 && plan.cutRanges[0].end > words[3].end,
+      "Cut range aligned into silence gap"
+    );
   }
+);
 
-  // 70 unrelated filler sentences separating Repro 2A to force inverted skeleton index (>60 segments)
-  const longSpecs = [{ text: "मैं जस्ट ट्राइंग टू बिल्ड मोर स्किल्स।" }];
-  for (let i = 0; i < 70; i++) {
-    longSpecs.push({ text: `Distinct numbered episode segment ${i} covers topic alpha${i} beta${i}.` });
+runTest(
+  "SAFETY 4: restoreDuplicateTakeBatch restores only batch-removed words and respects independent cuts",
+  () => {
+    const words = buildWordsFromUtterances([
+      { text: "welcome to hotscript today" },
+      { text: "welcome to hotscript today", gapBefore: 1.0 },
+      { text: "unrelated intro sentence", gapBefore: 1.0 },
+    ]);
+    useEditorStore.getState().reset();
+    useEditorStore.getState().setWords(words);
+
+    // User manually deletes "unrelated" (id 8) beforehand
+    useEditorStore.getState().deleteWords([8]);
+    assert(useEditorStore.getState().words[8].deleted === true, "Manual cut applied first");
+
+    // Remove duplicate take (take 1: ids 0..3)
+    useEditorStore.getState().removeDuplicateTakeBatch([0, 1, 2, 3]);
+    assert(
+      useEditorStore.getState().removedDuplicateWordIds.length === 4,
+      "Tracked 4 batch-removed words"
+    );
+    assert(useEditorStore.getState().words[0].deleted === true, "Duplicate take marked deleted");
+    assert(useEditorStore.getState().words[4].deleted === false, "Best take kept active");
+
+    // Restore removed duplicates
+    const restored = useEditorStore.getState().restoreDuplicateTakeBatch();
+    assert(restored === 4, `Expected 4 words restored, got ${restored}`);
+    assert(
+      useEditorStore.getState().removedDuplicateWordIds.length === 0,
+      "Cleared removedDuplicateWordIds after restore"
+    );
+    assert(useEditorStore.getState().words[0].deleted === false, "Duplicate take restored");
+    assert(useEditorStore.getState().words[8].deleted === true, "Unrelated manual cut preserved");
+
+    // Undo restores the removed state, Redo re-restores
+    useEditorStore.getState().undo();
+    assert(
+      useEditorStore.getState().words[0].deleted === true,
+      "Undo re-deletes restored duplicates"
+    );
+    assert(
+      useEditorStore.getState().removedDuplicateWordIds.length === 4,
+      "Undo restores removedDuplicateWordIds"
+    );
+    useEditorStore.getState().redo();
+    assert(useEditorStore.getState().words[0].deleted === false, "Redo re-restores duplicates");
+
+    useEditorStore.getState().reset();
   }
-  longSpecs.push({ text: "I am just trying to build more skills." });
-  const longRes = analyzeDuplicateTakes(buildWordsFromUtterances(longSpecs), { language: "hinglish" });
-  assert(
-    longRes.groups.some((g) => g.takes.some((t) => t.text.includes("build more skills"))),
-    "Repro 2A must still group when separated by 70 unrelated sentences (>60 index path)"
-  );
-});
+);
+
+runTest(
+  "REPRO 1: Three identical complete takes -> remove/remove/keep via planDuplicateRemoval",
+  () => {
+    const words = buildWordsFromUtterances([
+      { text: "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
+      { text: "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
+      { text: "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।" },
+    ]);
+    const res = analyzeDuplicateTakes(words, { language: "hinglish" });
+    assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
+    assert(
+      res.groups[0].takes.map((t) => t.recommendedAction).join("/") === "remove/remove/keep",
+      `Expected remove/remove/keep, got ${res.groups[0].takes.map((t) => t.recommendedAction).join("/")}`
+    );
+    const removal = planDuplicateRemoval(words, res);
+    const keptText = words
+      .filter((w) => !removal.plan.wordIds.includes(w.id))
+      .map((w) => w.text)
+      .join(" ");
+    assert(keptText === "आज हम सीखेंगे कि साउंड मिक्सिंग कैसे करते हैं।", `Unexpected kept text: ${keptText}`);
+  }
+);
+
+runTest(
+  "REPRO 2A & 2B: Cross-script Devanagari <-> Latin matching + negatives + 70-segment index path",
+  () => {
+    // 2A
+    const wordsA = buildWordsFromUtterances([
+      { text: "मैं जस्ट ट्राइंग टू बिल्ड मोर स्किल्स।" },
+      { text: "I am just trying to build more skills." },
+    ]);
+    const resA = analyzeDuplicateTakes(wordsA, { language: "hinglish" });
+    assert(
+      resA.groups.length === 1 && resA.groups[0].matchType === "type1",
+      "Repro 2A must group as type1"
+    );
+
+    // 2B
+    const wordsB = buildWordsFromUtterances([
+      { text: "मैं जस्ट ट्राइंग टू—" },
+      { text: "I am just trying to build more skills." },
+    ]);
+    const resB = analyzeDuplicateTakes(wordsB, { language: "hinglish" });
+    assert(resB.groups.length === 1, "Repro 2B must group");
+    assert(
+      resB.groups[0].status === "manual-review" ||
+        resB.groups[0].takes.some((t) => t.recommendedAction === "needs-review") ||
+        resB.groups[0].recommendedKeeperId === resB.groups[0].takes[1].id,
+      "Repro 2B should surface group cleanly"
+    );
+
+    // Negatives (must NOT group)
+    for (const pair of [
+      ["मैं जस्ट ट्राइंग टू बिल्ड मोर स्किल्स।", "I am just trying to sell more cakes."],
+      ["मेरा मकसद है ज्यादा लोगों तक पहुंचना।", "My goal is to reach more people."],
+      ["आज का टॉपिक है कंसिस्टेंसी।", "Today the topic is consistency."],
+    ]) {
+      const negWords = buildWordsFromUtterances([{ text: pair[0] }, { text: pair[1] }]);
+      const negRes = analyzeDuplicateTakes(negWords, { language: "hinglish" });
+      assert(negRes.groups.length === 0, `Negative pair must NOT group: ${pair[0]} vs ${pair[1]}`);
+    }
+
+    // 70 unrelated filler sentences separating Repro 2A to force inverted skeleton index (>60 segments)
+    const longSpecs = [{ text: "मैं जस्ट ट्राइंग टू बिल्ड मोर स्किल्स।" }];
+    for (let i = 0; i < 70; i++) {
+      longSpecs.push({
+        text: `Distinct numbered episode segment ${i} covers topic alpha${i} beta${i}.`,
+      });
+    }
+    longSpecs.push({ text: "I am just trying to build more skills." });
+    const longRes = analyzeDuplicateTakes(buildWordsFromUtterances(longSpecs), {
+      language: "hinglish",
+    });
+    assert(
+      longRes.groups.some((g) => g.takes.some((t) => t.text.includes("build more skills"))),
+      "Repro 2A must still group when separated by 70 unrelated sentences (>60 index path)"
+    );
+  }
+);
 
 runTest("REPRO 3 & 4: Inline restart + content-word protection via planDuplicateRemoval", () => {
   const words3 = buildWordsFromUtterances([
@@ -714,9 +799,11 @@ runTest("SAFETY 6: Junction warning & long-recording truncation flag", () => {
 // +0.6s after "।" or ",")
 // =========================================================================
 
-const YAPPING_TRANSCRIPT = "आपको यापिंग video को बनाते हैं, तो मैं आपको एक बाहरी चीज़ दिखाता हूँ। मैं एक एप डेवलप कर रहा हूँ, जो आपके यापिंग video को ट्रांस्क्रिप्ट करेगा। लेगा और ट्रांस्क्रिप्ट में तुम्हें option दे देगा कि तुम और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा कि तुम और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा तुम वन click में उसके फिलर और silences को remove कर सकते हो और सिर्फ इतना ही नहीं ऐसा करने वाले बहुत सारे apps है ऐसा करने वाले बहुत सारे apps already market में है बट वो सारे English और International languages को करते है मैं चाहता हूँ कि मैं ये इंडिया के लिए बना हूँ और इसमें सारी Indian languages जैसे की इसमें सारी Indian languages इसमें सारी इंडियन language जैसे की इसमें सारी इंडियन language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू यह सारी चीज़े यह सारी लैंग्वेज़ का सपोर्ट दू और इसमें एक crazy feature और इसमें एक crazy feature feature जो और इसमें क्रेजी feature में डवलप कर रहा हूं जो किसी भी software में यह इसमें क्रेजी feature में इसमें क्रेजी feature जो मैं डवलप कर रहा हूं जो किसी भी software में नहीं है वह है डूब्लिकेट टेक्स का फॉर एग्जांपल आप बात करते करते मल्टिपल टेक्स लेते हो कोई चीज का और उसे edit करने में आपको बहुत मैनवेल एफर्ट करना पड़ता है तो यह वन click में वह सारे डूब्लिकेट टेक्स को और यह वन click में उस फ्री में रिलीज कर दूंगा मैं एम कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में रिलीज कर दूंगा अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी अगर आप भी यह अगर आप भी यह सॉफ्टर use करना और अगर आप चाहते हो कि इसमें मैं कुछ specific features add करो अगर आप चाहते हो कि मैं इसमें कोई specific features add कर दू तो please let me know in the comments peace out";
+const YAPPING_TRANSCRIPT =
+  "आपको यापिंग video को बनाते हैं, तो मैं आपको एक बाहरी चीज़ दिखाता हूँ। मैं एक एप डेवलप कर रहा हूँ, जो आपके यापिंग video को ट्रांस्क्रिप्ट करेगा। लेगा और ट्रांस्क्रिप्ट में तुम्हें option दे देगा कि तुम और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा कि तुम और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा तुम वन click में उसके फिलर और silences को remove कर सकते हो और सिर्फ इतना ही नहीं ऐसा करने वाले बहुत सारे apps है ऐसा करने वाले बहुत सारे apps already market में है बट वो सारे English और International languages को करते है मैं चाहता हूँ कि मैं ये इंडिया के लिए बना हूँ और इसमें सारी Indian languages जैसे की इसमें सारी Indian languages इसमें सारी इंडियन language जैसे की इसमें सारी इंडियन language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू यह सारी चीज़े यह सारी लैंग्वेज़ का सपोर्ट दू और इसमें एक crazy feature और इसमें एक crazy feature feature जो और इसमें क्रेजी feature में डवलप कर रहा हूं जो किसी भी software में यह इसमें क्रेजी feature में इसमें क्रेजी feature जो मैं डवलप कर रहा हूं जो किसी भी software में नहीं है वह है डूब्लिकेट टेक्स का फॉर एग्जांपल आप बात करते करते मल्टिपल टेक्स लेते हो कोई चीज का और उसे edit करने में आपको बहुत मैनवेल एफर्ट करना पड़ता है तो यह वन click में वह सारे डूब्लिकेट टेक्स को और यह वन click में उस फ्री में रिलीज कर दूंगा मैं एम कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में रिलीज कर दूंगा अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी अगर आप भी यह अगर आप भी यह सॉफ्टर use करना और अगर आप चाहते हो कि इसमें मैं कुछ specific features add करो अगर आप चाहते हो कि मैं इसमें कोई specific features add कर दू तो please let me know in the comments peace out";
 
-const YAPPING_EXPECTED_CLEAN = "आपको यापिंग video को बनाते हैं, तो मैं आपको एक बाहरी चीज़ दिखाता हूँ। मैं एक एप डेवलप कर रहा हूँ, जो आपके यापिंग video को ट्रांस्क्रिप्ट करेगा। और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा तुम वन click में उसके फिलर और silences को remove कर सकते हो और सिर्फ इतना ही नहीं ऐसा करने वाले बहुत सारे apps already market में है बट वो सारे English और International languages को करते है मैं चाहता हूँ कि मैं ये इंडिया के लिए बना हूँ और इसमें सारी इंडियन language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू यह सारी लैंग्वेज़ का सपोर्ट दू और इसमें क्रेजी feature जो मैं डवलप कर रहा हूं जो किसी भी software में नहीं है वह है डूब्लिकेट टेक्स का फॉर एग्जांपल आप बात करते करते मल्टिपल टेक्स लेते हो कोई चीज का और उसे edit करने में आपको बहुत मैनवेल एफर्ट करना पड़ता है तो यह वन click में वह सारे डूब्लिकेट टेक्स को और यह वन click में उस फ्री में रिलीज कर दूंगा मैं एम कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में रिलीज कर दूंगा अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी अगर आप चाहते हो कि मैं इसमें कोई specific features add कर दू तो please let me know in the comments peace out";
+const YAPPING_EXPECTED_CLEAN =
+  "आपको यापिंग video को बनाते हैं, तो मैं आपको एक बाहरी चीज़ दिखाता हूँ। मैं एक एप डेवलप कर रहा हूँ, जो आपके यापिंग video को ट्रांस्क्रिप्ट करेगा। और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा तुम वन click में उसके फिलर और silences को remove कर सकते हो और सिर्फ इतना ही नहीं ऐसा करने वाले बहुत सारे apps already market में है बट वो सारे English और International languages को करते है मैं चाहता हूँ कि मैं ये इंडिया के लिए बना हूँ और इसमें सारी इंडियन language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू यह सारी लैंग्वेज़ का सपोर्ट दू और इसमें क्रेजी feature जो मैं डवलप कर रहा हूं जो किसी भी software में नहीं है वह है डूब्लिकेट टेक्स का फॉर एग्जांपल आप बात करते करते मल्टिपल टेक्स लेते हो कोई चीज का और उसे edit करने में आपको बहुत मैनवेल एफर्ट करना पड़ता है तो यह वन click में वह सारे डूब्लिकेट टेक्स को और यह वन click में उस फ्री में रिलीज कर दूंगा मैं एम कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में रिलीज कर दूंगा अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी अगर आप चाहते हो कि मैं इसमें कोई specific features add कर दू तो please let me know in the comments peace out";
 
 function buildWordsFromRunningText(text: string): Word[] {
   const words: Word[] = [];
@@ -735,110 +822,154 @@ function buildWordsFromRunningText(text: string): Word[] {
   return words;
 }
 
-runTest("REAL 1: Yapping video — restarts, self-corrections and stray word cleaned to the expected transcript", () => {
-  const words = buildWordsFromRunningText(YAPPING_TRANSCRIPT);
-  const analysis = analyzeDuplicateTakes(words, { language: "hinglish" });
-  const removal = planDuplicateRemoval(words, analysis);
-  const cut = new Set(removal.plan.wordIds);
-  const clean = words.filter((w) => !cut.has(w.id)).map((w) => w.text).join(" ");
-  assert(clean === YAPPING_EXPECTED_CLEAN, `Clean transcript differs:\n${clean}\n---expected---\n${YAPPING_EXPECTED_CLEAN}`);
-  // Q1: the stray "लेगा" before the first retake goes with it.
-  assert(!clean.includes("लेगा"), "Stray word before the first retake must be cut");
-  // Q3: the quick self-correction "यह सारी चीज़े → यह सारी लैंग्वेज़" is removed.
-  assert(!clean.includes("चीज़े यह"), "Self-correction attempt must be removed");
-  // Q2: the garbled half-sentence is NOT auto-removed; it is offered for review.
-  assert(
-    clean.includes("और यह वन click में उस फ्री में रिलीज कर दूंगा"),
-    "Garbled half-sentence must stay until reviewed"
-  );
-  assert(
-    removal.reviewGroups.some((g) =>
-      g.takes.some((t) => t.text.includes("यह वन click में उस"))
-    ),
-    "Garbled half-sentence must be listed under Needs review"
-  );
-  assert(removal.plan.brokenSentenceCount === 0, `Expected 0 broken sentences, got ${removal.plan.brokenSentenceCount}`);
-});
+runTest(
+  "REAL 1: Yapping video — restarts, self-corrections and stray word cleaned to the expected transcript",
+  () => {
+    const words = buildWordsFromRunningText(YAPPING_TRANSCRIPT);
+    const analysis = analyzeDuplicateTakes(words, { language: "hinglish" });
+    const removal = planDuplicateRemoval(words, analysis);
+    const cut = new Set(removal.plan.wordIds);
+    const clean = words
+      .filter((w) => !cut.has(w.id))
+      .map((w) => w.text)
+      .join(" ");
+    assert(
+      clean === YAPPING_EXPECTED_CLEAN,
+      `Clean transcript differs:\n${clean}\n---expected---\n${YAPPING_EXPECTED_CLEAN}`
+    );
+    // Q1: the stray "लेगा" before the first retake goes with it.
+    assert(!clean.includes("लेगा"), "Stray word before the first retake must be cut");
+    // Q3: the quick self-correction "यह सारी चीज़े → यह सारी लैंग्वेज़" is removed.
+    assert(!clean.includes("चीज़े यह"), "Self-correction attempt must be removed");
+    // Q2: the garbled half-sentence is NOT auto-removed; it is offered for review.
+    assert(
+      clean.includes("और यह वन click में उस फ्री में रिलीज कर दूंगा"),
+      "Garbled half-sentence must stay until reviewed"
+    );
+    assert(
+      removal.reviewGroups.some((g) => g.takes.some((t) => t.text.includes("यह वन click में उस"))),
+      "Garbled half-sentence must be listed under Needs review"
+    );
+    assert(
+      removal.plan.brokenSentenceCount === 0,
+      `Expected 0 broken sentences, got ${removal.plan.brokenSentenceCount}`
+    );
+  }
+);
 
-const YAPPING_TRANSCRIPT_2 = "यहाँ, अगर आप भी यापिंग वीडियोस बनाते हैं, तो मैं आपको एक बच्चाना दिखाऊं। मैं एक एप प्रवाशन देवलप करता हूँ, जो आपके video को ट्रांस्क्रिप्ट करेगा। और ट्रांस्क्रिप्ट में तुम्हें option दे देगा कि तुम और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा इसमें सारी इंडियल language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू ये सारी चीजे ये सारी लैंग्वेजेस का सपोर्ट दू और इसमें एक crazy feature जो और इसमें एक crazy feature जो यह वन click में वह सारे डूब्लिकेट टेक्स को और यह वन click में उस सारे डूब्लिकेट टेक्स को आइडेंटिफाई कर देगा और वन click में जो आपका बेस्ट होगा उसको छोड़कर बाकि सारे टेक्स को रिमोग कर देगा अगर आप चाहते कि यह सॉफ्टर आप फ्री में इस्तेमाल करें मैं एम कर रहा हूं कि इस मन्त में मैं यह मैं कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में मैं एम कर रहा हूं कि इस मन्त में यह सॉफ्टर को मैं फ्री में रिलीज कर दूंगा मैं एम कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में रिलीज कर दूंगा अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी अगर आप भी यह अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी पीस आउट अगर आप भी मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा आप चाहते कि इसमें कोई मैं aim कर रहा हूँ कि इस month में मैं ये मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा completely free में तो अगर आप चाहते ये software फॉर्टर तो मुझे फॉलो कर लीजिए और अगर आप चाहते हो कि इसमें मैं कुछ स्पेसिफिक फीछर ऐड करो अगर आप चाहते कि मैं इसमें कोई स्पेसिफिक फीछर ऐड कर दूं तो please लेट मी नो इन द comment पीछाओ अ";
+const YAPPING_TRANSCRIPT_2 =
+  "यहाँ, अगर आप भी यापिंग वीडियोस बनाते हैं, तो मैं आपको एक बच्चाना दिखाऊं। मैं एक एप प्रवाशन देवलप करता हूँ, जो आपके video को ट्रांस्क्रिप्ट करेगा। और ट्रांस्क्रिप्ट में तुम्हें option दे देगा कि तुम और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा इसमें सारी इंडियल language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू ये सारी चीजे ये सारी लैंग्वेजेस का सपोर्ट दू और इसमें एक crazy feature जो और इसमें एक crazy feature जो यह वन click में वह सारे डूब्लिकेट टेक्स को और यह वन click में उस सारे डूब्लिकेट टेक्स को आइडेंटिफाई कर देगा और वन click में जो आपका बेस्ट होगा उसको छोड़कर बाकि सारे टेक्स को रिमोग कर देगा अगर आप चाहते कि यह सॉफ्टर आप फ्री में इस्तेमाल करें मैं एम कर रहा हूं कि इस मन्त में मैं यह मैं कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में मैं एम कर रहा हूं कि इस मन्त में यह सॉफ्टर को मैं फ्री में रिलीज कर दूंगा मैं एम कर रहा हूं कि इस मन्त में मैं यह सॉफ्टर को फ्री में रिलीज कर दूंगा अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी अगर आप भी यह अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी पीस आउट अगर आप भी मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा आप चाहते कि इसमें कोई मैं aim कर रहा हूँ कि इस month में मैं ये मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा completely free में तो अगर आप चाहते ये software फॉर्टर तो मुझे फॉलो कर लीजिए और अगर आप चाहते हो कि इसमें मैं कुछ स्पेसिफिक फीछर ऐड करो अगर आप चाहते कि मैं इसमें कोई स्पेसिफिक फीछर ऐड कर दूं तो please लेट मी नो इन द comment पीछाओ अ";
 
-const YAPPING_EXPECTED_CLEAN_2 = "यहाँ, अगर आप भी यापिंग वीडियोस बनाते हैं, तो मैं आपको एक बच्चाना दिखाऊं। मैं एक एप प्रवाशन देवलप करता हूँ, जो आपके video को ट्रांस्क्रिप्ट करेगा। और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा इसमें सारी इंडियल language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू ये सारी लैंग्वेजेस का सपोर्ट दू और इसमें एक crazy feature जो यह वन click में उस सारे डूब्लिकेट टेक्स को आइडेंटिफाई कर देगा और वन click में जो आपका बेस्ट होगा उसको छोड़कर बाकि सारे टेक्स को रिमोग कर देगा अगर आप चाहते कि यह सॉफ्टर आप फ्री में इस्तेमाल करें अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी पीस आउट मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा completely free में तो अगर आप चाहते ये software फॉर्टर तो मुझे फॉलो कर लीजिए और अगर आप चाहते कि मैं इसमें कोई स्पेसिफिक फीछर ऐड कर दूं तो please लेट मी नो इन द comment पीछाओ अ";
+const YAPPING_EXPECTED_CLEAN_2 =
+  "यहाँ, अगर आप भी यापिंग वीडियोस बनाते हैं, तो मैं आपको एक बच्चाना दिखाऊं। मैं एक एप प्रवाशन देवलप करता हूँ, जो आपके video को ट्रांस्क्रिप्ट करेगा। और ट्रांस्क्रिप्ट करने के बाद तुम्हें option दे देगा इसमें सारी इंडियल language जैसे की हिंदी, हिंगलेश, माराठी, पंजावी, तेलगू ये सारी लैंग्वेजेस का सपोर्ट दू और इसमें एक crazy feature जो यह वन click में उस सारे डूब्लिकेट टेक्स को आइडेंटिफाई कर देगा और वन click में जो आपका बेस्ट होगा उसको छोड़कर बाकि सारे टेक्स को रिमोग कर देगा अगर आप चाहते कि यह सॉफ्टर आप फ्री में इस्तेमाल करें अगर आप भी यह सॉफ्टर use करना चाहते हो तो please फॉलो मी पीस आउट मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा completely free में तो अगर आप चाहते ये software फॉर्टर तो मुझे फॉलो कर लीजिए और अगर आप चाहते कि मैं इसमें कोई स्पेसिफिक फीछर ऐड कर दूं तो please लेट मी नो इन द comment पीछाओ अ";
 
-runTest("REAL 2: Yapping video, second transcription — dropped words, 'और'-joined restarts and long outro repeats", () => {
-  const words = buildWordsFromRunningText(YAPPING_TRANSCRIPT_2);
-  const analysis = analyzeDuplicateTakes(words, { language: "hinglish" });
-  const removal = planDuplicateRemoval(words, analysis);
-  const cut = new Set(removal.plan.wordIds);
-  const clean = words.filter((w) => !cut.has(w.id)).map((w) => w.text).join(" ");
-  assert(clean === YAPPING_EXPECTED_CLEAN_2, `Clean transcript differs:\n${clean}\n---expected---\n${YAPPING_EXPECTED_CLEAN_2}`);
-  // The release line, said 4 times in Devanagari ("एम… मन्त… रिलीज") and
-  // again later in Latin ("aim… month… release… completely free"), collapses
-  // to the last full take (keep-later rule, cross-script loanword match).
-  assert(!clean.includes("मन्त में"), "Earlier release-line takes must all be removed");
-  // "यह वन click में वह सारे… और यह वन click में उस सारे…" — first attempt removed.
-  assert(!clean.includes("वह सारे डूब्लिकेट टेक्स को और"), "'और'-joined restart must be removed");
-  // The final outro take is never cut into. The earlier full take is a retake
-  // of it and is removed; only its leftover fragment goes to Needs review.
-  assert(
-    clean.split("software release कर दूँगा").length - 1 === 1,
-    "Outro release line must remain exactly once"
-  );
-  assert(
-    clean.includes("मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा completely free में"),
-    "Final outro take must stay whole"
-  );
-  // The leftover fragment is said again in full in the closing line, which is kept.
-  assert(!clean.includes("आप चाहते कि इसमें कोई मैं"), "Leftover outro fragment must be removed");
-  assert(clean.includes("अगर आप चाहते कि मैं इसमें कोई स्पेसिफिक फीछर ऐड कर दूं"), "Closing line must stay whole");
-  assert(removal.plan.brokenSentenceCount === 0, `Expected 0 broken sentences, got ${removal.plan.brokenSentenceCount}`);
-});
+runTest(
+  "REAL 2: Yapping video, second transcription — dropped words, 'और'-joined restarts and long outro repeats",
+  () => {
+    const words = buildWordsFromRunningText(YAPPING_TRANSCRIPT_2);
+    const analysis = analyzeDuplicateTakes(words, { language: "hinglish" });
+    const removal = planDuplicateRemoval(words, analysis);
+    const cut = new Set(removal.plan.wordIds);
+    const clean = words
+      .filter((w) => !cut.has(w.id))
+      .map((w) => w.text)
+      .join(" ");
+    assert(
+      clean === YAPPING_EXPECTED_CLEAN_2,
+      `Clean transcript differs:\n${clean}\n---expected---\n${YAPPING_EXPECTED_CLEAN_2}`
+    );
+    // The release line, said 4 times in Devanagari ("एम… मन्त… रिलीज") and
+    // again later in Latin ("aim… month… release… completely free"), collapses
+    // to the last full take (keep-later rule, cross-script loanword match).
+    assert(!clean.includes("मन्त में"), "Earlier release-line takes must all be removed");
+    // "यह वन click में वह सारे… और यह वन click में उस सारे…" — first attempt removed.
+    assert(!clean.includes("वह सारे डूब्लिकेट टेक्स को और"), "'और'-joined restart must be removed");
+    // The final outro take is never cut into. The earlier full take is a retake
+    // of it and is removed; only its leftover fragment goes to Needs review.
+    assert(
+      clean.split("software release कर दूँगा").length - 1 === 1,
+      "Outro release line must remain exactly once"
+    );
+    assert(
+      clean.includes("मैं aim कर रहा हूँ कि इस month में मैं ये software release कर दूँगा completely free में"),
+      "Final outro take must stay whole"
+    );
+    // The leftover fragment is said again in full in the closing line, which is kept.
+    assert(!clean.includes("आप चाहते कि इसमें कोई मैं"), "Leftover outro fragment must be removed");
+    assert(
+      clean.includes("अगर आप चाहते कि मैं इसमें कोई स्पेसिफिक फीछर ऐड कर दूं"),
+      "Closing line must stay whole"
+    );
+    assert(
+      removal.plan.brokenSentenceCount === 0,
+      `Expected 0 broken sentences, got ${removal.plan.brokenSentenceCount}`
+    );
+  }
+);
 
-runTest("PLAYBACK: Remove all duplicates strikes takes through and the player skips them (one undo)", () => {
-  const words = buildWordsFromRunningText(YAPPING_TRANSCRIPT_2);
-  const duration = words[words.length - 1].end + 1;
-  useEditorStore.getState().reset();
-  useEditorStore.getState().setWords(words);
-  useEditorStore.setState({ duration });
-  const before = useEditorStore.getState().past.length;
-  const analysis = analyzeDuplicateTakes(useEditorStore.getState().words, { language: "hinglish" });
-  const { plan } = planDuplicateRemoval(useEditorStore.getState().words, analysis);
-  assert(plan.wordIds.length > 0, "Expected duplicates to remove");
-  useEditorStore.getState().removeDuplicateTakeBatch(plan.wordIds);
-  const s = useEditorStore.getState();
-  assert(s.past.length === before + 1, "Remove all must be exactly one undo step");
-  const cuts = getCutRanges(s.words, s.duration, s.manualCuts);
-  const removed = new Set(plan.wordIds);
-  for (const w of s.words) {
-    const mid = (w.start + w.end) / 2;
-    if (removed.has(w.id)) {
-      // Struck through in the transcript (TranscriptPanel renders cut-out words with line-through)
-      assert(isWordCutOut(w, cuts), `Removed word "${w.text}" must render as cut`);
-      // and skipped by the player (MediaPreview jumps over cutRangeAt)
-      assert(cutRangeAt(mid, cuts) !== null, `Player must skip removed word "${w.text}"`);
-    } else {
-      assert(!isWordCutOut(w, cuts), `Kept word "${w.text}" must not be cut`);
-      assert(cutRangeAt(mid, cuts) === null, `Player must play kept word "${w.text}"`);
+runTest(
+  "PLAYBACK: Remove all duplicates strikes takes through and the player skips them (one undo)",
+  () => {
+    const words = buildWordsFromRunningText(YAPPING_TRANSCRIPT_2);
+    const duration = words[words.length - 1].end + 1;
+    useEditorStore.getState().reset();
+    useEditorStore.getState().setWords(words);
+    useEditorStore.setState({ duration });
+    const before = useEditorStore.getState().past.length;
+    const analysis = analyzeDuplicateTakes(useEditorStore.getState().words, {
+      language: "hinglish",
+    });
+    const { plan } = planDuplicateRemoval(useEditorStore.getState().words, analysis);
+    assert(plan.wordIds.length > 0, "Expected duplicates to remove");
+    useEditorStore.getState().removeDuplicateTakeBatch(plan.wordIds);
+    const s = useEditorStore.getState();
+    assert(s.past.length === before + 1, "Remove all must be exactly one undo step");
+    const cuts = getCutRanges(s.words, s.duration, s.manualCuts);
+    const removed = new Set(plan.wordIds);
+    for (const w of s.words) {
+      const mid = (w.start + w.end) / 2;
+      if (removed.has(w.id)) {
+        // Struck through in the transcript (TranscriptPanel renders cut-out words with line-through)
+        assert(isWordCutOut(w, cuts), `Removed word "${w.text}" must render as cut`);
+        // and skipped by the player (MediaPreview jumps over cutRangeAt)
+        assert(cutRangeAt(mid, cuts) !== null, `Player must skip removed word "${w.text}"`);
+      } else {
+        assert(!isWordCutOut(w, cuts), `Kept word "${w.text}" must not be cut`);
+        assert(cutRangeAt(mid, cuts) === null, `Player must play kept word "${w.text}"`);
+      }
     }
+    // Text and timings are never changed, only the deleted flag.
+    for (let k = 0; k < words.length; k++) {
+      const a = words[k];
+      const b = s.words[k];
+      assert(
+        a.id === b.id && a.text === b.text && a.start === b.start && a.end === b.end,
+        "Word data must be untouched"
+      );
+    }
+    useEditorStore.getState().undo();
+    assert(
+      useEditorStore.getState().words.every((w) => !w.deleted),
+      "One undo restores every removed take"
+    );
+    useEditorStore.getState().reset();
   }
-  // Text and timings are never changed, only the deleted flag.
-  for (let k = 0; k < words.length; k++) {
-    const a = words[k];
-    const b = s.words[k];
-    assert(a.id === b.id && a.text === b.text && a.start === b.start && a.end === b.end, "Word data must be untouched");
-  }
-  useEditorStore.getState().undo();
-  assert(useEditorStore.getState().words.every((w) => !w.deleted), "One undo restores every removed take");
-  useEditorStore.getState().reset();
-});
+);
 
-runTest("RESTART 1: Self-correction swaps the last word of a short attempt -> remove attempt", () => {
-  const words = buildWordsFromRunningText("यह सारी चीज़े यह सारी लैंग्वेज़ का सपोर्ट दू।");
-  const res = analyzeDuplicateTakes(words, { language: "hinglish" });
-  assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
-  const g = res.groups[0];
-  assert(g.takes[0].text === "यह सारी चीज़े" && g.takes[0].recommendedAction === "remove", "Attempt must be removed");
-  assert(g.takes[1].recommendedAction === "keep", "Corrected line must be kept");
-});
+runTest(
+  "RESTART 1: Self-correction swaps the last word of a short attempt -> remove attempt",
+  () => {
+    const words = buildWordsFromRunningText("यह सारी चीज़े यह सारी लैंग्वेज़ का सपोर्ट दू।");
+    const res = analyzeDuplicateTakes(words, { language: "hinglish" });
+    assert(res.groups.length === 1, `Expected 1 group, got ${res.groups.length}`);
+    const g = res.groups[0];
+    assert(
+      g.takes[0].text === "यह सारी चीज़े" && g.takes[0].recommendedAction === "remove",
+      "Attempt must be removed"
+    );
+    assert(g.takes[1].recommendedAction === "keep", "Corrected line must be kept");
+  }
+);
 
 runTest("RESTART 2: Lists and parallel sentences are not restarts", () => {
   for (const text of [
@@ -849,16 +980,22 @@ runTest("RESTART 2: Lists and parallel sentences are not restarts", () => {
     const words = buildWordsFromRunningText(text);
     const res = analyzeDuplicateTakes(words, { language: "hinglish" });
     const removed = planDuplicateRemoval(words, res).plan.wordIds.length;
-    assert(removed === 0, `Parallel sentence must not be auto-cut: "${text}" (cut ${removed} words)`);
+    assert(
+      removed === 0,
+      `Parallel sentence must not be auto-cut: "${text}" (cut ${removed} words)`
+    );
   }
 });
 
-runTest("STOPWORDS: list entries match the transcript's normalised form (भी, वह, with, was)", () => {
-  for (const w of ["भी", "वह", "with", "was", "कुछ", "कोई"]) {
-    const tok = normalizeWordForComparison(w, 0, 0).canonicalTokens[0];
-    assert(MULTILINGUAL_STOPWORDS.has(tok), `"${w}" (${tok}) must be a stopword`);
+runTest(
+  "STOPWORDS: list entries match the transcript's normalised form (भी, वह, with, was)",
+  () => {
+    for (const w of ["भी", "वह", "with", "was", "कुछ", "कोई"]) {
+      const tok = normalizeWordForComparison(w, 0, 0).canonicalTokens[0];
+      assert(MULTILINGUAL_STOPWORDS.has(tok), `"${w}" (${tok}) must be a stopword`);
+    }
   }
-});
+);
 
 runTest("PERF 1: planDuplicateRemoval stays fast on a long transcript (12,000+ words)", () => {
   // Runs on the main thread on every edit (panel + toolbar badge), so it must stay near-linear.
@@ -877,7 +1014,10 @@ runTest("PERF 1: planDuplicateRemoval stays fast on a long transcript (12,000+ w
   planDuplicateRemoval(words, analysis);
   const ms = performance.now() - t0;
   assert(words.length > 8000, `Expected a long transcript, got ${words.length} words`);
-  assert(ms < 250, `planDuplicateRemoval took ${ms.toFixed(0)}ms on ${words.length} words (limit 250ms)`);
+  assert(
+    ms < 250,
+    `planDuplicateRemoval took ${ms.toFixed(0)}ms on ${words.length} words (limit 250ms)`
+  );
 });
 
 runTest("UI SIMPLIFICATION: DuplicateTakesPanel & ImportLanguageDialog structure", () => {
@@ -912,24 +1052,35 @@ runTest("UI SIMPLIFICATION: DuplicateTakesPanel & ImportLanguageDialog structure
   );
 });
 
-runTest("Oversized words: a word hiding seconds of speech is flagged, a word with a short pause is not", () => {
-  const w = (id: number, text: string, start: number, end: number): Word => ({
-    id, text, start, end, speaker: 0, deleted: false,
-  });
-  const words = [
-    w(0, "नमस्ते", 0.2, 0.7),
-    w(1, "दोस्तों", 0.7, 1.2),
-    w(2, "आज", 1.2, 11.5), // ~10 s: speech Whisper skipped
-    w(3, "हम", 11.5, 11.8),
-    w(4, "जैसे", 11.8, 14.2), // a word plus an absorbed pause stays under the limit
-    w(5, "बात", 14.2, 14.5),
-  ];
-  const flagged = findOversizedWordCandidates(words);
-  assert(
-    JSON.stringify(flagged.map((c) => c.start)) === JSON.stringify([1.2]),
-    `Only the 10 s word should be flagged, got ${JSON.stringify(flagged.map((c) => c.start))}`
-  );
-  assert(flagged[0].afterText === "हम जैसे बात", `afterText context, got "${flagged[0].afterText}"`);
-});
+runTest(
+  "Oversized words: a word hiding seconds of speech is flagged, a word with a short pause is not",
+  () => {
+    const w = (id: number, text: string, start: number, end: number): Word => ({
+      id,
+      text,
+      start,
+      end,
+      speaker: 0,
+      deleted: false,
+    });
+    const words = [
+      w(0, "नमस्ते", 0.2, 0.7),
+      w(1, "दोस्तों", 0.7, 1.2),
+      w(2, "आज", 1.2, 11.5), // ~10 s: speech Whisper skipped
+      w(3, "हम", 11.5, 11.8),
+      w(4, "जैसे", 11.8, 14.2), // a word plus an absorbed pause stays under the limit
+      w(5, "बात", 14.2, 14.5),
+    ];
+    const flagged = findOversizedWordCandidates(words);
+    assert(
+      JSON.stringify(flagged.map((c) => c.start)) === JSON.stringify([1.2]),
+      `Only the 10 s word should be flagged, got ${JSON.stringify(flagged.map((c) => c.start))}`
+    );
+    assert(
+      flagged[0].afterText === "हम जैसे बात",
+      `afterText context, got "${flagged[0].afterText}"`
+    );
+  }
+);
 
 console.log("\nAll Duplicate Takes detection tests passed!");

@@ -49,7 +49,10 @@ function assert(cond: boolean, msg: string) {
   const nfc = normalizeUnicodeNFC(nfdDecomposed);
   assert(nfc === nfdDecomposed.normalize("NFC"), "NFD->NFC matches canonical NFC");
   const candra = "\u0939\u0942\u0901"; // हूँ
-  assert(normalizeUnicodeNFC(candra.normalize("NFD")) === candra.normalize("NFC"), "Candra NFD->NFC");
+  assert(
+    normalizeUnicodeNFC(candra.normalize("NFD")) === candra.normalize("NFC"),
+    "Candra NFD->NFC"
+  );
   console.log("Unicode 2 (NFC/NFD normalization): ok");
 }
 
@@ -83,8 +86,7 @@ function assert(cond: boolean, msg: string) {
   );
   assert(built.words.length === 3, "Word count preserved on U+FFFD");
   assert(
-    built.words[1].unicodeIssue === "replacement-char" &&
-      built.words[1].text === "पू\uFFFD",
+    built.words[1].unicodeIssue === "replacement-char" && built.words[1].text === "पू\uFFFD",
     "Damaged word flagged with unicodeIssue='replacement-char' and timestamps preserved"
   );
   assert(built.words[0].unicodeIssue === undefined, "Clean words have no unicodeIssue");
@@ -137,10 +139,7 @@ function assert(cond: boolean, msg: string) {
     css.includes("Noto Sans Devanagari") && css.includes("Nirmala UI"),
     "globals.css must declare explicit Devanagari font fallbacks"
   );
-  const py = fs.readFileSync(
-    path.join(process.cwd(), "scripts", "whisperx_transcribe.py"),
-    "utf8"
-  );
+  const py = fs.readFileSync(path.join(process.cwd(), "scripts", "whisperx_transcribe.py"), "utf8");
   assert(
     py.includes("decode_clean_tokens") &&
       py.includes("install_utf8_safe_decoder") &&

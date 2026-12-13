@@ -263,10 +263,7 @@ export function createPythonWhisperAdapter(
         speech_segments?: unknown;
         warnings?: string[];
         stage_timings?: Partial<
-          Record<
-            "speech_recognition" | "word_alignment",
-            Partial<StageDiagnosticEntry>
-          >
+          Record<"speech_recognition" | "word_alignment", Partial<StageDiagnosticEntry>>
         >;
       };
 
@@ -309,9 +306,7 @@ export function createPythonWhisperAdapter(
       let changes: TranscriptionJobResult["normalizations"];
       try {
         ({ words, rawWords, changes } = buildWordsFromWhisperX(parsed, language));
-        const urduConversions = changes.filter(
-          (c) => c.rule === "urdu-to-devanagari"
-        ).length;
+        const urduConversions = changes.filter((c) => c.rule === "urdu-to-devanagari").length;
         tracker.end("script_conversion", "ok", {
           detail: `urduToDevanagari=${urduConversions}`,
         });

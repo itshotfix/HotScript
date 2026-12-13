@@ -73,9 +73,7 @@ export function installFetchRetry(scope: {
   scope.fetch = async (input, init) => {
     const method = (
       init?.method ??
-      (typeof Request !== "undefined" && input instanceof Request
-        ? input.method
-        : "GET")
+      (typeof Request !== "undefined" && input instanceof Request ? input.method : "GET")
     ).toUpperCase();
     const replayable = method === "GET" || method === "HEAD";
 
@@ -85,9 +83,7 @@ export function installFetchRetry(scope: {
       } catch (err) {
         const signal =
           init?.signal ??
-          (typeof Request !== "undefined" && input instanceof Request
-            ? input.signal
-            : undefined);
+          (typeof Request !== "undefined" && input instanceof Request ? input.signal : undefined);
         if (
           signal?.aborted ||
           !replayable ||

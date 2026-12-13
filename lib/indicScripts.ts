@@ -38,9 +38,10 @@ export const INDIC_SCRIPT_BLOCKS: Readonly<Record<IndicScript, number>> = {
 };
 
 const BLOCK_TO_SCRIPT = new Map<number, IndicScript>(
-  (Object.entries(INDIC_SCRIPT_BLOCKS) as Array<[IndicScript, number]>).map(
-    ([script, base]) => [base, script]
-  )
+  (Object.entries(INDIC_SCRIPT_BLOCKS) as Array<[IndicScript, number]>).map(([script, base]) => [
+    base,
+    script,
+  ])
 );
 
 /** Any letter from a non-Devanagari Brahmic block (Bengali … Malayalam). */

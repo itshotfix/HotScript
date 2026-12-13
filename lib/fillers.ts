@@ -18,10 +18,7 @@ import {
   tokenMatchesEntryScript,
   type CustomFillerEntry,
 } from "./customFillers";
-import {
-  isDisfluencyPlaceholder,
-  type UntranscribedSpeechCandidate,
-} from "./disfluencies";
+import { isDisfluencyPlaceholder, type UntranscribedSpeechCandidate } from "./disfluencies";
 import { brahmicToDevanagari, NON_DEVANAGARI_INDIC_RE } from "./indicScripts";
 import type { TranscriptLanguage } from "./languages";
 import {
@@ -118,10 +115,7 @@ export function isBuiltinConfirmedFiller(text: string): boolean {
   if (HESITATION_PATTERNS.some((re) => re.test(norm))) return true;
   if (NON_DEVANAGARI_INDIC_RE.test(norm)) {
     const folded = brahmicToDevanagari(norm);
-    return (
-      NATIVE_INDIC_HUM_RE.test(folded) ||
-      HESITATION_PATTERNS.some((re) => re.test(folded))
-    );
+    return NATIVE_INDIC_HUM_RE.test(folded) || HESITATION_PATTERNS.some((re) => re.test(folded));
   }
   return false;
 }
@@ -223,14 +217,10 @@ export function detectFillerCandidates({
   removedRecords = [],
 }: DetectCandidatesOptions): FillerDetectionResult {
   const dismissedSet = new Set(dismissedKeys);
-  const allCustom = [
-    ...projectRules,
-    ...(customEntries ?? loadCustomFillers()),
-  ].filter(
+  const allCustom = [...projectRules, ...(customEntries ?? loadCustomFillers())].filter(
     (entry) =>
       entry.enabled &&
-      (entry.scope === "project" ||
-        scopeMatchesTranscriptLanguage(entry.scope, transcriptLanguage))
+      (entry.scope === "project" || scopeMatchesTranscriptLanguage(entry.scope, transcriptLanguage))
   );
 
   // Separate single-word and multi-word custom rules
@@ -285,9 +275,7 @@ export function detectFillerCandidates({
       if (!matched) continue;
       const firstIdx = activeIndices[pos];
       const lastIdx = activeIndices[pos + tokens.length - 1];
-      const matchedWords = activeIndices
-        .slice(pos, pos + tokens.length)
-        .map((idx) => words[idx]);
+      const matchedWords = activeIndices.slice(pos, pos + tokens.length).map((idx) => words[idx]);
       if (matchedWords.some((w) => confirmedWordIds.has(w.id))) continue;
 
       const id = `custom-${entry.id}-${matchedWords.map((w) => w.id).join("-")}`;
@@ -323,9 +311,7 @@ export function detectFillerCandidates({
     const norm = norms[i];
     if (!norm) continue;
     const customList = singleCustomMap.get(norm);
-    const matchedCustom = customList?.find((e) =>
-      tokenMatchesEntryScript(w.text, e.script)
-    );
+    const matchedCustom = customList?.find((e) => tokenMatchesEntryScript(w.text, e.script));
     if (matchedCustom) {
       const id = `custom-${matchedCustom.id}-${w.id}`;
       const status = dismissedSet.has(id) ? "kept" : "active";
@@ -428,7 +414,13 @@ export function detectFillerCandidates({
       BUILTIN_CONTEXTUAL_SINGLE_MAP[n1] ?? romanIndicContextualEntry(n1, transcriptLanguage);
     if (singleEntry) {
       // Never flag Hindi grammatical "तो" as English or English "to" as Hindi
-      if (n1 === "to" || (singleEntry.language === "en" && transcriptLanguage === "hi" && singleEntry.script === "Latin" && n1 === "ok")) {
+      if (
+        n1 === "to" ||
+        (singleEntry.language === "en" &&
+          transcriptLanguage === "hi" &&
+          singleEntry.script === "Latin" &&
+          n1 === "ok")
+      ) {
         continue;
       }
       const key = `ctx-${w.id}-${n1}`;
@@ -632,7 +624,8 @@ export function detectFillerCandidates({
     const status = dismissedSet.has(p.key) ? "kept" : "active";
     if (status === "active") possibleWordIds.add(w.id);
     const idx = words.findIndex((item) => item.id === w.id);
-    const ctx = idx >= 0 ? neighborContext(words, idx, idx) : { contextBefore: "", contextAfter: "" };
+    const ctx =
+      idx >= 0 ? neighborContext(words, idx, idx) : { contextBefore: "", contextAfter: "" };
     candidates.push({
       id: p.key,
       category: "possible",
@@ -732,8 +725,7 @@ export function detectFillerCandidates({
     for (const id of rec.wordIds) trackedWordIds.add(id);
     if (rec.category === "confirmed") {
       const stillRemoved =
-        rec.wordIds.length === 0 ||
-        rec.wordIds.some((id) => wordById.get(id)?.deleted);
+        rec.wordIds.length === 0 || rec.wordIds.some((id) => wordById.get(id)?.deleted);
       if (stillRemoved) confirmedRemovedRecords.push(rec);
     } else {
       const stillRemoved =
@@ -795,8 +787,7 @@ export function findFillerReviewCandidates(
   });
   return possibleActive.map((c) => ({
     key: c.id,
-    category:
-      c.source === "acoustic-gap" ? "untranscribed-speech" : "contextual-marker",
+    category: c.source === "acoustic-gap" ? "untranscribed-speech" : "contextual-marker",
     wordIds: c.wordIds,
     text: c.text,
     start: c.start,

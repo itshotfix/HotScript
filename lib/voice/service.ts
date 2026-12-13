@@ -283,14 +283,20 @@ function startWorker(python: string, script: string): ChildProcessWithoutNullStr
   });
   const onGone = () => {
     if (worker === child) worker = null;
-    failAll(new VoiceEngineError("crashed", `The voice engine stopped.\n${stderrTail.slice(-1500)}`));
+    failAll(
+      new VoiceEngineError("crashed", `The voice engine stopped.\n${stderrTail.slice(-1500)}`)
+    );
   };
   child.on("exit", onGone);
   child.on("error", onGone);
   return child;
 }
 
-function request(python: string, script: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+function request(
+  python: string,
+  script: string,
+  body: Record<string, unknown>
+): Promise<Record<string, unknown>> {
   if (!worker || worker.exitCode !== null) worker = startWorker(python, script);
   const w = worker;
   if (idleTimer) clearTimeout(idleTimer);
@@ -320,7 +326,8 @@ function voiceTempDir(): string {
 
 function isWav(bytes: Uint8Array): boolean {
   if (bytes.byteLength < 44) return false;
-  const tag = (o: number) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  const tag = (o: number) =>
+    String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
   return tag(0) === "RIFF" && tag(8) === "WAVE";
 }
 
@@ -346,28 +353,46 @@ export async function generateVoiceLine({
   if (!ENGINE_LANGUAGES.has(language)) {
     throw new VoiceEngineError("language", "Regenerate isn't available for this language yet.");
   }
-  if (!(referenceWav instanceof Uint8Array) || referenceWav.byteLength > MAX_REFERENCE_BYTES || !isWav(referenceWav)) {
+  if (
+    !(referenceWav instanceof Uint8Array) ||
+    referenceWav.byteLength > MAX_REFERENCE_BYTES ||
+    !isWav(referenceWav)
+  ) {
     throw new VoiceEngineError("bad-reference", "The voice reference audio is invalid.");
   }
   if (install.running) {
-    throw new VoiceEngineError("installing", "The voice engine is still installing. Try again when it finishes.");
+    throw new VoiceEngineError(
+      "installing",
+      "The voice engine is still installing. Try again when it finishes."
+    );
   }
   const pEnv = createHostPlatformEnv();
   const python = resolvePython(pEnv);
   if (!python) {
-    throw new VoiceEngineError("not-installed", `The voice engine isn't installed. Run: ${VOICE_SETUP_COMMAND}`);
+    throw new VoiceEngineError(
+      "not-installed",
+      `The voice engine isn't installed. Run: ${VOICE_SETUP_COMMAND}`
+    );
   }
   const script = scriptPath(pEnv);
 
   // One file per distinct reference, so the worker's cached voice is reused.
   const dir = voiceTempDir();
-  const refPath = path.join(dir, `ref-${createHash("sha256").update(referenceWav).digest("hex").slice(0, 24)}.wav`);
+  const refPath = path.join(
+    dir,
+    `ref-${createHash("sha256").update(referenceWav).digest("hex").slice(0, 24)}.wav`
+  );
   if (!existsSync(refPath)) await writeFile(refPath, referenceWav, { mode: 0o600 });
   const outPath = path.join(dir, `out-${randomUUID()}.wav`);
 
   const run = queue.then(async () => {
     if (signal?.aborted) throw new VoiceEngineError("aborted", "Cancelled.");
-    const reply = await request(python, script, { text: clean, language, ref: refPath, out: outPath });
+    const reply = await request(python, script, {
+      text: clean,
+      language,
+      ref: refPath,
+      out: outPath,
+    });
     if (!reply.ok) {
       throw new VoiceEngineError(
         typeof reply.code === "string" ? reply.code : "failed",

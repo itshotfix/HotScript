@@ -17,40 +17,24 @@ import {
 } from "lucide-react";
 import logoHorizontal from "@/assets/logo-horizontal.png";
 import logoHorizontalDark from "@/assets/logo-horizontal-dark.png";
-import {
-  INSTAGRAM_URL,
-  LINKEDIN_URL,
-} from "@/lib/brand";
+import { INSTAGRAM_URL, LINKEDIN_URL } from "@/lib/brand";
 import SettingsMenu from "./SettingsMenu";
 import MadeForIndia from "./MadeForIndia";
 import Credits from "./Credits";
-import ModelSelector, {
-  LanguageSection,
-  ModelOption,
-  ModelOptionSeparator,
-} from "./ModelSelector";
+import ModelSelector, { LanguageSection, ModelOption, ModelOptionSeparator } from "./ModelSelector";
 import ImportTranscriptOption from "./ImportTranscriptOption";
 import ImportLanguageDialog from "./ImportLanguageDialog";
 import { TRANSCRIPT_LANGUAGES, type TranscriptLanguage } from "@/lib/languages";
 import { MODEL_ORDER } from "@/lib/models";
-import {
-  isMediaEngineReady,
-  useMediaEngineSupport,
-} from "@/hooks/useMediaEngineSupport";
+import { isMediaEngineReady, useMediaEngineSupport } from "@/hooks/useMediaEngineSupport";
 import { detectMediaKind, MEDIA_ACCEPT, type MediaKind } from "@/lib/media";
 import { formatTime } from "@/lib/edits";
-import {
-  listProjects,
-  type ProjectMeta,
-} from "@/lib/projects";
+import { listProjects, type ProjectMeta } from "@/lib/projects";
 import { isElectron } from "@/lib/platform";
 import { useEditorStore } from "@/lib/store";
 import type { SpeakerInfo, Word } from "@/lib/types";
 import { useI18n } from "./I18nProvider";
-import {
-  formatRelativeTime,
-  localizeRuntimeMessage,
-} from "@/lib/i18n";
+import { formatRelativeTime, localizeRuntimeMessage } from "@/lib/i18n";
 
 function RecentProjects({
   projects,
@@ -127,10 +111,7 @@ const COMPAT_NOTICE_DISMISSED_KEY = "hotscript.compatNoticeDismissed";
 export default function UploadScreen({
   onFile,
 }: {
-  onFile: (
-    file: File,
-    options?: { words?: Word[]; speakers?: SpeakerInfo[] }
-  ) => void;
+  onFile: (file: File, options?: { words?: Word[]; speakers?: SpeakerInfo[] }) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -242,9 +223,7 @@ export default function UploadScreen({
       } catch (err) {
         console.error(err);
         alert(
-          err instanceof Error
-            ? localizeRuntimeMessage(err.message, t)
-            : t("error.openProject")
+          err instanceof Error ? localizeRuntimeMessage(err.message, t) : t("error.openProject")
         );
         await refreshProjects();
       } finally {
@@ -290,7 +269,12 @@ export default function UploadScreen({
           </div>
           <div className="ml-auto flex min-w-0 items-center gap-2">
             <ModelSelector groupLabel={t("model.transcriptSource")}>
-              <ModelOption id="whisperx" label="WhisperX Large-v3" meta="Local · GPU / CPU" icon={AudioLines} />
+              <ModelOption
+                id="whisperx"
+                label="WhisperX Large-v3"
+                meta="Local · GPU / CPU"
+                icon={AudioLines}
+              />
               <ModelOptionSeparator />
               <LanguageSection />
               <ModelOptionSeparator />
@@ -342,20 +326,22 @@ export default function UploadScreen({
             setDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className={`group mt-10 flex flex-col items-start gap-5 rounded-3xl border border-dashed px-6 py-8 outline-none transition focus-visible:ring-2 focus-visible:ring-neutral-900/20 sm:flex-row sm:items-center sm:gap-6 sm:px-9 sm:py-10 dark:focus-visible:ring-neutral-100/20 ${!ready
-            ? "cursor-default border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900/50"
-            : dragging
-              ? "cursor-pointer border-neutral-900 bg-neutral-100 dark:border-neutral-200 dark:bg-neutral-900"
-              : "cursor-pointer border-neutral-300 bg-neutral-50 hover:border-neutral-400 hover:bg-neutral-100/70 dark:border-neutral-700 dark:bg-neutral-900/50 dark:hover:border-neutral-600 dark:hover:bg-neutral-900"
-            }`}
+          className={`group mt-10 flex flex-col items-start gap-5 rounded-3xl border border-dashed px-6 py-8 outline-none transition focus-visible:ring-2 focus-visible:ring-neutral-900/20 sm:flex-row sm:items-center sm:gap-6 sm:px-9 sm:py-10 dark:focus-visible:ring-neutral-100/20 ${
+            !ready
+              ? "cursor-default border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900/50"
+              : dragging
+                ? "cursor-pointer border-neutral-900 bg-neutral-100 dark:border-neutral-200 dark:bg-neutral-900"
+                : "cursor-pointer border-neutral-300 bg-neutral-50 hover:border-neutral-400 hover:bg-neutral-100/70 dark:border-neutral-700 dark:bg-neutral-900/50 dark:hover:border-neutral-600 dark:hover:bg-neutral-900"
+          }`}
         >
           <span
-            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition duration-300 ${unsupported
-              ? "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
-              : ready
-                ? `bg-neutral-950 text-white dark:bg-neutral-50 dark:text-neutral-950 ${dragging ? "scale-110" : "group-hover:scale-105"}`
-                : "bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
-              }`}
+            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition duration-300 ${
+              unsupported
+                ? "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
+                : ready
+                  ? `bg-neutral-950 text-white dark:bg-neutral-50 dark:text-neutral-950 ${dragging ? "scale-110" : "group-hover:scale-105"}`
+                  : "bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+            }`}
           >
             {unsupported ? (
               <ShieldAlert size={24} strokeWidth={1.75} />
@@ -369,17 +355,11 @@ export default function UploadScreen({
             {unsupported ? (
               <>
                 <span className="text-lg font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
-                  {t(
-                    engine === "no-simd"
-                      ? "upload.unsupportedSimd"
-                      : "upload.unsupported"
-                  )}
+                  {t(engine === "no-simd" ? "upload.unsupportedSimd" : "upload.unsupported")}
                 </span>
                 <span className="max-w-md text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                   {t(
-                    engine === "no-simd"
-                      ? "upload.unsupportedSimdHelp"
-                      : "upload.unsupportedHelp"
+                    engine === "no-simd" ? "upload.unsupportedSimdHelp" : "upload.unsupportedHelp"
                   )}
                 </span>
               </>
@@ -446,10 +426,7 @@ export default function UploadScreen({
             data-testid="compatibility-mode-notice"
             className="mt-4 flex items-start gap-3 rounded-2xl bg-neutral-50 px-4 py-3 text-xs leading-relaxed text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300"
           >
-            <Info
-              size={15}
-              className="mt-px shrink-0 text-neutral-500 dark:text-neutral-400"
-            />
+            <Info size={15} className="mt-px shrink-0 text-neutral-500 dark:text-neutral-400" />
             <p className="flex-1">{t("upload.compatibilityNotice")}</p>
             <button
               type="button"
@@ -481,10 +458,18 @@ export default function UploadScreen({
             { icon: Download, title: t("upload.exportTitle"), text: t("upload.exportText") },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex gap-3">
-              <Icon size={18} strokeWidth={1.75} className="mt-px shrink-0 text-neutral-900 dark:text-neutral-100" />
+              <Icon
+                size={18}
+                strokeWidth={1.75}
+                className="mt-px shrink-0 text-neutral-900 dark:text-neutral-100"
+              />
               <div>
-                <p className="text-[13px] font-semibold text-neutral-950 dark:text-neutral-50">{title}</p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400">{text}</p>
+                <p className="text-[13px] font-semibold text-neutral-950 dark:text-neutral-50">
+                  {title}
+                </p>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                  {text}
+                </p>
               </div>
             </div>
           ))}

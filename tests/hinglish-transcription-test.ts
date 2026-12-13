@@ -2,10 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getCutRanges, getKeepRanges } from "../lib/edits";
 import { cleanTranscript } from "../lib/hallucinations";
-import {
-  buildWordsFromWhisperX,
-  normalizeHinglishWords,
-} from "../lib/hinglish";
+import { buildWordsFromWhisperX, normalizeHinglishWords } from "../lib/hinglish";
 import { DEFAULT_TRANSCRIPT_LANGUAGE, type TranscriptLanguage } from "../lib/languages";
 import { serializeTranscript } from "../lib/serializeTranscript";
 import { useEditorStore } from "../lib/store";
@@ -43,10 +40,7 @@ function assertNormalizedSentence(
   const inputWords = wordsFromSentence(input);
   const { words: out } = normalizeHinglishWords(inputWords, mode);
   const actual = joinWords(out);
-  assert(
-    actual === expected,
-    `${label}: expected "${expected}", got "${actual}"`
-  );
+  assert(actual === expected, `${label}: expected "${expected}", got "${actual}"`);
   // Timestamp & metadata integrity check
   assert(
     out.length === inputWords.length,
@@ -59,8 +53,7 @@ function assertNormalizedSentence(
       `${label}: timestamps shifted at ${i}`
     );
     assert(
-      out[i].speaker === inputWords[i].speaker &&
-        out[i].deleted === inputWords[i].deleted,
+      out[i].speaker === inputWords[i].speaker && out[i].deleted === inputWords[i].deleted,
       `${label}: speaker/deleted changed at ${i}`
     );
   }
@@ -197,10 +190,7 @@ assertNormalizedSentence(
     ],
   };
 
-  const { rawWords, words, changes } = buildWordsFromWhisperX(
-    whisperxOutput,
-    "hinglish"
-  );
+  const { rawWords, words, changes } = buildWordsFromWhisperX(whisperxOutput, "hinglish");
 
   assert(words.length === 10, `expected 10 words, got ${words.length}`);
   assert(
@@ -241,8 +231,7 @@ assertNormalizedSentence(
   const afterEdit = useEditorStore.getState().words;
   assert(afterEdit[5].text === "Gemini", "word correction updated text");
   assert(
-    afterEdit[5].start === beforeNeighbors[5].start &&
-      afterEdit[5].end === beforeNeighbors[5].end,
+    afterEdit[5].start === beforeNeighbors[5].start && afterEdit[5].end === beforeNeighbors[5].end,
     "single-word correction kept exact bounds"
   );
   assert(
@@ -290,28 +279,16 @@ assertNormalizedSentence(
     routeSrc.includes("scripts") && routeSrc.includes("whisperx_transcribe.py"),
     "API route invokes repo WhisperX runner"
   );
-  assert(
-    routeSrc.includes('form.get("language")'),
-    "API route reads language from request form"
-  );
-  assert(
-    !routeSrc.includes('"-InitialPrompt", ""'),
-    "API route must not blank out initial prompt"
-  );
+  assert(routeSrc.includes('form.get("language")'), "API route reads language from request form");
+  assert(!routeSrc.includes('"-InitialPrompt", ""'), "API route must not blank out initial prompt");
 
-  const hookSrc = fs.readFileSync(
-    path.join(process.cwd(), "hooks/useTranscriber.ts"),
-    "utf8"
-  );
+  const hookSrc = fs.readFileSync(path.join(process.cwd(), "hooks/useTranscriber.ts"), "utf8");
   assert(
     hookSrc.includes('form.append("language", transcriptLanguage)'),
     "useTranscriber sends selected language to /api/transcribe"
   );
 
-  const pySrc = fs.readFileSync(
-    path.join(process.cwd(), "scripts/whisperx_transcribe.py"),
-    "utf8"
-  );
+  const pySrc = fs.readFileSync(path.join(process.cwd(), "scripts/whisperx_transcribe.py"), "utf8");
   assert(
     pySrc.includes('task = "transcribe"') && !pySrc.includes('task = "translate"'),
     "WhisperX runner must enforce task='transcribe' and never translate"

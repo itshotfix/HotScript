@@ -70,7 +70,7 @@ function quietestSplit(
   const to = Math.min(hi - 1, target + searchFrames);
   let bestStart = -1;
   let bestLen = 0;
-  for (let i = from; i < to; ) {
+  for (let i = from; i < to;) {
     if (speechFrames[i]) {
       i++;
       continue;
@@ -117,7 +117,7 @@ export function speechSegmentsFromFrames(
 
   // Raw [start, end) frame runs.
   const runs: Array<[number, number]> = [];
-  for (let i = 0; i < n; ) {
+  for (let i = 0; i < n;) {
     if (!speechFrames[i]) {
       i++;
       continue;
@@ -144,10 +144,7 @@ export function speechSegmentsFromFrames(
 
   // Split anything longer than the ceiling, cutting at the quietest frame near
   // each boundary so a split lands between words.
-  const maxSegmentFrames = Math.max(
-    1,
-    Math.round((maxSegmentS * sampleRate) / frameSize)
-  );
+  const maxSegmentFrames = Math.max(1, Math.round((maxSegmentS * sampleRate) / frameSize));
   // Look a tenth of a segment either way for silence to cut in.
   const searchFrames = Math.max(1, Math.round(maxSegmentFrames / 10));
   const bounded: Array<[number, number]> = [];
@@ -162,13 +159,7 @@ export function speechSegmentsFromFrames(
     // lets that drift accumulate past the ceiling.
     let cut = start;
     while (end - cut > maxSegmentFrames) {
-      const next = quietestSplit(
-        speechFrames,
-        cut,
-        end,
-        cut + maxSegmentFrames,
-        searchFrames
-      );
+      const next = quietestSplit(speechFrames, cut, end, cut + maxSegmentFrames, searchFrames);
       // Only ever move the boundary earlier, so the piece cannot exceed the cap.
       const nextCut = Math.min(next, cut + maxSegmentFrames);
       if (nextCut <= cut) break;
@@ -180,8 +171,7 @@ export function speechSegmentsFromFrames(
 
   return bounded.flatMap(([startFrame, endFrame]) => {
     const startSample = startFrame * frameSize;
-    const endSample =
-      endFrame >= n ? totalSamples : Math.min(totalSamples, endFrame * frameSize);
+    const endSample = endFrame >= n ? totalSamples : Math.min(totalSamples, endFrame * frameSize);
     if (endSample - startSample < minSpeechSamples) return [];
     return [{ startSample, endSample }];
   });

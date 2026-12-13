@@ -1,12 +1,5 @@
-import {
-  isIndicRomanLanguage,
-  TRANSCRIPT_LANGUAGES,
-  type TranscriptLanguage,
-} from "./languages";
-import {
-  BRAHMIC_INDIC_RE,
-  brahmicToDevanagari,
-} from "./indicScripts";
+import { isIndicRomanLanguage, TRANSCRIPT_LANGUAGES, type TranscriptLanguage } from "./languages";
+import { BRAHMIC_INDIC_RE, brahmicToDevanagari } from "./indicScripts";
 import { transliterateBrahmicToRoman } from "./indicRoman";
 import type { Word } from "./types";
 import { inspectAndNormalizeText } from "./unicode";
@@ -67,35 +60,35 @@ const ASCII_WORD_RE = /^[A-Za-z]+$/;
  * Every entry is strictly 1-to-1 (no whitespace) so word alignment stays exact.
  */
 const DEVANAGARI_BRAND_TERMS: Record<string, string> = {
-  "एआई": "AI",
+  एआई: "AI",
   "ए.आई": "AI",
-  "प्रीमियर": "Premiere",
-  "ओलामा": "Ollama",
-  "ओल्लामा": "Ollama",
-  "क्वेन": "Qwen",
-  "व्हिस्परएक्स": "WhisperX",
-  "विस्परएक्स": "WhisperX",
-  "व्हिस्पर": "Whisper",
-  "विस्पर": "Whisper",
-  "यूट्यूब": "YouTube",
-  "चैटजीपीटी": "ChatGPT",
-  "जेमिनी": "Gemini",
-  "एफएफएमपेग": "FFmpeg",
-  "नेक्स्टजेएस": "Next.js",
-  "पायथन": "Python",
-  "जावास्क्रिप्ट": "JavaScript",
-  "टाइपस्क्रिप्ट": "TypeScript",
-  "रिएक्ट": "React",
-  "इंस्टाग्राम": "Instagram",
-  "व्हाट्सएप": "WhatsApp",
-  "व्हाट्सऐप": "WhatsApp",
-  "गूगल": "Google",
-  "एप्पल": "Apple",
-  "विंडोज": "Windows",
-  "विंडोज़": "Windows",
-  "लिनक्स": "Linux",
-  "गिटहब": "GitHub",
-  "हॉटस्क्रिप्ट": "HotScript",
+  प्रीमियर: "Premiere",
+  ओलामा: "Ollama",
+  ओल्लामा: "Ollama",
+  क्वेन: "Qwen",
+  व्हिस्परएक्स: "WhisperX",
+  विस्परएक्स: "WhisperX",
+  व्हिस्पर: "Whisper",
+  विस्पर: "Whisper",
+  यूट्यूब: "YouTube",
+  चैटजीपीटी: "ChatGPT",
+  जेमिनी: "Gemini",
+  एफएफएमपेग: "FFmpeg",
+  नेक्स्टजेएस: "Next.js",
+  पायथन: "Python",
+  जावास्क्रिप्ट: "JavaScript",
+  टाइपस्क्रिप्ट: "TypeScript",
+  रिएक्ट: "React",
+  इंस्टाग्राम: "Instagram",
+  व्हाट्सएप: "WhatsApp",
+  व्हाट्सऐप: "WhatsApp",
+  गूगल: "Google",
+  एप्पल: "Apple",
+  विंडोज: "Windows",
+  विंडोज़: "Windows",
+  लिनक्स: "Linux",
+  गिटहब: "GitHub",
+  हॉटस्क्रिप्ट: "HotScript",
 };
 
 /**
@@ -104,143 +97,143 @@ const DEVANAGARI_BRAND_TERMS: Record<string, string> = {
  * Native Hindi vocabulary is deliberately excluded from this map.
  */
 const DEVANAGARI_ENGLISH_WORDS: Record<string, string> = {
-  "गाइज": "guys",
-  "गाइज़": "guys",
-  "वीडियो": "video",
-  "विडिओ": "video",
-  "वीडियोज": "videos",
-  "वीडियोज़": "videos",
-  "ऑडियो": "audio",
-  "टूल": "tool",
-  "टूल्स": "tools",
-  "एडिट": "edit",
-  "एडिटिंग": "editing",
-  "एडिटर": "editor",
-  "टेस्ट": "test",
-  "टेस्टिंग": "testing",
-  "प्रोजेक्ट": "project",
-  "प्रोजेक्ट्स": "projects",
-  "एप्लीकेशन": "application",
-  "एप्लिकेशन": "application",
-  "ऐप": "app",
-  "ऐप्स": "apps",
-  "लोकल": "local",
-  "मॉडल": "model",
-  "मॉडल्स": "models",
-  "यूज": "use",
-  "यूज़": "use",
-  "कंप्यूटर": "computer",
-  "कम्प्यूटर": "computer",
-  "लैपटॉप": "laptop",
-  "इंस्टॉल": "install",
-  "इंस्टाल": "install",
-  "इंस्टॉलेशन": "installation",
-  "सॉफ्टवेयर": "software",
-  "हार्डवेयर": "hardware",
-  "सिस्टम": "system",
-  "कोड": "code",
-  "कोडिंग": "coding",
-  "फाइल": "file",
-  "फाइल्स": "files",
-  "फोल्डर": "folder",
-  "चैनल": "channel",
-  "सब्सक्राइब": "subscribe",
-  "लाइक": "like",
-  "शेयर": "share",
-  "कमेंट": "comment",
-  "कमेंट्स": "comments",
-  "टाइमलाइन": "timeline",
-  "ट्रांसक्रिप्ट": "transcript",
-  "ट्रांसक्रिप्शन": "transcription",
-  "एक्सपोर्ट": "export",
-  "इंपोर्ट": "import",
-  "इम्पोर्ट": "import",
-  "अपलोड": "upload",
-  "डाउनलोड": "download",
-  "ऑनलाइन": "online",
-  "ऑफलाइन": "offline",
-  "इंटरनेट": "internet",
-  "वेबसाइट": "website",
-  "ब्राउज़र": "browser",
-  "ब्राउजर": "browser",
-  "सर्वर": "server",
-  "डेटा": "data",
-  "डेटाबेस": "database",
-  "टेक्स्ट": "text",
-  "इमेज": "image",
-  "कैमरा": "camera",
-  "माइक": "mic",
-  "माइक्रोफोन": "microphone",
-  "स्क्रीन": "screen",
-  "रेंडर": "render",
-  "रेंडरिंग": "rendering",
-  "फीचर": "feature",
-  "फीचर्स": "features",
-  "अपडेट": "update",
-  "वर्जन": "version",
-  "वर्ज़न": "version",
-  "सेटिंग": "setting",
-  "सेटिंग्स": "settings",
-  "ऑप्शन": "option",
-  "ऑप्शंस": "options",
-  "लैंग्वेज": "language",
-  "स्क्रिप्ट": "script",
-  "प्रॉम्प्ट": "prompt",
-  "क्लिप": "clip",
-  "क्लिप्स": "clips",
-  "रिजल्ट": "result",
-  "रिजल्ट्स": "results",
-  "प्रॉब्लम": "problem",
-  "सलूशन": "solution",
-  "सॉल्यूशन": "solution",
-  "टुटोरियल": "tutorial",
-  "ट्यूटोरियल": "tutorial",
-  "स्टार्ट": "start",
-  "चेक": "check",
-  "क्लिक": "click",
-  "ओपन": "open",
-  "सेव": "save",
-  "डिलीट": "delete",
-  "क्रिएट": "create",
-  "रिप्लेस": "replace",
-  "डिफॉल्ट": "default",
-  "ऑटो": "auto",
-  "मैनुअल": "manual",
-  "स्पीड": "speed",
-  "क्वालिटी": "quality",
-  "परफॉर्मेंस": "performance",
-  "मेमोरी": "memory",
-  "प्रोसेस": "process",
-  "प्रोसेसिंग": "processing",
-  "बैकग्राउंड": "background",
-  "फ्रंटएंड": "frontend",
-  "बैकएंड": "backend",
-  "फ्रेमवर्क": "framework",
-  "लाइब्रेरी": "library",
-  "प्लगइन": "plugin",
-  "टर्मिनल": "terminal",
-  "कमांड": "command",
-  "एरर": "error",
-  "फिक्स": "fix",
-  "बग": "bug",
-  "यूजर": "user",
-  "यूज़र": "user",
-  "डेवलपर": "developer",
-  "कंटेंट": "content",
-  "क्रिएटर": "creator",
-  "क्रिएटर्स": "creators",
-  "पॉडकास्ट": "podcast",
-  "सबटाइटल": "subtitle",
-  "सबटाइटल्स": "subtitles",
-  "कैप्शन": "caption",
-  "कैप्शंस": "captions",
-  "थैंक्स": "thanks",
-  "सॉरी": "sorry",
-  "प्लीज": "please",
-  "हेलो": "hello",
-  "हेल्लो": "hello",
-  "ओके": "OK",
-  "प्रो": "Pro",
+  गाइज: "guys",
+  गाइज़: "guys",
+  वीडियो: "video",
+  विडिओ: "video",
+  वीडियोज: "videos",
+  वीडियोज़: "videos",
+  ऑडियो: "audio",
+  टूल: "tool",
+  टूल्स: "tools",
+  एडिट: "edit",
+  एडिटिंग: "editing",
+  एडिटर: "editor",
+  टेस्ट: "test",
+  टेस्टिंग: "testing",
+  प्रोजेक्ट: "project",
+  प्रोजेक्ट्स: "projects",
+  एप्लीकेशन: "application",
+  एप्लिकेशन: "application",
+  ऐप: "app",
+  ऐप्स: "apps",
+  लोकल: "local",
+  मॉडल: "model",
+  मॉडल्स: "models",
+  यूज: "use",
+  यूज़: "use",
+  कंप्यूटर: "computer",
+  कम्प्यूटर: "computer",
+  लैपटॉप: "laptop",
+  इंस्टॉल: "install",
+  इंस्टाल: "install",
+  इंस्टॉलेशन: "installation",
+  सॉफ्टवेयर: "software",
+  हार्डवेयर: "hardware",
+  सिस्टम: "system",
+  कोड: "code",
+  कोडिंग: "coding",
+  फाइल: "file",
+  फाइल्स: "files",
+  फोल्डर: "folder",
+  चैनल: "channel",
+  सब्सक्राइब: "subscribe",
+  लाइक: "like",
+  शेयर: "share",
+  कमेंट: "comment",
+  कमेंट्स: "comments",
+  टाइमलाइन: "timeline",
+  ट्रांसक्रिप्ट: "transcript",
+  ट्रांसक्रिप्शन: "transcription",
+  एक्सपोर्ट: "export",
+  इंपोर्ट: "import",
+  इम्पोर्ट: "import",
+  अपलोड: "upload",
+  डाउनलोड: "download",
+  ऑनलाइन: "online",
+  ऑफलाइन: "offline",
+  इंटरनेट: "internet",
+  वेबसाइट: "website",
+  ब्राउज़र: "browser",
+  ब्राउजर: "browser",
+  सर्वर: "server",
+  डेटा: "data",
+  डेटाबेस: "database",
+  टेक्स्ट: "text",
+  इमेज: "image",
+  कैमरा: "camera",
+  माइक: "mic",
+  माइक्रोफोन: "microphone",
+  स्क्रीन: "screen",
+  रेंडर: "render",
+  रेंडरिंग: "rendering",
+  फीचर: "feature",
+  फीचर्स: "features",
+  अपडेट: "update",
+  वर्जन: "version",
+  वर्ज़न: "version",
+  सेटिंग: "setting",
+  सेटिंग्स: "settings",
+  ऑप्शन: "option",
+  ऑप्शंस: "options",
+  लैंग्वेज: "language",
+  स्क्रिप्ट: "script",
+  प्रॉम्प्ट: "prompt",
+  क्लिप: "clip",
+  क्लिप्स: "clips",
+  रिजल्ट: "result",
+  रिजल्ट्स: "results",
+  प्रॉब्लम: "problem",
+  सलूशन: "solution",
+  सॉल्यूशन: "solution",
+  टुटोरियल: "tutorial",
+  ट्यूटोरियल: "tutorial",
+  स्टार्ट: "start",
+  चेक: "check",
+  क्लिक: "click",
+  ओपन: "open",
+  सेव: "save",
+  डिलीट: "delete",
+  क्रिएट: "create",
+  रिप्लेस: "replace",
+  डिफॉल्ट: "default",
+  ऑटो: "auto",
+  मैनुअल: "manual",
+  स्पीड: "speed",
+  क्वालिटी: "quality",
+  परफॉर्मेंस: "performance",
+  मेमोरी: "memory",
+  प्रोसेस: "process",
+  प्रोसेसिंग: "processing",
+  बैकग्राउंड: "background",
+  फ्रंटएंड: "frontend",
+  बैकएंड: "backend",
+  फ्रेमवर्क: "framework",
+  लाइब्रेरी: "library",
+  प्लगइन: "plugin",
+  टर्मिनल: "terminal",
+  कमांड: "command",
+  एरर: "error",
+  फिक्स: "fix",
+  बग: "bug",
+  यूजर: "user",
+  यूज़र: "user",
+  डेवलपर: "developer",
+  कंटेंट: "content",
+  क्रिएटर: "creator",
+  क्रिएटर्स: "creators",
+  पॉडकास्ट: "podcast",
+  सबटाइटल: "subtitle",
+  सबटाइटल्स: "subtitles",
+  कैप्शन: "caption",
+  कैप्शंस: "captions",
+  थैंक्स: "thanks",
+  सॉरी: "sorry",
+  प्लीज: "please",
+  हेलो: "hello",
+  हेल्लो: "hello",
+  ओके: "OK",
+  प्रो: "Pro",
 };
 
 /** Casing restoration for Latin tech acronyms & brands in mixed-script speech. */
@@ -385,13 +378,7 @@ export function normalizeHinglishWords(
   });
 
   const indicRoman = isIndicRomanLanguage(mode);
-  if (
-    mode !== "hinglish" &&
-    mode !== "hi" &&
-    mode !== "mr" &&
-    mode !== "auto" &&
-    !indicRoman
-  ) {
+  if (mode !== "hinglish" && mode !== "hi" && mode !== "mr" && mode !== "auto" && !indicRoman) {
     return { words: inspected, changes: [] };
   }
 
@@ -419,10 +406,7 @@ export function normalizeHinglishWords(
           nextCore = DEVANAGARI_ENGLISH_WORDS[deva];
           rule = "loanword-devanagari";
         } else {
-          nextCore = transliterateBrahmicToRoman(
-            core,
-            TRANSCRIPT_LANGUAGES[mode].script
-          );
+          nextCore = transliterateBrahmicToRoman(core, TRANSCRIPT_LANGUAGES[mode].script);
           rule = "indic-roman";
         }
       } else if (ASCII_WORD_RE.test(core)) {
@@ -432,13 +416,9 @@ export function normalizeHinglishWords(
           rule = "brand-case";
         }
       }
-    } else if (
-      (mode === "hinglish" || mode === "hi" || mode === "mr") &&
-      hasUrduScript(core)
-    ) {
+    } else if ((mode === "hinglish" || mode === "hi" || mode === "mr") && hasUrduScript(core)) {
       const prevTrail = index > 0 ? parts[index - 1].trail : "";
-      const afterSentenceBreak =
-        index === 0 || /[।.?!]$/.test(prevTrail.trim());
+      const afterSentenceBreak = index === 0 || /[।.?!]$/.test(prevTrail.trim());
       const res = convertUrduTokenToDevanagari(core, {
         prevCore: index > 0 ? cores[index - 1] : undefined,
         nextCore: index + 1 < cores.length ? cores[index + 1] : undefined,
@@ -468,18 +448,14 @@ export function normalizeHinglishWords(
     } else if (ASCII_WORD_RE.test(core)) {
       const lower = core.toLowerCase();
       const prevCore = index > 0 ? cores[index - 1].toLowerCase() : "";
-      const nextRawCore =
-        index + 1 < cores.length ? cores[index + 1].toLowerCase() : "";
+      const nextRawCore = index + 1 < cores.length ? cores[index + 1].toLowerCase() : "";
 
       if (lower === "premiere" && (nextRawCore === "pro" || nextRawCore === "प्रो")) {
         if (core !== "Premiere") {
           nextCore = "Premiere";
           rule = "brand-case";
         }
-      } else if (
-        lower === "pro" &&
-        (prevCore === "premiere" || prevCore === "प्रीमियर")
-      ) {
+      } else if (lower === "pro" && (prevCore === "premiere" || prevCore === "प्रीमियर")) {
         if (core !== "Pro") {
           nextCore = "Pro";
           rule = "brand-case";
@@ -518,9 +494,7 @@ export function normalizeHinglishWords(
     });
     // English/Romanized words written in Latin keep their native-script form for Alt+click.
     const keepsOriginal =
-      (rule === "brand-devanagari" ||
-        rule === "loanword-devanagari" ||
-        rule === "indic-roman") &&
+      (rule === "brand-devanagari" || rule === "loanword-devanagari" || rule === "indic-roman") &&
       !word.altText;
     return keepsOriginal ? { ...word, text: after, altText: word.text } : { ...word, text: after };
   });
@@ -566,9 +540,7 @@ function distributeSegmentWords(
   const safeStart = Math.max(0, segStart);
   const safeEnd = Math.max(safeStart + 0.02 * tokens.length, segEnd);
   const span = safeEnd - safeStart;
-  const totalChars =
-    tokens.reduce((sum, tok) => sum + Math.max(1, tok.length), 0) ||
-    tokens.length;
+  const totalChars = tokens.reduce((sum, tok) => sum + Math.max(1, tok.length), 0) || tokens.length;
 
   let cursor = safeStart;
   return tokens.map((tok, idx) => {
@@ -586,9 +558,7 @@ function distributeSegmentWords(
       end,
       speaker,
       deleted: false,
-      ...(check.hadReplacementChar
-        ? { unicodeIssue: "replacement-char" as const }
-        : {}),
+      ...(check.hadReplacementChar ? { unicodeIssue: "replacement-char" as const } : {}),
     };
     cursor = end;
     return word;
@@ -614,9 +584,7 @@ export function buildWordsFromWhisperX(
     const segStart = Number(rawSeg.start);
     const segEnd = Number(rawSeg.end);
     const segSpeaker = parseSpeakerId(rawSeg.speaker);
-    const segWords = Array.isArray(rawSeg.words)
-      ? (rawSeg.words as WhisperXWordInput[])
-      : [];
+    const segWords = Array.isArray(rawSeg.words) ? (rawSeg.words as WhisperXWordInput[]) : [];
 
     if (segWords.length === 0) {
       const segText = typeof rawSeg.text === "string" ? rawSeg.text.trim() : "";
@@ -628,13 +596,7 @@ export function buildWordsFromWhisperX(
         segEnd >= segStart
       ) {
         rawWords.push(
-          ...distributeSegmentWords(
-            segText,
-            segStart,
-            segEnd,
-            segSpeaker,
-            rawWords.length
-          )
+          ...distributeSegmentWords(segText, segStart, segEnd, segSpeaker, rawWords.length)
         );
       }
       continue;
@@ -642,8 +604,7 @@ export function buildWordsFromWhisperX(
 
     // Collect segment words; interpolate any individual word missing start/end
     // (such as digits or punctuation) inside its neighbors or segment bounds.
-    const validSegStart =
-      Number.isFinite(segStart) && segStart >= 0 ? segStart : 0;
+    const validSegStart = Number.isFinite(segStart) && segStart >= 0 ? segStart : 0;
     const validSegEnd =
       Number.isFinite(segEnd) && segEnd > validSegStart
         ? segEnd
@@ -663,21 +624,13 @@ export function buildWordsFromWhisperX(
         const start = Number(item?.start);
         const end = Number(item?.end);
         const hasTiming =
-          Number.isFinite(start) &&
-          Number.isFinite(end) &&
-          start >= 0 &&
-          end >= start;
+          Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end >= start;
         return {
           text,
-          unicodeIssue: check.hadReplacementChar
-            ? ("replacement-char" as const)
-            : undefined,
+          unicodeIssue: check.hadReplacementChar ? ("replacement-char" as const) : undefined,
           start: hasTiming ? start : null,
           end: hasTiming ? Math.max(end, start + 0.02) : null,
-          speaker:
-            item?.speaker !== undefined
-              ? parseSpeakerId(item.speaker)
-              : segSpeaker,
+          speaker: item?.speaker !== undefined ? parseSpeakerId(item.speaker) : segSpeaker,
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -698,15 +651,11 @@ export function buildWordsFromWhisperX(
       }
       // Interpolate a contiguous run of untimed words between timed neighbors.
       let j = i;
-      while (
-        j < staged.length &&
-        (staged[j].start === null || staged[j].end === null)
-      ) {
+      while (j < staged.length && (staged[j].start === null || staged[j].end === null)) {
         j++;
       }
       const prevEnd = i > 0 ? (staged[i - 1].end ?? validSegStart) : validSegStart;
-      const nextStart =
-        j < staged.length ? (staged[j].start ?? validSegEnd) : validSegEnd;
+      const nextStart = j < staged.length ? (staged[j].start ?? validSegEnd) : validSegEnd;
       const runText = staged
         .slice(i, j)
         .map((w) => w.text)

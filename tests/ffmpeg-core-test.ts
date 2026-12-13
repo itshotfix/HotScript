@@ -27,10 +27,7 @@ function main() {
     coreAssetBase("st") === "/vendor/ffmpeg-st",
     "ST assets are served from /vendor/ffmpeg-st"
   );
-  assert(
-    coreAssetBase("mt") === "/vendor/ffmpeg",
-    "MT assets stay at /vendor/ffmpeg"
-  );
+  assert(coreAssetBase("mt") === "/vendor/ffmpeg", "MT assets stay at /vendor/ffmpeg");
 
   // Node is not crossOriginIsolated by default, so preferredExtractCoreKind
   // and resolveFFmpegCoreKind("mt") must safely select single-threaded "st".
@@ -42,10 +39,7 @@ function main() {
     resolveFFmpegCoreKind("mt") === "st",
     "resolveFFmpegCoreKind downgrades mt -> st when not cross-origin isolated"
   );
-  assert(
-    resolveFFmpegCoreKind("st") === "st",
-    "resolveFFmpegCoreKind preserves st"
-  );
+  assert(resolveFFmpegCoreKind("st") === "st", "resolveFFmpegCoreKind preserves st");
 
   const root = join(import.meta.dirname, "..");
   const required: Record<FFmpegCoreKind, string[]> = {

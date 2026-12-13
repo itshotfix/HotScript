@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  analyzeDuplicateTakes,
-  type DuplicateTakeAnalysis,
-} from "@/lib/duplicateTakes";
+import { analyzeDuplicateTakes, type DuplicateTakeAnalysis } from "@/lib/duplicateTakes";
 import type { TranscriptLanguage } from "@/lib/languages";
 import type { Word } from "@/lib/types";
 import type {
@@ -65,10 +62,9 @@ function getWorker(): Worker | null {
   if (workerBroken || typeof Worker === "undefined") return null;
   if (sharedWorker) return sharedWorker;
   try {
-    const worker = new Worker(
-      new URL("../workers/duplicateTakes.worker.ts", import.meta.url),
-      { type: "module" }
-    );
+    const worker = new Worker(new URL("../workers/duplicateTakes.worker.ts", import.meta.url), {
+      type: "module",
+    });
     worker.onmessage = (ev: MessageEvent<DuplicateTakesWorkerResponse>) => {
       const msg = ev.data;
       const req = pending.get(msg.requestId);

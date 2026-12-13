@@ -95,7 +95,8 @@ const DISCO_REF = "DISCO Hindi (vineet2104/DISCO data/labeled-data/Hindi.xlsx)";
 const DISCO_LIC = "CC BY 4.0";
 const HINDI_ASR_REF = "Ashish-AI-ML/hindi_asr_project disfluency/lexicon.py";
 const HINDI_PAT_REF = "dhruvsaini0001/disfluencies Speech Disfluencies List - Sheet1.csv";
-const RESEARCH_ONLY_NOTE = "Reviewed & curated independently (no unlicensed third-party data bundled)";
+const RESEARCH_ONLY_NOTE =
+  "Reviewed & curated independently (no unlicensed third-party data bundled)";
 const ERM_REF = "dougcalobrisi/erm src/erm/fillers.py";
 const ERM_LIC = "MIT License";
 const UPSTREAM_REF = "HotScript / ReScript multilingual baseline";
@@ -182,8 +183,26 @@ export const BUILTIN_CONFIRMED_LEXICON: readonly LexiconEntry[] = [
   // Hindi / Devanagari pure filled pauses (verified against DISCO + research lexicons)
   // Note: bare single-letter "अ" without anusvara/candrabindu is intentionally
   // excluded because ASR chunk cutoffs can emit truncated words ("अ..." from "अगर").
-  makeEntry("अं", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("अँ", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
+  makeEntry(
+    "अं",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "अँ",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
   makeEntry("उम", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("उम्", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("उम्म", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
@@ -191,15 +210,87 @@ export const BUILTIN_CONFIRMED_LEXICON: readonly LexiconEntry[] = [
   makeEntry("अम्म", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("उह", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("अह", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
-  makeEntry("उहं", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("हम्", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
+  makeEntry(
+    "उहं",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "हम्",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
   makeEntry("हम्म", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
-  makeEntry("ह्म्म", "hi", "Devanagari", "filled-pause", "confirmed", "HotScript Curated", "Devanagari orthographic variant of हम्म", "Original curation"),
-  makeEntry("हं", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("आह", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("हुं", "hi", "Devanagari", "filled-pause", "confirmed", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("एर्म", "hi", "Devanagari", "filled-pause", "confirmed", "HotScript Curated", "Devanagari transliteration of erm", "Original curation"),
-  makeEntry("मम्", "hi", "Devanagari", "filled-pause", "confirmed", "HotScript Curated", "Devanagari vocal hum", "Original curation"),
+  makeEntry(
+    "ह्म्म",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "HotScript Curated",
+    "Devanagari orthographic variant of हम्म",
+    "Original curation"
+  ),
+  makeEntry(
+    "हं",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "आह",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "हुं",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "एर्म",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "HotScript Curated",
+    "Devanagari transliteration of erm",
+    "Original curation"
+  ),
+  makeEntry(
+    "मम्",
+    "hi",
+    "Devanagari",
+    "filled-pause",
+    "confirmed",
+    "HotScript Curated",
+    "Devanagari vocal hum",
+    "Original curation"
+  ),
   makeEntry("उम्र", "hi", "Devanagari", "filled-pause", "confirmed", "DISCO", DISCO_REF, DISCO_LIC), // Wait: NO! उम्र means age! Removed below.
 ].filter((e) => e.normalized !== "उम्र");
 
@@ -210,7 +301,16 @@ const MORE_CONFIRMED_ENTRIES: readonly LexiconEntry[] = [
   makeEntry("ममम", "hi", "Devanagari", "prolongation", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("उम्म्म", "hi", "Devanagari", "prolongation", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("अम्म्म", "hi", "Devanagari", "prolongation", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
-  makeEntry("हम्म्म", "hi", "Devanagari", "prolongation", "confirmed", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
+  makeEntry(
+    "हम्म्म",
+    "hi",
+    "Devanagari",
+    "prolongation",
+    "confirmed",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
   makeEntry("अम्मम", "hi", "Devanagari", "prolongation", "confirmed", "DISCO", DISCO_REF, DISCO_LIC),
 
   // Romanized Hinglish / English / Shared hesitations
@@ -228,14 +328,59 @@ const MORE_CONFIRMED_ENTRIES: readonly LexiconEntry[] = [
   makeEntry("erm", "en", "Latin", "filled-pause", "confirmed", "erm", ERM_REF, ERM_LIC),
   makeEntry("ah", "en", "Latin", "filled-pause", "confirmed", "erm", ERM_REF, ERM_LIC),
   makeEntry("ahh", "en", "Latin", "filled-pause", "confirmed", "erm", ERM_REF, ERM_LIC),
-  makeEntry("eh", "en", "Latin", "filled-pause", "confirmed", "Upstream", UPSTREAM_REF, "Inherited open-source lexicon"),
-  makeEntry("ehh", "en", "Latin", "filled-pause", "confirmed", "Upstream", UPSTREAM_REF, "Inherited open-source lexicon"),
-  makeEntry("mh", "shared", "Latin", "filled-pause", "confirmed", "Upstream", UPSTREAM_REF, "Inherited open-source lexicon"),
-  makeEntry("mhh", "shared", "Latin", "filled-pause", "confirmed", "Upstream", UPSTREAM_REF, "Inherited open-source lexicon"),
+  makeEntry(
+    "eh",
+    "en",
+    "Latin",
+    "filled-pause",
+    "confirmed",
+    "Upstream",
+    UPSTREAM_REF,
+    "Inherited open-source lexicon"
+  ),
+  makeEntry(
+    "ehh",
+    "en",
+    "Latin",
+    "filled-pause",
+    "confirmed",
+    "Upstream",
+    UPSTREAM_REF,
+    "Inherited open-source lexicon"
+  ),
+  makeEntry(
+    "mh",
+    "shared",
+    "Latin",
+    "filled-pause",
+    "confirmed",
+    "Upstream",
+    UPSTREAM_REF,
+    "Inherited open-source lexicon"
+  ),
+  makeEntry(
+    "mhh",
+    "shared",
+    "Latin",
+    "filled-pause",
+    "confirmed",
+    "Upstream",
+    UPSTREAM_REF,
+    "Inherited open-source lexicon"
+  ),
   makeEntry("mm", "shared", "Latin", "filled-pause", "confirmed", "erm", ERM_REF, ERM_LIC),
   makeEntry("mmm", "shared", "Latin", "prolongation", "confirmed", "erm", ERM_REF, ERM_LIC),
   makeEntry("mhm", "shared", "Latin", "filled-pause", "confirmed", "erm", ERM_REF, ERM_LIC),
-  makeEntry("mm-hmm", "shared", "Latin", "filled-pause", "confirmed", "Upstream", UPSTREAM_REF, "Inherited open-source lexicon"),
+  makeEntry(
+    "mm-hmm",
+    "shared",
+    "Latin",
+    "filled-pause",
+    "confirmed",
+    "Upstream",
+    UPSTREAM_REF,
+    "Inherited open-source lexicon"
+  ),
   makeEntry("uh-huh", "shared", "Latin", "filled-pause", "confirmed", "erm", ERM_REF, ERM_LIC),
 
   // European & Chinese inherited baseline hesitations
@@ -276,59 +421,419 @@ const MORE_CONFIRMED_ENTRIES: readonly LexiconEntry[] = [
     ["额", "zh", "Han"],
     ["唔", "zh", "Han"],
   ].map(([expr, lang, script]) =>
-    makeEntry(expr, lang, script as LexiconScript, "filled-pause", "confirmed", "Upstream", UPSTREAM_REF, "Inherited open-source lexicon")
+    makeEntry(
+      expr,
+      lang,
+      script as LexiconScript,
+      "filled-pause",
+      "confirmed",
+      "Upstream",
+      UPSTREAM_REF,
+      "Inherited open-source lexicon"
+    )
   ),
 ];
 
 export const BUILTIN_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = [
   // Hindi Devanagari contextual markers / interjections / pet phrases
-  makeEntry("मतलब", "hi", "Devanagari", "hesitation-marker", "possible", "DISCO / WILDRE", DISCO_REF, DISCO_LIC),
-  makeEntry("यानी", "hi", "Devanagari", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("अच्छा", "hi", "Devanagari", "interjection", "possible", "DISCO / Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("ठीक", "hi", "Devanagari", "interjection", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("यार", "hi", "Devanagari", "interjection", "possible", "WILDRE / Curated", "WILDRE 2024.wildre-1.1 pet phrase taxonomy", "Academic citation"),
+  makeEntry(
+    "मतलब",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "DISCO / WILDRE",
+    DISCO_REF,
+    DISCO_LIC
+  ),
+  makeEntry(
+    "यानी",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "अच्छा",
+    "hi",
+    "Devanagari",
+    "interjection",
+    "possible",
+    "DISCO / Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "ठीक",
+    "hi",
+    "Devanagari",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "यार",
+    "hi",
+    "Devanagari",
+    "interjection",
+    "possible",
+    "WILDRE / Curated",
+    "WILDRE 2024.wildre-1.1 pet phrase taxonomy",
+    "Academic citation"
+  ),
   makeEntry("हाँ", "hi", "Devanagari", "interjection", "possible", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("हां", "hi", "Devanagari", "interjection", "possible", "DISCO", DISCO_REF, DISCO_LIC),
-  makeEntry("ना", "hi", "Devanagari", "interjection", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("तो", "hi", "Devanagari", "hesitation-marker", "possible", "WILDRE / Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("देखो", "hi", "Devanagari", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("सुनो", "hi", "Devanagari", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("वैसे", "hi", "Devanagari", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("वो", "hi", "Devanagari", "hesitation-marker", "possible", "DISCO", DISCO_REF, DISCO_LIC),
-  makeEntry("बस", "hi", "Devanagari", "interjection", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
+  makeEntry(
+    "ना",
+    "hi",
+    "Devanagari",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "तो",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "WILDRE / Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "देखो",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "सुनो",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "वैसे",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "वो",
+    "hi",
+    "Devanagari",
+    "hesitation-marker",
+    "possible",
+    "DISCO",
+    DISCO_REF,
+    DISCO_LIC
+  ),
+  makeEntry(
+    "बस",
+    "hi",
+    "Devanagari",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
   makeEntry("अरे", "hi", "Devanagari", "interjection", "possible", "DISCO", DISCO_REF, DISCO_LIC),
   makeEntry("ओह", "hi", "Devanagari", "interjection", "possible", "DISCO", DISCO_REF, DISCO_LIC),
-  makeEntry("ओके", "hi", "Devanagari", "interjection", "possible", "Research", HINDI_PAT_REF, RESEARCH_ONLY_NOTE),
+  makeEntry(
+    "ओके",
+    "hi",
+    "Devanagari",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_PAT_REF,
+    RESEARCH_ONLY_NOTE
+  ),
 
   // Romanized Hindi contextual markers (excludes ambiguous English "to" and "na")
-  makeEntry("matlab", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi discourse marker", "Original curation"),
-  makeEntry("yaani", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi discourse marker", "Original curation"),
-  makeEntry("yani", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi discourse marker", "Original curation"),
-  makeEntry("accha", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi interjection", "Original curation"),
-  makeEntry("achha", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi interjection", "Original curation"),
-  makeEntry("theek", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi interjection", "Original curation"),
-  makeEntry("thik", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi interjection", "Original curation"),
-  makeEntry("yaar", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi pet phrase", "Original curation"),
-  makeEntry("haan", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi affirmation/hesitation", "Original curation"),
-  makeEntry("toh", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi discourse particle", "Original curation"),
-  makeEntry("dekho", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi attention cue", "Original curation"),
-  makeEntry("suno", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi attention cue", "Original curation"),
-  makeEntry("waise", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi connector", "Original curation"),
-  makeEntry("wo", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi demonstrative/stall", "Original curation"),
-  makeEntry("woh", "hinglish", "Latin", "hesitation-marker", "possible", "HotScript Curated", "Romanized Hindi demonstrative/stall", "Original curation"),
-  makeEntry("bas", "hinglish", "Latin", "interjection", "possible", "HotScript Curated", "Romanized Hindi marker", "Original curation"),
+  makeEntry(
+    "matlab",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi discourse marker",
+    "Original curation"
+  ),
+  makeEntry(
+    "yaani",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi discourse marker",
+    "Original curation"
+  ),
+  makeEntry(
+    "yani",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi discourse marker",
+    "Original curation"
+  ),
+  makeEntry(
+    "accha",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi interjection",
+    "Original curation"
+  ),
+  makeEntry(
+    "achha",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi interjection",
+    "Original curation"
+  ),
+  makeEntry(
+    "theek",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi interjection",
+    "Original curation"
+  ),
+  makeEntry(
+    "thik",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi interjection",
+    "Original curation"
+  ),
+  makeEntry(
+    "yaar",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi pet phrase",
+    "Original curation"
+  ),
+  makeEntry(
+    "haan",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi affirmation/hesitation",
+    "Original curation"
+  ),
+  makeEntry(
+    "toh",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi discourse particle",
+    "Original curation"
+  ),
+  makeEntry(
+    "dekho",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi attention cue",
+    "Original curation"
+  ),
+  makeEntry(
+    "suno",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi attention cue",
+    "Original curation"
+  ),
+  makeEntry(
+    "waise",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi connector",
+    "Original curation"
+  ),
+  makeEntry(
+    "wo",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi demonstrative/stall",
+    "Original curation"
+  ),
+  makeEntry(
+    "woh",
+    "hinglish",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi demonstrative/stall",
+    "Original curation"
+  ),
+  makeEntry(
+    "bas",
+    "hinglish",
+    "Latin",
+    "interjection",
+    "possible",
+    "HotScript Curated",
+    "Romanized Hindi marker",
+    "Original curation"
+  ),
 
   // English contextual markers & bigrams
-  makeEntry("actually", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("basically", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("like", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("okay", "en", "Latin", "interjection", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("ok", "en", "Latin", "interjection", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("right", "en", "Latin", "interjection", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("so", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("well", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("you know", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
-  makeEntry("I mean", "en", "Latin", "hesitation-marker", "possible", "Research", HINDI_ASR_REF, RESEARCH_ONLY_NOTE),
+  makeEntry(
+    "actually",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "basically",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "like",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "okay",
+    "en",
+    "Latin",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "ok",
+    "en",
+    "Latin",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "right",
+    "en",
+    "Latin",
+    "interjection",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "so",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "well",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "you know",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
+  makeEntry(
+    "I mean",
+    "en",
+    "Latin",
+    "hesitation-marker",
+    "possible",
+    "Research",
+    HINDI_ASR_REF,
+    RESEARCH_ONLY_NOTE
+  ),
 ];
 
 const STARTER_REF = "HotScript starter list (docs plan: more Indian languages)";
@@ -367,7 +872,16 @@ const NATIVE_INDIC_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = (
     ["হুম", "as", "interjection"],
   ] as Array<[string, string, LinguisticCategory]>
 ).map(([expr, lang, category]) => ({
-  ...makeEntry(expr, lang, "Indic", category, "possible", "HotScript starter", STARTER_REF, STARTER_NOTE),
+  ...makeEntry(
+    expr,
+    lang,
+    "Indic",
+    category,
+    "possible",
+    "HotScript starter",
+    STARTER_REF,
+    STARTER_NOTE
+  ),
   reviewed: false,
 }));
 
@@ -426,7 +940,13 @@ const ROMAN_INDIC_DERIVED: Array<[string, string, LinguisticCategory]> =
   NATIVE_INDIC_CONTEXTUAL_LEXICON.flatMap((e) => {
     const ish = isTranscriptLanguage(e.language) ? indicRomanModeFor(e.language) : undefined;
     if (!ish) return [];
-    return [[transliterateBrahmicToRoman(e.expression), ish, e.category] as [string, string, LinguisticCategory]];
+    return [
+      [transliterateBrahmicToRoman(e.expression), ish, e.category] as [
+        string,
+        string,
+        LinguisticCategory,
+      ],
+    ];
   });
 
 const ROMAN_INDIC_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = (() => {
@@ -434,7 +954,16 @@ const ROMAN_INDIC_CONTEXTUAL_LEXICON: readonly LexiconEntry[] = (() => {
   const out: LexiconEntry[] = [];
   for (const [expr, lang, category] of [...ROMAN_INDIC_COLLOQUIAL, ...ROMAN_INDIC_DERIVED]) {
     const entry = {
-      ...makeEntry(expr, lang, "Latin", category, "possible", "HotScript starter", STARTER_REF, STARTER_NOTE),
+      ...makeEntry(
+        expr,
+        lang,
+        "Latin",
+        category,
+        "possible",
+        "HotScript starter",
+        STARTER_REF,
+        STARTER_NOTE
+      ),
       reviewed: false,
     };
     const key = `${lang}:${entry.normalized}`;
@@ -479,8 +1008,5 @@ export function romanIndicContextualEntry(
 }
 
 export const BUILTIN_CONTEXTUAL_BIGRAM_MAP: Record<string, LexiconEntry> = Object.fromEntries(
-  BUILTIN_CONTEXTUAL_LEXICON.filter((e) => e.normalized.includes(" ")).map((e) => [
-    e.normalized,
-    e,
-  ])
+  BUILTIN_CONTEXTUAL_LEXICON.filter((e) => e.normalized.includes(" ")).map((e) => [e.normalized, e])
 );

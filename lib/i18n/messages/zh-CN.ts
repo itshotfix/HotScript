@@ -47,8 +47,7 @@ export const zhCN: Record<MessageKey, string> = {
   "upload.unsupported": "此浏览器无法运行编辑器",
   "upload.unsupportedHelp":
     "编辑功能需要 SharedArrayBuffer，因此页面必须处于跨源隔离状态。请使用较新的 Chrome、Edge、Safari 或 Firefox，并通过 HTTPS 访问。",
-  "upload.unsupportedSimd":
-    "此设备无法运行编辑器",
+  "upload.unsupportedSimd": "此设备无法运行编辑器",
   "upload.unsupportedSimdHelp":
     "编辑功能需要 WebAssembly SIMD，但此处理器未报告支持。在 Windows on Arm 电脑上，请更新到最新版 HotScript——当前安装程序包含无需模拟运行的原生 Arm64 版本。",
   "upload.compatibilityNotice":
@@ -88,8 +87,7 @@ export const zhCN: Record<MessageKey, string> = {
   "regen.failed": "无法生成这句台词。",
   "settings.followInstagram": "在 Instagram 关注",
   "duplicates.betaNote": "重复镜头功能仍为测试版。不同语言的结果可能不同，导出前请检查每处剪切。",
-  "upload.heroText":
-    "在本机完成转录，划掉口头禅、静音和重录片段，然后导出成片。",
+  "upload.heroText": "在本机完成转录，划掉口头禅、静音和重录片段，然后导出成片。",
   "editor.chooseTranscript": "请先从转录来源菜单选择一个转录文本文件。",
   "editor.chooseMedia": "请选择视频或音频文件。",
   "editor.undo": "撤销 (⌘Z)",
@@ -113,7 +111,8 @@ export const zhCN: Record<MessageKey, string> = {
   "transcript.joinClips": "合并片段",
   "transcript.hesitation": "检测到未转录的停顿语气，可用“移除语气词”剪除",
   "transcript.textLabel": "转录文本",
-  "transcript.textHint": "方向键在单词间移动并同步移动播放头。按住 Shift 加方向键进行选择。Backspace 或 Delete 剪除单词，Enter 更正，空格键播放或暂停，撤销可恢复剪除的内容。",
+  "transcript.textHint":
+    "方向键在单词间移动并同步移动播放头。按住 Shift 加方向键进行选择。Backspace 或 Delete 剪除单词，Enter 更正，空格键播放或暂停，撤销可恢复剪除的内容。",
   "transcript.textHesitation": "［停顿］",
   "transcript.textCut": "已剪除：{text}",
   "transcript.textNothingToCut": "没有可剪除的内容",
@@ -201,10 +200,8 @@ export const zhCN: Record<MessageKey, string> = {
   "export.transcriptHelp": "带说话人标签的文本，已移除剪除内容。",
   "export.transcriptHelpTimestamps":
     "带说话人标签的文本，已移除剪除内容。每段以成片时间轴上的时间开头。",
-  "export.transcriptHelpPdf":
-    "PDF 使用标准拉丁字体 — 完整 Unicode（如中日韩）请优先选择 DOCX。",
-  "export.subtitlesHelp":
-    "SRT 和 VTT 使用已应用剪除的成片时间轴；JSON 保留完整词表以便重新导入。",
+  "export.transcriptHelpPdf": "PDF 使用标准拉丁字体 — 完整 Unicode（如中日韩）请优先选择 DOCX。",
+  "export.subtitlesHelp": "SRT 和 VTT 使用已应用剪除的成片时间轴；JSON 保留完整词表以便重新导入。",
   "export.subtitlesHelpShortCues":
     "SRT 和 VTT 使用已应用剪除的成片时间轴，并拆成短句字幕（≤5 秒）。JSON 保留完整词表以便重新导入。",
   "export.encodingHelp": "使用 ffmpeg.wasm 重新编码，较长文件需要更多时间。",
@@ -223,7 +220,8 @@ export const zhCN: Record<MessageKey, string> = {
   "export.downloadFormat": "下载 .{format}",
   "export.exportFormat": "导出 {format}",
   "export.timeline": "时间轴",
-  "export.timelineTitle": "导出 NLE / DAW 序列（Resolve、Premiere、Final Cut、Pro Tools、Reaper、Blender）",
+  "export.timelineTitle":
+    "导出 NLE / DAW 序列（Resolve、Premiere、Final Cut、Pro Tools、Reaper、Blender）",
   "export.nle": "格式",
   "export.frameRate": "帧率",
   "export.timelineHelp": "序列按文件名引用原始媒体 — 导入后请在 NLE 中重新链接。",
@@ -232,8 +230,7 @@ export const zhCN: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML（xmeml）。",
   "export.timelineHelpResolve": "DaVinci Resolve XML（xmeml）。",
   "export.timelineHelpReaper": "Reaper 工程（.rpp）。",
-  "export.timelineHelpSamplitude":
-    "Samplitude EDL（.edl）— 也可在 Reaper 中直接打开。",
+  "export.timelineHelpSamplitude": "Samplitude EDL（.edl）— 也可在 Reaper 中直接打开。",
   "export.timelineHelpBlender":
     "Blender 视频编辑工程（.blend，Blender 5.2 及以上）— 请保存在与原始媒体相同的文件夹中。",
   "export.aafOverCap":
@@ -255,8 +252,7 @@ export const zhCN: Record<MessageKey, string> = {
   "social.xProfile": "X 个人主页",
   "globalError.title": "HotScript — 出现错误",
   "globalError.heading": "出现错误",
-  "globalError.body":
-    "编辑器遇到了意外错误。已保存的项目仍在此设备上，重新加载后即可恢复。",
+  "globalError.body": "编辑器遇到了意外错误。已保存的项目仍在此设备上，重新加载后即可恢复。",
   "progress.loadingMedia": "正在加载媒体…",
   "progress.loadingMediaEngine": "正在加载媒体引擎…",
   "progress.extractingAudio": "正在提取音频…",
@@ -273,12 +269,10 @@ export const zhCN: Record<MessageKey, string> = {
   "progress.speakers": "正在识别说话人…",
   "error.selectModel": "请选择用于转录的语音模型。",
   "error.workerCrashed": "转录进程发生崩溃。",
-  "error.mediaEngineNetwork":
-    "媒体引擎加载失败，网络连接已中断。请检查网络后重试。",
+  "error.mediaEngineNetwork": "媒体引擎加载失败，网络连接已中断。请检查网络后重试。",
   "error.mediaEngineStalled":
     "媒体引擎停止响应，已重新启动。请关闭其他应用和标签页以释放内存，然后重试。",
-  "error.mediaEngineNotReady":
-    "媒体引擎尚未就绪，请刷新页面后重试。",
+  "error.mediaEngineNotReady": "媒体引擎尚未就绪，请刷新页面后重试。",
   "error.simdUnsupported":
     "此处理器不支持媒体引擎所需的 WebAssembly SIMD。在 Windows on Arm 电脑上，请更新到最新版 HotScript——当前安装程序包含无需模拟运行的原生 Arm64 版本。",
   "error.processFile": "无法处理此文件。",
@@ -295,7 +289,7 @@ export const zhCN: Record<MessageKey, string> = {
   "error.emptyTranscript": "转录文本文件为空。",
   "error.noTimedWords": "转录文本中没有带时间信息的文字。",
   "error.parseJson": "无法解析 JSON 转录文本。",
-  "error.jsonShape": 'JSON 必须是文字数组，或包含 words 字段的对象。',
+  "error.jsonShape": "JSON 必须是文字数组，或包含 words 字段的对象。",
   "error.noWords": "没有可导出的文字。",
   "error.projectMissing": "此项目已不在已保存项目中。",
   "error.openProject": "无法打开此项目。",
@@ -304,7 +298,6 @@ export const zhCN: Record<MessageKey, string> = {
   "error.clearRecent": "无法清除最近项目。",
   "error.modelDownload":
     "语音模型下载未完成，网络连接已中断。请检查网络后重试；已下载完成的部分会被保留。",
-  "error.gpuReset":
-    "GPU 重置导致转录中断（常见于锁屏后），请重试。",
+  "error.gpuReset": "GPU 重置导致转录中断（常见于锁屏后），请重试。",
   "confirm.clearRecent": "要移除所有最近项目吗？已保存的编辑也会被删除。",
 };

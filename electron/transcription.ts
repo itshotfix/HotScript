@@ -28,17 +28,13 @@ export function registerTranscriptionIpc(): void {
 
   ipcMain.handle("transcription:repair", async (_event, targetPath?: unknown) => {
     const pathArg =
-      typeof targetPath === "string" && targetPath.trim()
-        ? targetPath.trim()
-        : undefined;
+      typeof targetPath === "string" && targetPath.trim() ? targetPath.trim() : undefined;
     return await repairManagedRuntime(pathArg);
   });
 
   ipcMain.handle("transcription:update-config", (_event, rawPatch?: unknown) => {
     const obj =
-      rawPatch && typeof rawPatch === "object"
-        ? (rawPatch as Record<string, unknown>)
-        : {};
+      rawPatch && typeof rawPatch === "object" ? (rawPatch as Record<string, unknown>) : {};
     const sanitized = sanitizeTranscriptionConfig(obj);
     const patch: Record<string, unknown> = {};
     for (const key of [
@@ -50,8 +46,7 @@ export function registerTranscriptionIpc(): void {
       "preferredDevice",
     ] as const) {
       if (key in obj) {
-        patch[key] =
-          obj[key] === "" || obj[key] === null ? undefined : sanitized[key];
+        patch[key] = obj[key] === "" || obj[key] === null ? undefined : sanitized[key];
       }
     }
     return updateLocalTranscriptionConfig(patch);
@@ -59,12 +54,7 @@ export function registerTranscriptionIpc(): void {
 
   ipcMain.handle(
     "transcription:transcribe-wav",
-    async (
-      event,
-      jobId: unknown,
-      wavData: unknown,
-      rawLanguage: unknown
-    ) => {
+    async (event, jobId: unknown, wavData: unknown, rawLanguage: unknown) => {
       if (typeof jobId !== "string" || !jobId) {
         return { ok: false, error: "Invalid transcription job id." };
       }

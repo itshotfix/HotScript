@@ -22,7 +22,10 @@ function speakerAt(segments: DiarizationSegment[], t: number): number {
 {
   // Windows tile the audio with the requested overlap and no gaps.
   const spans = diarizationWindows(SR * 100, SR);
-  console.log("windows for 100s:", spans.map((s) => `${s.startSample / SR}-${s.endSample / SR}`).join(" "));
+  console.log(
+    "windows for 100s:",
+    spans.map((s) => `${s.startSample / SR}-${s.endSample / SR}`).join(" ")
+  );
   if (spans[0].startSample !== 0) throw new Error("first window must start at 0");
   if (spans[spans.length - 1].endSample !== SR * 100) {
     throw new Error("last window must reach the end of the audio");

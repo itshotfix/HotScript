@@ -80,7 +80,7 @@ function staticChecks() {
   assert(!pkg.build.linux, "no Linux installer target");
   for (const os of ["mac", "win"]) {
     for (const target of pkg.build[os].target) {
-      const arches: string[] = typeof target === "string" ? ["x64"] : target.arch ?? ["x64"];
+      const arches: string[] = typeof target === "string" ? ["x64"] : (target.arch ?? ["x64"]);
       for (const arch of arches) wanted.push(`${os}-${arch}`);
     }
   }
@@ -163,7 +163,9 @@ function staticChecks() {
   assert(
     nativeExportArgs("in.mov", "g.txt", buildVideoExport([{ start: 0, end: 1 }]), "o.mp4", {
       hardwareDecode: true,
-    }).slice(0, 4).join(" ") === "-hwaccel videotoolbox -i in.mov",
+    })
+      .slice(0, 4)
+      .join(" ") === "-hwaccel videotoolbox -i in.mov",
     "hardware decode is an input option"
   );
 }
@@ -182,7 +184,10 @@ async function render(
   const outcome = await runFFmpeg(bin, nativeExportArgs(input, graph, plan, out), {
     onProgress: (s) => progress.push(s),
   });
-  assert(outcome.ok, `${name} failed: ${outcome.ok ? "" : outcome.detail}\n${outcome.stderrTail.slice(-2000)}`);
+  assert(
+    outcome.ok,
+    `${name} failed: ${outcome.ok ? "" : outcome.detail}\n${outcome.stderrTail.slice(-2000)}`
+  );
   assert(statSync(out).size > 0, `${name} wrote output`);
   return { out, progress };
 }
@@ -205,9 +210,7 @@ async function main() {
     env: {},
   });
   if (!bin || !existsSync(bin)) {
-    console.log(
-      "SKIPPED native render tests (run `npm run fetch:ffmpeg -- --host` to enable)"
-    );
+    console.log("SKIPPED native render tests (run `npm run fetch:ffmpeg -- --host` to enable)");
     console.log("ALL NATIVE FFMPEG TESTS PASSED");
     return;
   }
@@ -221,18 +224,45 @@ async function main() {
     // (the user's media lives wherever they keep it).
     const input = join(dir, "source clip.mp4");
     const made = spawnSync(bin, [
-      "-hide_banner", "-loglevel", "error",
-      "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=6",
-      "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
-      "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-shortest", "-y", input,
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc=size=320x240:rate=25:duration=6",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=6",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "ultrafast",
+      "-pix_fmt",
+      "yuv420p",
+      "-c:a",
+      "aac",
+      "-shortest",
+      "-y",
+      input,
     ]);
     assert(made.status === 0, `fixture: ${made.stderr}`);
     const silent = join(dir, "silent.mp4");
     spawnSync(bin, [
-      "-hide_banner", "-loglevel", "error",
-      "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=3",
-      "-c:v", "libx264", "-preset", "ultrafast", "-y", silent,
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc=size=320x240:rate=25:duration=3",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "ultrafast",
+      "-y",
+      silent,
     ]);
 
     const ranges = [
@@ -253,12 +283,12 @@ async function main() {
     for (const [name, plan] of cases) {
       const { out, progress } = await render(bin, dir, input, plan, name);
       const duration = probeDuration(bin, out);
-      assert(
-        Math.abs(duration - kept) < 0.15,
-        `${name}: expected ~${kept}s, got ${duration}s`
-      );
+      assert(Math.abs(duration - kept) < 0.15, `${name}: expected ~${kept}s, got ${duration}s`);
       assert(progress.length > 0, `${name}: reported progress`);
-      assert(progress.every((s) => s >= 0), `${name}: progress is never negative`);
+      assert(
+        progress.every((s) => s >= 0),
+        `${name}: progress is never negative`
+      );
     }
 
     // A silent source renders without its (missing) audio track.
@@ -289,7 +319,10 @@ async function main() {
         },
       });
       assert(outcome.ok, "extraction succeeds");
-      assert(JSON.stringify(rate) === '{"num":25,"den":1}', `frame rate read while extracting, got ${JSON.stringify(rate)}`);
+      assert(
+        JSON.stringify(rate) === '{"num":25,"den":1}',
+        `frame rate read while extracting, got ${JSON.stringify(rate)}`
+      );
       const samples = statSync(pcm).size / 4;
       assert(Math.abs(samples - 96_000) < 1_600, `extracted ~96000 samples, got ${samples}`);
     }
@@ -303,7 +336,10 @@ async function main() {
       const wav = readFileSync(clip);
       assert(wav.subarray(0, 4).toString("ascii") === "RIFF", "clip is a WAV file");
       assert(wav.readUInt32LE(24) === 24_000 && wav.readUInt16LE(22) === 1, "24 kHz mono");
-      assert(Math.abs(wav.length - 44 - 96_000) < 2_000, `~96000 data bytes, got ${wav.length - 44}`);
+      assert(
+        Math.abs(wav.length - 44 - 96_000) < 2_000,
+        `~96000 data bytes, got ${wav.length - 44}`
+      );
     }
 
     // No audio track: a job failure (no-audio upstream), not "unavailable".
@@ -315,7 +351,10 @@ async function main() {
         },
       });
       assert(!outcome.ok && outcome.code === "failed", "silent extraction fails as a job");
-      assert(JSON.stringify(rate) === '{"num":25,"den":1}', "a silent video still reports its frame rate");
+      assert(
+        JSON.stringify(rate) === '{"num":25,"den":1}',
+        "a silent video still reports its frame rate"
+      );
     }
 
     // A corrupt input is a job failure too — falling back wouldn't help.
@@ -375,13 +414,34 @@ async function main() {
     {
       const tall = join(dir, "tall.mp4");
       spawnSync(bin, [
-        "-hide_banner", "-loglevel", "error",
-        "-f", "lavfi", "-i", "testsrc=size=1080x1920:rate=25:duration=1",
-        "-f", "lavfi", "-i", "sine=duration=1",
-        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-shortest", "-y", tall,
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc=size=1080x1920:rate=25:duration=1",
+        "-f",
+        "lavfi",
+        "-i",
+        "sine=duration=1",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "ultrafast",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-shortest",
+        "-y",
+        tall,
       ]);
-      const plan = buildVideoExport([{ start: 0, end: 1 }], { resolution: "720" }, { x264Preset: "veryfast" });
+      const plan = buildVideoExport(
+        [{ start: 0, end: 1 }],
+        { resolution: "720" },
+        { x264Preset: "veryfast" }
+      );
       const { out } = await render(bin, dir, tall, plan, "tall-720");
       const stream = await probeVideoStream(bin, out);
       assert(
@@ -396,17 +456,40 @@ async function main() {
     if (process.platform === "darwin" && (await probeHardwareEncoder(bin, VIDEOTOOLBOX_QUALITY))) {
       const hevc = join(dir, "iphone.mov");
       const made = spawnSync(bin, [
-        "-hide_banner", "-loglevel", "error",
-        "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=6,format=p010le",
-        "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
-        "-c:v", "hevc_videotoolbox", "-profile:v", "main10", "-tag:v", "hvc1", "-b:v", "4M",
-        "-c:a", "aac", "-shortest", "-y", hevc,
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "testsrc=size=1280x720:rate=30:duration=6,format=p010le",
+        "-f",
+        "lavfi",
+        "-i",
+        "sine=frequency=440:duration=6",
+        "-c:v",
+        "hevc_videotoolbox",
+        "-profile:v",
+        "main10",
+        "-tag:v",
+        "hvc1",
+        "-b:v",
+        "4M",
+        "-c:a",
+        "aac",
+        "-shortest",
+        "-y",
+        hevc,
       ]);
       assert(made.status === 0, `HEVC fixture: ${made.stderr}`);
       const source = await probeVideoStream(bin, hevc);
       assert(source?.codec === "hevc" && wantsHardwareDecode(source), "HEVC source is detected");
 
-      const plan = buildVideoExport(ranges, { resolution: "720" }, { h264Encoder: "h264_videotoolbox" });
+      const plan = buildVideoExport(
+        ranges,
+        { resolution: "720" },
+        { h264Encoder: "h264_videotoolbox" }
+      );
       const graph = join(dir, "vt.txt");
       writeFileSync(graph, plan.filter);
       const out = join(dir, "vt.mp4");
@@ -416,7 +499,10 @@ async function main() {
         nativeExportArgs(hevc, graph, plan, out, { hardwareDecode: true }),
         { onProgress: (s) => progress.push(s) }
       );
-      assert(outcome.ok, `VideoToolbox export: ${outcome.ok ? "" : outcome.stderrTail.slice(-1500)}`);
+      assert(
+        outcome.ok,
+        `VideoToolbox export: ${outcome.ok ? "" : outcome.stderrTail.slice(-1500)}`
+      );
       const result = await probeVideoStream(bin, out);
       assert(
         result?.codec === "h264" && result.pixFmt === "yuv420p",
@@ -437,9 +523,7 @@ async function main() {
       });
       const graph = join(dir, "cancel.txt");
       writeFileSync(graph, plan.filter);
-      const looped = [
-        "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=3600",
-      ];
+      const looped = ["-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=3600"];
       const started = Date.now();
       const pending = runFFmpeg(
         bin,

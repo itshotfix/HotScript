@@ -22,7 +22,8 @@ export const pt: Record<MessageKey, string> = {
   "settings.interfaceLanguage": "Idioma da interface",
   "settings.privacy": "Privacidade",
   "settings.helpImprove": "Ajude a melhorar o app",
-  "settings.telemetryHelp": "Envia estatísticas anônimas de uso de recursos e relatórios de falhas.",
+  "settings.telemetryHelp":
+    "Envia estatísticas anônimas de uso de recursos e relatórios de falhas.",
   "settings.support": "Suporte / feedback",
   "settings.reportIssue": "Reportar um problema",
   "settings.homepage": "Página inicial",
@@ -48,7 +49,8 @@ export const pt: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "A edição precisa de SharedArrayBuffer, que exige uma página isolada entre origens. Experimente uma versão recente do Chrome, Edge, Safari ou Firefox via HTTPS.",
   "upload.unsupportedSimd": "Este dispositivo não consegue executar o editor",
-  "upload.unsupportedSimdHelp": "A edição precisa de WebAssembly SIMD, que este processador não informa suportar. Em um PC com Windows no Arm, atualize para a versão mais recente do HotScript — os instaladores atuais incluem uma versão Arm64 nativa que não roda emulada.",
+  "upload.unsupportedSimdHelp":
+    "A edição precisa de WebAssembly SIMD, que este processador não informa suportar. Em um PC com Windows no Arm, atualize para a versão mais recente do HotScript — os instaladores atuais incluem uma versão Arm64 nativa que não roda emulada.",
   "upload.compatibilityNotice":
     "Modo de compatibilidade: o isolamento entre origens (SharedArrayBuffer) não está disponível; a extração de áudio e a transcrição no navegador rodam em thread única e podem levar mais tempo.",
   "upload.transcribeTitle": "Transcrever",
@@ -66,26 +68,32 @@ export const pt: Record<MessageKey, string> = {
   "regen.placeholder": "Digite a nova frase",
   "regen.generate": "Gerar",
   "regen.generating": "Gerando com a voz desta pessoa…",
-  "regen.firstRun": "A primeira frase carrega o modelo de voz neste computador, o que pode levar alguns minutos.",
+  "regen.firstRun":
+    "A primeira frase carrega o modelo de voz neste computador, o que pode levar alguns minutos.",
   "regen.fitOk": "Cabe neste espaço",
   "regen.fitRushed": "Um pouco longa: vai tocar {ratio}× mais rápido",
   "regen.fitTooLong": "Longa demais para este espaço. Encurte a frase ou selecione mais palavras.",
   "regen.restore": "Restaurar original",
   "regen.consent": "Use apenas em suas próprias gravações ou com o consentimento de quem fala.",
-  "regen.notInstalled": "O motor de voz não está instalado. Execute {command} na pasta do HotScript e tente de novo.",
+  "regen.notInstalled":
+    "O motor de voz não está instalado. Execute {command} na pasta do HotScript e tente de novo.",
   "regen.install": "Instalar motor de voz",
-  "regen.installing": "Instalando o motor de voz. São baixados cerca de 4 GB e pode levar de 10 a 30 minutos. Você pode continuar editando.",
-  "regen.installNote": "A instalação baixa cerca de 4 GB uma única vez e precisa de uv ou Python 3.11 neste computador.",
+  "regen.installing":
+    "Instalando o motor de voz. São baixados cerca de 4 GB e pode levar de 10 a 30 minutos. Você pode continuar editando.",
+  "regen.installNote":
+    "A instalação baixa cerca de 4 GB uma única vez e precisa de uv ou Python 3.11 neste computador.",
   "regen.installFailed": "Falha na instalação:",
   "regen.problemDeleted": "Selecione apenas palavras que não foram cortadas.",
   "regen.problemSpeakers": "Selecione palavras de uma só pessoa.",
   "regen.problemCut": "A seleção não pode atravessar um corte.",
   "regen.problemTooLong": "Selecione até 20 segundos por vez.",
-  "regen.problemReference": "Esta pessoa precisa de pelo menos 4 segundos de fala limpa para copiar a voz.",
+  "regen.problemReference":
+    "Esta pessoa precisa de pelo menos 4 segundos de fala limpa para copiar a voz.",
   "regen.changed": "A transcrição mudou durante a geração. Tente de novo.",
   "regen.failed": "Não foi possível gerar esta frase.",
   "settings.followInstagram": "Seguir no Instagram",
-  "duplicates.betaNote": "Takes duplicados está em beta. Os resultados podem variar conforme o idioma; confira cada corte antes de exportar.",
+  "duplicates.betaNote":
+    "Takes duplicados está em beta. Os resultados podem variar conforme o idioma; confira cada corte antes de exportar.",
   "upload.heroText":
     "Transcreva no seu dispositivo, risque vícios de linguagem, silêncios e regravações e exporte o corte final.",
   "editor.chooseTranscript": "Primeiro escolha um arquivo de transcrição no menu de origem.",
@@ -100,7 +108,8 @@ export const pt: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} palavras",
   "transcript.replaceConfirm": "Substituir a transcrição atual por este arquivo?",
   "transcript.invalidFile": "Escolha um arquivo de transcrição SRT, VTT ou JSON.",
-  "transcript.noSpeech": "Nenhuma fala detectada. Confirme que este arquivo tem áudio, ou importe uma transcrição.",
+  "transcript.noSpeech":
+    "Nenhuma fala detectada. Confirme que este arquivo tem áudio, ou importe uma transcrição.",
   "transcript.cut": "Cortar",
   "transcript.follow": "Seguir cabeçote",
   "transcript.hideDeleted": "Ocultar palavras excluídas",
@@ -109,9 +118,11 @@ export const pt: Record<MessageKey, string> = {
   "transcript.scrollWithPlayhead": "Rolar com o cabeçote",
   "transcript.joinSplit": "Clipe dividido — clique para unir estes clipes",
   "transcript.joinClips": "Unir clipes",
-  "transcript.hesitation": "Hesitação detectada (não transcrita) — corte-a com Remover vícios de linguagem",
+  "transcript.hesitation":
+    "Hesitação detectada (não transcrita) — corte-a com Remover vícios de linguagem",
   "transcript.textLabel": "Texto da transcrição",
-  "transcript.textHint": "As setas percorrem as palavras e movem o cursor de reprodução. Shift com as setas seleciona. Backspace ou Delete corta palavras, Enter as corrige, Espaço reproduz ou pausa, e Desfazer recupera os cortes.",
+  "transcript.textHint":
+    "As setas percorrem as palavras e movem o cursor de reprodução. Shift com as setas seleciona. Backspace ou Delete corta palavras, Enter as corrige, Espaço reproduz ou pausa, e Desfazer recupera os cortes.",
   "transcript.textHesitation": "[hesitação]",
   "transcript.textCut": "Cortado: {text}",
   "transcript.textNothingToCut": "Nada para cortar",
@@ -119,7 +130,7 @@ export const pt: Record<MessageKey, string> = {
   "transcript.textRedo": "Refazer",
   "tools.bulk": "Limpezas em massa da transcrição",
   "tools.removeFillers": "Remover vícios de linguagem",
-  "tools.removeFillersTitle": "Corta vícios (\"ãh\", \"mmm\", \"...\", …) do vídeo",
+  "tools.removeFillersTitle": 'Corta vícios ("ãh", "mmm", "...", …) do vídeo',
   "tools.restoreFillers": "Restaurar vícios de linguagem",
   "tools.restoreFillersTitle": "Devolve cada vício cortado",
   "tools.reviewFillers": "Revisar possíveis vícios de linguagem",
@@ -140,7 +151,8 @@ export const pt: Record<MessageKey, string> = {
   "timeline.speedCustom": "Velocidade personalizada",
   "timeline.speedApplyAll": "Aplicar a todos os clipes",
   "timeline.maintainPitch": "Manter o tom do áudio",
-  "export.speedTimelineNote": "A velocidade dos clipes vale para exportações de vídeo, áudio e legendas. Exportações de linha do tempo mantêm a velocidade original.",
+  "export.speedTimelineNote":
+    "A velocidade dos clipes vale para exportações de vídeo, áudio e legendas. Exportações de linha do tempo mantêm a velocidade original.",
   "timeline.split": "Dividir",
   "timeline.splitTitle": "Dividir clipe no cabeçote (S)",
   "timeline.splitDisabled": "Mova o cabeçote para uma região mantida para dividir",
@@ -149,14 +161,16 @@ export const pt: Record<MessageKey, string> = {
   "timeline.deleteDisabled": "Selecione um clipe na linha do tempo para excluí-lo",
   "timeline.restore": "Restaurar",
   "timeline.restoreTitle": "Restaurar corte selecionado (Excluir)",
-  "timeline.restoreDisabled": "Selecione um corte ou uma seção de silêncio na linha do tempo para restaurar",
+  "timeline.restoreDisabled":
+    "Selecione um corte ou uma seção de silêncio na linha do tempo para restaurar",
   "timeline.zoomOut": "Afastar",
   "timeline.fit": "Ajustar à janela",
   "timeline.zoomIn": "Aproximar — arraste as bordas das palavras para ajustar o tempo",
   "timeline.joinClips": "Unir estes clipes (remover divisão)",
   "timeline.trimStart": "Recortar início do clipe",
   "timeline.trimEnd": "Recortar final do clipe",
-  "timeline.hesitationAdjust": "… hesitação detectada — arraste as bordas para ajustar, ou corte-a com Remover vícios de linguagem",
+  "timeline.hesitationAdjust":
+    "… hesitação detectada — arraste as bordas para ajustar, ou corte-a com Remover vícios de linguagem",
   "timeline.hesitationCut": "… hesitação detectada — corte-a com Remover vícios de linguagem",
   "timeline.dragTiming": "{word} — arraste as bordas para ajustar o tempo",
   "timeline.scrollZoom": "Role para aproximar / afastar",
@@ -175,7 +189,7 @@ export const pt: Record<MessageKey, string> = {
   "speaker.button": "Falante",
   "speaker.search": "Buscar ou criar…",
   "speaker.defaultName": "Falante {number}",
-  "speaker.create": "Criar \"{name}\"",
+  "speaker.create": 'Criar "{name}"',
   "export.title": "Exportar",
   "export.type": "Tipo de exportação",
   "export.video": "Vídeo",
@@ -221,7 +235,8 @@ export const pt: Record<MessageKey, string> = {
   "export.downloadFormat": "Baixar .{format}",
   "export.exportFormat": "Exportar {format}",
   "export.timeline": "Linha do tempo",
-  "export.timelineTitle": "Exportar uma sequência NLE/DAW (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "Exportar uma sequência NLE/DAW (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "Formato",
   "export.frameRate": "Taxa de quadros",
   "export.timelineHelp":
@@ -231,8 +246,7 @@ export const pt: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "XML do Adobe Premiere Pro (xmeml).",
   "export.timelineHelpResolve": "XML do DaVinci Resolve (xmeml).",
   "export.timelineHelpReaper": "Projeto do Reaper (.rpp).",
-  "export.timelineHelpSamplitude":
-    "EDL do Samplitude (.edl) — também abre diretamente no Reaper.",
+  "export.timelineHelpSamplitude": "EDL do Samplitude (.edl) — também abre diretamente no Reaper.",
   "export.timelineHelpBlender":
     "Projeto de edição de vídeo do Blender (.blend, Blender 5.2+) — salve-o na mesma pasta que a mídia original.",
   "export.aafOverCap":
@@ -272,17 +286,22 @@ export const pt: Record<MessageKey, string> = {
   "progress.speakers": "Identificando falantes…",
   "error.selectModel": "Selecione um modelo de voz para transcrever.",
   "error.workerCrashed": "O worker de transcrição falhou.",
-  "error.mediaEngineNetwork": "Não foi possível carregar o motor de mídia — a conexão caiu. Verifique sua internet e tente de novo.",
-  "error.mediaEngineStalled": "O motor de mídia parou de responder e foi reiniciado. Feche outros apps e abas para liberar memória e tente de novo.",
-  "error.mediaEngineNotReady": "O motor de mídia ainda não está pronto — recarregue a página e tente de novo.",
-  "error.simdUnsupported": "Este processador não suporta WebAssembly SIMD, de que o motor de mídia precisa. Em um PC com Windows no Arm, atualize para a versão mais recente do HotScript — os instaladores atuais incluem uma versão Arm64 nativa que não roda emulada.",
+  "error.mediaEngineNetwork":
+    "Não foi possível carregar o motor de mídia — a conexão caiu. Verifique sua internet e tente de novo.",
+  "error.mediaEngineStalled":
+    "O motor de mídia parou de responder e foi reiniciado. Feche outros apps e abas para liberar memória e tente de novo.",
+  "error.mediaEngineNotReady":
+    "O motor de mídia ainda não está pronto — recarregue a página e tente de novo.",
+  "error.simdUnsupported":
+    "Este processador não suporta WebAssembly SIMD, de que o motor de mídia precisa. Em um PC com Windows no Arm, atualize para a versão mais recente do HotScript — os instaladores atuais incluem uma versão Arm64 nativa que não roda emulada.",
   "error.processFile": "Não foi possível processar este arquivo.",
   "error.extractAudio": "Não foi possível extrair áudio deste arquivo.",
   "error.nothingToExport": "Tudo foi excluído — não há nada para exportar.",
   "error.videoExport": "A exportação falhou ao renderizar o vídeo.",
   "error.audioExport": "A exportação falhou ao renderizar o áudio.",
   "error.exportSave": "Não foi possível salvar o arquivo exportado.",
-  "error.diskFull": "Não há espaço livre em disco suficiente para concluir. Libere espaço e tente novamente.",
+  "error.diskFull":
+    "Não há espaço livre em disco suficiente para concluir. Libere espaço e tente novamente.",
   "error.export": "Erro ao exportar.",
   "error.timelineExport": "Erro ao exportar a linha do tempo.",
   "error.timelineEmpty": "Não há nada para colocar na linha do tempo.",
@@ -299,6 +318,7 @@ export const pt: Record<MessageKey, string> = {
   "error.clearRecent": "Não foi possível limpar os projetos recentes.",
   "error.modelDownload":
     "Não foi possível terminar de baixar o modelo de voz — a conexão caiu. Verifique sua internet e tente de novo; as partes já baixadas são preservadas.",
-  "error.gpuReset": "A transcrição foi interrompida quando a GPU reiniciou (muitas vezes após bloquear a tela). Tente de novo.",
+  "error.gpuReset":
+    "A transcrição foi interrompida quando a GPU reiniciou (muitas vezes após bloquear a tela). Tente de novo.",
   "confirm.clearRecent": "Remover todos os projetos recentes? As edições salvas serão excluídas.",
 };

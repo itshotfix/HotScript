@@ -47,10 +47,7 @@ function quantise(v: number): number {
  * i.e. lossless in time, only quantised in amplitude — whenever the audio is
  * short enough for that to fit under {@link MAX_BUCKETS}.
  */
-export function buildWaveformPeaks(
-  audio: Float32Array,
-  maxBuckets = MAX_BUCKETS
-): WaveformPeaks {
+export function buildWaveformPeaks(audio: Float32Array, maxBuckets = MAX_BUCKETS): WaveformPeaks {
   const sampleCount = audio.length;
   const bucketSize = Math.max(1, Math.ceil(sampleCount / Math.max(1, maxBuckets)));
   const buckets = Math.ceil(sampleCount / bucketSize);
@@ -80,11 +77,7 @@ export function buildWaveformPeaks(
  * Buckets are inclusive at both ends, so a span never reads as silent just
  * because it fell between two of them.
  */
-export function peakBetween(
-  peaks: WaveformPeaks,
-  startSample: number,
-  endSample: number
-): number {
+export function peakBetween(peaks: WaveformPeaks, startSample: number, endSample: number): number {
   const { bucketSize, min, max } = peaks;
   const buckets = min.length;
   if (buckets === 0) return 0;

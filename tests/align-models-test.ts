@@ -1,8 +1,4 @@
-import {
-  ALIGN_MODELS,
-  alignModelFor,
-  uniqueAlignModelIds,
-} from "../lib/alignModels";
+import { ALIGN_MODELS, alignModelFor, uniqueAlignModelIds } from "../lib/alignModels";
 
 function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);

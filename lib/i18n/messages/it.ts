@@ -69,26 +69,32 @@ export const it: Record<MessageKey, string> = {
   "regen.placeholder": "Scrivi la nuova frase",
   "regen.generate": "Genera",
   "regen.generating": "Generazione con la voce di questa persona…",
-  "regen.firstRun": "La prima frase carica il modello vocale su questo computer e può richiedere qualche minuto.",
+  "regen.firstRun":
+    "La prima frase carica il modello vocale su questo computer e può richiedere qualche minuto.",
   "regen.fitOk": "Entra in questo spazio",
   "regen.fitRushed": "Un po’ lunga: verrà riprodotta {ratio}× più veloce",
   "regen.fitTooLong": "Troppo lunga per questo spazio. Accorcia la frase o seleziona più parole.",
   "regen.restore": "Ripristina originale",
   "regen.consent": "Usalo solo sulle tue registrazioni o con il consenso di chi parla.",
-  "regen.notInstalled": "Il motore vocale non è installato. Esegui {command} nella cartella di HotScript e riprova.",
+  "regen.notInstalled":
+    "Il motore vocale non è installato. Esegui {command} nella cartella di HotScript e riprova.",
   "regen.install": "Installa motore vocale",
-  "regen.installing": "Installazione del motore vocale. Scarica circa 4 GB e può richiedere da 10 a 30 minuti. Puoi continuare a modificare.",
-  "regen.installNote": "L’installazione scarica circa 4 GB una sola volta e richiede uv o Python 3.11 su questo computer.",
+  "regen.installing":
+    "Installazione del motore vocale. Scarica circa 4 GB e può richiedere da 10 a 30 minuti. Puoi continuare a modificare.",
+  "regen.installNote":
+    "L’installazione scarica circa 4 GB una sola volta e richiede uv o Python 3.11 su questo computer.",
   "regen.installFailed": "Installazione non riuscita:",
   "regen.problemDeleted": "Seleziona solo parole non tagliate.",
   "regen.problemSpeakers": "Seleziona parole di una sola persona.",
   "regen.problemCut": "La selezione non può attraversare un taglio.",
   "regen.problemTooLong": "Seleziona al massimo 20 secondi alla volta.",
-  "regen.problemReference": "Servono almeno 4 secondi di parlato pulito di questa persona per copiarne la voce.",
+  "regen.problemReference":
+    "Servono almeno 4 secondi di parlato pulito di questa persona per copiarne la voce.",
   "regen.changed": "La trascrizione è cambiata durante la generazione. Riprova.",
   "regen.failed": "Impossibile generare questa frase.",
   "settings.followInstagram": "Segui su Instagram",
-  "duplicates.betaNote": "Riprese duplicate è in beta. I risultati possono variare in base alla lingua: controlla ogni taglio prima di esportare.",
+  "duplicates.betaNote":
+    "Riprese duplicate è in beta. I risultati possono variare in base alla lingua: controlla ogni taglio prima di esportare.",
   "upload.heroText":
     "Trascrivi sul tuo dispositivo, elimina intercalari, silenzi e ripetizioni, poi esporta il montaggio finale.",
   "editor.chooseTranscript": "Scegli prima un file di trascrizione dal menu di origine.",
@@ -125,12 +131,12 @@ export const it: Record<MessageKey, string> = {
   "transcript.textRedo": "Ripeti",
   "tools.bulk": "Pulizie di massa della trascrizione",
   "tools.removeFillers": "Rimuovi parole di riempimento",
-  "tools.removeFillersTitle":
-    'Taglia le parole di riempimento ("ehm", "uhm", "...", …) dal video',
+  "tools.removeFillersTitle": 'Taglia le parole di riempimento ("ehm", "uhm", "...", …) dal video',
   "tools.restoreFillers": "Ripristina parole di riempimento",
   "tools.restoreFillersTitle": "Riporta indietro ogni parola di riempimento tagliata",
   "tools.reviewFillers": "Rivedi possibili intercalari",
-  "tools.reviewFillersTitle": "Controlla espressioni contestuali e parlato non trascritto prima di tagliare",
+  "tools.reviewFillersTitle":
+    "Controlla espressioni contestuali e parlato non trascritto prima di tagliare",
   "tools.removeSilences": "Rimuovi i silenzi",
   "tools.removeSilencesTitle": "Taglia pause e silenzi (≥{seconds}s) dal video",
   "tools.restoreSilences": "Ripristina i silenzi",
@@ -147,7 +153,8 @@ export const it: Record<MessageKey, string> = {
   "timeline.speedCustom": "Velocità personalizzata",
   "timeline.speedApplyAll": "Applica a tutte le clip",
   "timeline.maintainPitch": "Mantieni l’intonazione",
-  "export.speedTimelineNote": "La velocità delle clip vale per le esportazioni video, audio e sottotitoli. Le esportazioni della timeline mantengono la velocità originale.",
+  "export.speedTimelineNote":
+    "La velocità delle clip vale per le esportazioni video, audio e sottotitoli. Le esportazioni della timeline mantengono la velocità originale.",
   "timeline.split": "Dividi",
   "timeline.splitTitle": "Dividi la clip al cursore (S)",
   "timeline.splitDisabled": "Sposta il cursore su una regione conservata per dividere",
@@ -191,8 +198,7 @@ export const it: Record<MessageKey, string> = {
   "export.audio": "Audio",
   "export.transcript": "Trascrizione",
   "export.subtitles": "Sottotitoli",
-  "export.videoUnavailable":
-    "L'esportazione video non è disponibile per i progetti solo audio",
+  "export.videoUnavailable": "L'esportazione video non è disponibile per i progetti solo audio",
   "export.noAudio": "Questo file non ha una traccia audio",
   "export.noWordsFirst": "Trascrivi o importa prima una trascrizione",
   "export.format": "Formato",
@@ -215,7 +221,8 @@ export const it: Record<MessageKey, string> = {
     "SRT e VTT usano la timeline montata (con i tagli applicati). JSON conserva l'elenco completo delle parole per reimportare.",
   "export.subtitlesHelpShortCues":
     "SRT e VTT usano la timeline montata (con i tagli applicati), divisi in sottotitoli brevi per frase (≤5s). JSON conserva l'elenco completo delle parole per reimportare.",
-  "export.encodingHelp": "Ricodifica con ffmpeg.wasm — i file più lunghi richiedono un po' di tempo.",
+  "export.encodingHelp":
+    "Ricodifica con ffmpeg.wasm — i file più lunghi richiedono un po' di tempo.",
   "export.reexport": "Esporta di nuovo con le ultime modifiche",
   "export.rendering": "Rendering nel browser…",
   "export.downloadFile": "Scarica {name}",
@@ -227,7 +234,8 @@ export const it: Record<MessageKey, string> = {
   "export.showInExplorer": "Mostra in Esplora file",
   "export.showInFolder": "Mostra nella cartella",
   "export.renderingNative": "Rendering…",
-  "export.encodingHelpNative": "Ricodifica con ffmpeg — i file più lunghi richiedono un po' di tempo.",
+  "export.encodingHelpNative":
+    "Ricodifica con ffmpeg — i file più lunghi richiedono un po' di tempo.",
   "export.downloadFormat": "Scarica .{format}",
   "export.exportFormat": "Esporta {format}",
   "export.timeline": "Timeline",
@@ -317,5 +325,6 @@ export const it: Record<MessageKey, string> = {
     "Non è stato possibile completare il download del modello vocale — la connessione si è interrotta. Controlla la connessione e riprova; le parti già scaricate vengono conservate.",
   "error.gpuReset":
     "La trascrizione è stata interrotta quando la GPU si è reimpostata (spesso dopo aver bloccato lo schermo). Riprova.",
-  "confirm.clearRecent": "Rimuovere tutti i progetti recenti? Le loro modifiche salvate verranno eliminate.",
+  "confirm.clearRecent":
+    "Rimuovere tutti i progetti recenti? Le loro modifiche salvate verranno eliminate.",
 };

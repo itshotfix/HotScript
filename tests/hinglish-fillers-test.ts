@@ -16,10 +16,7 @@ import {
   resetCustomFillersForTest,
   updateCustomFiller,
 } from "../lib/customFillers";
-import {
-  findUncoveredSpeechCandidates,
-  speechFramesFromSegments,
-} from "../lib/disfluencies";
+import { findUncoveredSpeechCandidates, speechFramesFromSegments } from "../lib/disfluencies";
 import { getCutRanges, getKeepRanges, originalToEdited } from "../lib/edits";
 import {
   detectFillerCandidates,
@@ -38,12 +35,7 @@ function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);
 }
 
-function wordsFromList(
-  tokens: string[],
-  startAt = 0.5,
-  step = 0.45,
-  dur = 0.3
-): Word[] {
+function wordsFromList(tokens: string[], startAt = 0.5, step = 0.45, dur = 0.3): Word[] {
   return tokens.map((text, idx) => ({
     id: idx,
     text,
@@ -216,15 +208,40 @@ resetCustomFillersForTest([]);
     `expected quote/ellipsis stripped "उम्म्", got "${normalizeFillerToken("“उम्म्...”")}"`
   );
   const meaningful = [
-    "हम", "हमें", "हमारा", "हूँ", "हूं", "तो", "हाँ", "हां", "अच्छा", "मतलब", "यार",
-    "बस", "वो", "देखो", "सुनो", "वैसे", "ठीक", "यानी", "ना",
-    "to", "is", "in", "on", "so", "well", "like", "actually", "basically", "right", "okay", "ok",
+    "हम",
+    "हमें",
+    "हमारा",
+    "हूँ",
+    "हूं",
+    "तो",
+    "हाँ",
+    "हां",
+    "अच्छा",
+    "मतलब",
+    "यार",
+    "बस",
+    "वो",
+    "देखो",
+    "सुनो",
+    "वैसे",
+    "ठीक",
+    "यानी",
+    "ना",
+    "to",
+    "is",
+    "in",
+    "on",
+    "so",
+    "well",
+    "like",
+    "actually",
+    "basically",
+    "right",
+    "okay",
+    "ok",
   ];
   for (const tok of meaningful) {
-    assert(
-      !isFillerWord(tok),
-      `Test D meaning protection failed: "${tok}" was marked Confirmed`
-    );
+    assert(!isFillerWord(tok), `Test D meaning protection failed: "${tok}" was marked Confirmed`);
   }
   console.log("Test D (Normalization & meaning protection): ok");
 }
@@ -260,9 +277,7 @@ resetCustomFillersForTest([]);
     `Test E expected textual prolongation detected, got ${texts.join(", ")}`
   );
   assert(
-    !det.possibleActive.some((c) =>
-      ["धीरे", "अलग-अलग", "साथ"].includes(c.text)
-    ),
+    !det.possibleActive.some((c) => ["धीरे", "अलग-अलग", "साथ"].includes(c.text)),
     `Test E must protect Hindi lexical reduplications (धीरे धीरे, अलग-अलग, साथ साथ)`
   );
 
@@ -273,9 +288,7 @@ resetCustomFillersForTest([]);
     transcriptLanguage: "hinglish",
   });
   assert(
-    phraseDet.possibleActive.some(
-      (c) => c.source === "repetition" && c.text === "मैंने content"
-    ),
+    phraseDet.possibleActive.some((c) => c.source === "repetition" && c.text === "मैंने content"),
     "Test E expected consecutive 2-word phrase repetition detected"
   );
   console.log("Test E (Repetitions, false starts & reduplication protection): ok");
@@ -318,9 +331,7 @@ resetCustomFillersForTest([]);
   });
   assert(
     afterHinglish.confirmedActive.some((c) => c.text === "basically" && c.learned) &&
-      afterHinglish.confirmedActive.some(
-        (c) => c.text === "you know" && c.wordIds.length === 2
-      ),
+      afterHinglish.confirmedActive.some((c) => c.text === "you know" && c.wordIds.length === 2),
     "Test F: learned single word & custom phrase promote to Confirmed in Hinglish"
   );
   // Overlap rule: promoted entries must NOT also duplicate inside Possible!
@@ -482,11 +493,17 @@ resetCustomFillersForTest([]);
     cuts: cutsAfter,
     speakerLabels: false,
   });
-  assert(!srt.includes("उम्म") && !srt.includes("मतलब") && srt.includes("AI"), "SRT export omits cuts");
+  assert(
+    !srt.includes("उम्म") && !srt.includes("मतलब") && srt.includes("AI"),
+    "SRT export omits cuts"
+  );
 
   // Removing a custom entry later does NOT break existing deleted state on words
   useEditorStore.getState().removeProjectFillerRule(learnedProj.id);
-  assert(useEditorStore.getState().words[4].deleted, "Deleting rule preserves prior project word edits");
+  assert(
+    useEditorStore.getState().words[4].deleted,
+    "Deleting rule preserves prior project word edits"
+  );
 
   useEditorStore.getState().reset();
   console.log("Test G (Confirmed/Possible batch remove/restore, undo/redo, timeline & export): ok");
@@ -663,9 +680,17 @@ resetCustomFillersForTest([]);
     },
   ];
 
-  let cTp = 0, cFp = 0, cFn = 0, cTn = 0;
-  let pTp = 0, pFp = 0, pFn = 0;
-  let vTp = 0, vFp = 0, vFn = 0, vMaxErr = 0;
+  let cTp = 0,
+    cFp = 0,
+    cFn = 0,
+    cTn = 0;
+  let pTp = 0,
+    pFp = 0,
+    pFn = 0;
+  let vTp = 0,
+    vFp = 0,
+    vFn = 0,
+    vMaxErr = 0;
 
   for (const item of corpus) {
     const words =

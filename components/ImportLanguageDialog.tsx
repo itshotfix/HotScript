@@ -24,12 +24,8 @@ interface ImportLanguageDialogProps {
 }
 
 /** Full cards for the long-standing languages; the Beta ones sit as chips below. */
-const MAIN_INDIAN = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.filter(
-  (id) => !TRANSCRIPT_LANGUAGES[id].beta,
-);
-const BETA_INDIAN = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.filter(
-  (id) => TRANSCRIPT_LANGUAGES[id].beta,
-);
+const MAIN_INDIAN = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.filter((id) => !TRANSCRIPT_LANGUAGES[id].beta);
+const BETA_INDIAN = INDIAN_TRANSCRIPT_LANGUAGE_ORDER.filter((id) => TRANSCRIPT_LANGUAGES[id].beta);
 /** Reading order of every option: main cards, Beta chips, international chips. */
 const OPTION_ORDER: TranscriptLanguage[] = [
   ...MAIN_INDIAN,
@@ -72,11 +68,7 @@ export default function ImportLanguageDialog({
       } else if (e.key === "Enter") {
         // Enter on Cancel / Close presses that button, not Start.
         const focused = document.activeElement as HTMLElement | null;
-        if (
-          focused?.tagName === "BUTTON" &&
-          focused.getAttribute("role") !== "radio"
-        )
-          return;
+        if (focused?.tagName === "BUTTON" && focused.getAttribute("role") !== "radio") return;
         e.preventDefault();
         onConfirm(selected);
       } else if (
@@ -93,8 +85,7 @@ export default function ImportLanguageDialog({
         const inGrid = MAIN_INDIAN.includes(selected);
         const vertical = e.key === "ArrowDown" || e.key === "ArrowUp";
         const size = vertical && inGrid ? 2 : 1;
-        const step =
-          e.key === "ArrowRight" || e.key === "ArrowDown" ? size : -size;
+        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? size : -size;
         const next = order[Math.min(order.length - 1, Math.max(0, i + step))];
         setSelected(next);
         optionRefs.current.get(next)?.focus();
@@ -134,9 +125,7 @@ export default function ImportLanguageDialog({
           id={id}
           size="sm"
           className={
-            isSelected
-              ? "bg-white/15 dark:bg-neutral-950/10"
-              : "bg-neutral-100 dark:bg-neutral-800"
+            isSelected ? "bg-white/15 dark:bg-neutral-950/10" : "bg-neutral-100 dark:bg-neutral-800"
           }
         />
         {info.shortLabel}
@@ -178,11 +167,7 @@ export default function ImportLanguageDialog({
           </button>
         </div>
 
-        <div
-          role="radiogroup"
-          aria-label="Spoken language"
-          className="px-6 pt-5"
-        >
+        <div role="radiogroup" aria-label="Spoken language" className="px-6 pt-5">
           <p className="mb-2 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
             {t("language.indian")}
           </p>
@@ -242,24 +227,20 @@ export default function ImportLanguageDialog({
             {t("language.moreIndian")}
             <BetaBadge />
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {BETA_INDIAN.map(renderChip)}
-          </div>
+          <div className="flex flex-wrap gap-1.5">{BETA_INDIAN.map(renderChip)}</div>
 
           <p className="mb-2 mt-4 text-[11px] font-semibold tracking-wide text-neutral-500 dark:text-neutral-400">
             {t("language.international")}
           </p>
           {/* Smaller chips: the international list is the long tail. */}
           <div className="flex flex-wrap gap-1.5">
-            {[...INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER, "auto" as const].map(
-              renderChip,
-            )}
+            {[...INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER, "auto" as const].map(renderChip)}
           </div>
         </div>
 
         <p className="px-6 pt-4 text-xs text-neutral-500 dark:text-neutral-400">
-          Original speech, no translation. Hinglish keeps Hindi in Devanagari
-          and English words in Latin script.
+          Original speech, no translation. Hinglish keeps Hindi in Devanagari and English words in
+          Latin script.
         </p>
 
         {/* Secondary action first, primary last and rightmost (macOS order). */}

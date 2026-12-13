@@ -75,12 +75,7 @@ const MAX_VOICE_STRETCH = 2;
  * trim the voice track, fit it with a pitch-kept speed-up, then pad/trim to
  * the exact length the video piece has, so A/V never drift across segments.
  */
-function audioBranch(
-  r: TimeRange,
-  i: number,
-  maintainPitch: boolean,
-  source = "[0:a]"
-): string {
+function audioBranch(r: TimeRange, i: number, maintainPitch: boolean, source = "[0:a]"): string {
   const s = r.start.toFixed(3);
   const e = r.end.toFixed(3);
   if (!r.voice) {
@@ -138,7 +133,9 @@ function trimSources(
     const from = Math.min(...members.map((i) => ranges[i].start)).toFixed(3);
     const to = Math.max(...members.map((i) => ranges[i].end)).toFixed(3);
     const outs = members.map((i) => `[${stream}g${g}_${i}]`);
-    parts.push(`${input}${trim}=start=${from}:end=${to},${split}=${members.length}${outs.join("")}`);
+    parts.push(
+      `${input}${trim}=start=${from}:end=${to},${split}=${members.length}${outs.join("")}`
+    );
     members.forEach((i, k) => source.set(i, outs[k]));
   }
   return { parts, source };
@@ -260,10 +257,7 @@ export function scaleFilter(resolution: VideoExportResolution): string | null {
  * nothing, and rendering 4K is 4× the pixels — about 3.7× slower in practice.
  * Unknown dimensions (0×0) default to 1080p, which never upscales anyway.
  */
-export function defaultExportResolution(
-  width: number,
-  height: number
-): VideoExportResolution {
+export function defaultExportResolution(width: number, height: number): VideoExportResolution {
   const shortSide = Math.min(width, height);
   return shortSide > 0 && shortSide <= SHORT_SIDE["1080"] ? "original" : "1080";
 }
@@ -276,21 +270,32 @@ export function defaultExportResolution(
  */
 export function buildVideoExport(
   keepRanges: TimeRange[],
-  { withAudio = true, format = "mp4", resolution = "original", maintainPitch = true }: VideoExportOptions = {},
+  {
+    withAudio = true,
+    format = "mp4",
+    resolution = "original",
+    maintainPitch = true,
+  }: VideoExportOptions = {},
   { x264Preset = "ultrafast", h264Encoder = "libx264" }: EncoderTuning = {}
 ): ExportPlan {
   const scale = scaleFilter(resolution);
   const all = keepRanges.map((_, i) => i);
   const video = trimSources(keepRanges, all, "v");
   const audio = withAudio
-    ? trimSources(keepRanges, all.filter((i) => !keepRanges[i].voice), "a")
+    ? trimSources(
+        keepRanges,
+        all.filter((i) => !keepRanges[i].voice),
+        "a"
+      )
     : { parts: [], source: new Map<number, string>() };
   const parts: string[] = [...video.parts, ...audio.parts];
   const labels: string[] = [];
   keepRanges.forEach((r, i) => {
     const s = r.start.toFixed(3);
     const e = r.end.toFixed(3);
-    parts.push(`${video.source.get(i)}trim=start=${s}:end=${e},setpts=PTS-STARTPTS${videoSpeedSuffix(r)}[v${i}]`);
+    parts.push(
+      `${video.source.get(i)}trim=start=${s}:end=${e},setpts=PTS-STARTPTS${videoSpeedSuffix(r)}[v${i}]`
+    );
     labels.push(`[v${i}]`);
     if (withAudio) {
       parts.push(audioBranch(r, i, maintainPitch, audio.source.get(i)));
@@ -313,21 +318,29 @@ export function buildVideoExport(
   const codecArgs =
     format === "webm"
       ? [
-          "-c:v", "libvpx-vp9",
-          "-crf", "35",
-          "-b:v", "0",
-          "-row-mt", "1",
-          "-cpu-used", "8",
-          "-pix_fmt", "yuv420p",
+          "-c:v",
+          "libvpx-vp9",
+          "-crf",
+          "35",
+          "-b:v",
+          "0",
+          "-row-mt",
+          "1",
+          "-cpu-used",
+          "8",
+          "-pix_fmt",
+          "yuv420p",
           ...(withAudio ? ["-c:a", "libopus", "-b:a", "128k"] : []),
         ]
       : [
           ...(h264Encoder === "h264_videotoolbox"
             ? ["-c:v", "h264_videotoolbox", "-q:v", String(VIDEOTOOLBOX_QUALITY)]
             : ["-c:v", "libx264", "-preset", x264Preset, "-crf", "22"]),
-          "-pix_fmt", "yuv420p",
+          "-pix_fmt",
+          "yuv420p",
           ...(withAudio ? ["-c:a", "aac", "-b:a", "192k"] : []),
-          "-movflags", "+faststart",
+          "-movflags",
+          "+faststart",
         ];
 
   return {
@@ -358,9 +371,7 @@ export function buildAudioExport(
     parts.push(audioBranch(r, i, maintainPitch, audio.source.get(i)));
     labels.push(`[a${i}]`);
   });
-  const filter =
-    parts.join(";") +
-    `;${labels.join("")}concat=n=${keepRanges.length}:v=0:a=1[outa]`;
+  const filter = parts.join(";") + `;${labels.join("")}concat=n=${keepRanges.length}:v=0:a=1[outa]`;
 
   const codecArgs =
     format === "mp3"
@@ -374,8 +385,7 @@ export function buildAudioExport(
     streamArgs: ["-map", "[outa]"],
     codecArgs,
     ext: format,
-    mime:
-      format === "mp3" ? "audio/mpeg" : format === "wav" ? "audio/wav" : "audio/mp4",
+    mime: format === "mp3" ? "audio/mpeg" : format === "wav" ? "audio/wav" : "audio/mp4",
   };
 }
 
@@ -391,11 +401,21 @@ export function extractAudioArgs(input: string, out: string): string[] {
  */
 export function extractClipArgs(input: string, out: string, start: number, end: number): string[] {
   return [
-    "-ss", Math.max(0, start).toFixed(3),
-    "-t", Math.max(0.05, end - start).toFixed(3),
-    "-i", input,
-    "-vn", "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le",
-    "-y", out,
+    "-ss",
+    Math.max(0, start).toFixed(3),
+    "-t",
+    Math.max(0.05, end - start).toFixed(3),
+    "-i",
+    input,
+    "-vn",
+    "-ac",
+    "1",
+    "-ar",
+    "24000",
+    "-c:a",
+    "pcm_s16le",
+    "-y",
+    out,
   ];
 }
 
@@ -424,7 +444,8 @@ function parseVoiceTrack(value: unknown): Uint8Array | null | undefined {
   if (value === undefined || value === null) return undefined;
   if (!(value instanceof Uint8Array)) return null;
   if (value.byteLength < 44 || value.byteLength > MAX_VOICE_TRACK_BYTES) return null;
-  const tag = (o: number) => String.fromCharCode(value[o], value[o + 1], value[o + 2], value[o + 3]);
+  const tag = (o: number) =>
+    String.fromCharCode(value[o], value[o + 1], value[o + 2], value[o + 3]);
   if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
   return value;
 }
@@ -446,10 +467,13 @@ function isFiniteNonNegative(value: unknown): value is number {
  */
 export function parseExportRequest(value: unknown): ExportRequest | null {
   if (!value || typeof value !== "object") return null;
-  const { kind, keepRanges, editedDuration, options, voiceTrack: rawVoice } = value as Record<
-    string,
-    unknown
-  >;
+  const {
+    kind,
+    keepRanges,
+    editedDuration,
+    options,
+    voiceTrack: rawVoice,
+  } = value as Record<string, unknown>;
   const voiceTrack = parseVoiceTrack(rawVoice);
   if (voiceTrack === null) return null;
   if (kind !== "video" && kind !== "audio") return null;
@@ -465,7 +489,10 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
     if (end <= start || start < previousEnd) return null;
     if (
       speed !== undefined &&
-      (typeof speed !== "number" || !Number.isFinite(speed) || speed < MIN_SPEED || speed > MAX_SPEED)
+      (typeof speed !== "number" ||
+        !Number.isFinite(speed) ||
+        speed < MIN_SPEED ||
+        speed > MAX_SPEED)
     ) {
       return null;
     }
@@ -474,7 +501,12 @@ export function parseExportRequest(value: unknown): ExportRequest | null {
       if (!voice || typeof voice !== "object") return null;
       const { offset, stretch } = voice as Record<string, unknown>;
       if (!isFiniteNonNegative(offset)) return null;
-      if (typeof stretch !== "number" || !Number.isFinite(stretch) || stretch < 1 || stretch > MAX_VOICE_STRETCH) {
+      if (
+        typeof stretch !== "number" ||
+        !Number.isFinite(stretch) ||
+        stretch < 1 ||
+        stretch > MAX_VOICE_STRETCH
+      ) {
         return null;
       }
       parsedVoice = { offset, stretch };

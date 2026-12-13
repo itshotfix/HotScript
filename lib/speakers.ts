@@ -25,19 +25,13 @@ export function defaultSpeakerName(id: number): string {
   return id >= 0 ? `Speaker ${id + 1}` : "Speaker";
 }
 
-export function speakerLabel(
-  speakers: SpeakerInfo[],
-  id: number
-): string {
+export function speakerLabel(speakers: SpeakerInfo[], id: number): string {
   if (id < 0) return "Speaker";
   return speakers.find((s) => s.id === id)?.name ?? defaultSpeakerName(id);
 }
 
 /** Build / refresh the speaker list from word ids, preserving known names. */
-export function speakersFromWords(
-  words: Word[],
-  existing: SpeakerInfo[] = []
-): SpeakerInfo[] {
+export function speakersFromWords(words: Word[], existing: SpeakerInfo[] = []): SpeakerInfo[] {
   const byId = new Map(existing.map((s) => [s.id, s]));
   const ids = new Set<number>();
   for (const w of words) {
@@ -68,11 +62,7 @@ export function addSpeaker(
   return { speakers: [...speakers, entry], id };
 }
 
-export function renameSpeaker(
-  speakers: SpeakerInfo[],
-  id: number,
-  name: string
-): SpeakerInfo[] {
+export function renameSpeaker(speakers: SpeakerInfo[], id: number, name: string): SpeakerInfo[] {
   const trimmed = name.trim();
   if (!trimmed) return speakers;
   const has = speakers.some((s) => s.id === id);
@@ -83,20 +73,13 @@ export function renameSpeaker(
 }
 
 /** Find a speaker by case-insensitive name, or null. */
-export function findSpeakerByName(
-  speakers: SpeakerInfo[],
-  name: string
-): SpeakerInfo | null {
+export function findSpeakerByName(speakers: SpeakerInfo[], name: string): SpeakerInfo | null {
   const key = name.trim().toLowerCase();
   if (!key) return null;
   return speakers.find((s) => s.name.trim().toLowerCase() === key) ?? null;
 }
 
-export function reassignWords(
-  words: Word[],
-  ids: Iterable<number>,
-  toSpeaker: number
-): Word[] {
+export function reassignWords(words: Word[], ids: Iterable<number>, toSpeaker: number): Word[] {
   const idSet = ids instanceof Set ? ids : new Set(ids);
   if (idSet.size === 0) return words;
   let changed = false;
@@ -122,9 +105,7 @@ export function replaceSpeaker(
   if (!speakers.some((s) => s.id === toId)) return null;
   if (!speakers.some((s) => s.id === fromId)) return null;
   return {
-    words: words.map((w) =>
-      w.speaker === fromId ? { ...w, speaker: toId } : w
-    ),
+    words: words.map((w) => (w.speaker === fromId ? { ...w, speaker: toId } : w)),
     speakers: speakers.filter((s) => s.id !== fromId),
   };
 }

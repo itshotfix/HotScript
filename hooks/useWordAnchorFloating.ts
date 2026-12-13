@@ -1,20 +1,10 @@
 "use client";
 
-import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  useFloating,
-  type Placement,
-} from "@floating-ui/react";
+import { autoUpdate, flip, offset, shift, useFloating, type Placement } from "@floating-ui/react";
 import { useLayoutEffect, type RefObject } from "react";
 
 /** Union the viewport boxes of the given word spans inside `container`. */
-export function unionWordRects(
-  container: HTMLElement,
-  wordIds: number[]
-): DOMRect {
+export function unionWordRects(container: HTMLElement, wordIds: number[]): DOMRect {
   let top = Infinity;
   let left = Infinity;
   let bottom = -Infinity;
@@ -64,11 +54,7 @@ export function useWordAnchorFloating({
     // by a transformed ancestor.
     transform: false,
     whileElementsMounted: autoUpdate,
-    middleware: [
-      offset(offsetMain),
-      flip({ padding }),
-      shift({ padding }),
-    ],
+    middleware: [offset(offsetMain), flip({ padding }), shift({ padding })],
   });
 
   const { setFloating, setPositionReference } = refs;

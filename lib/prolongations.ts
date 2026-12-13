@@ -36,10 +36,7 @@ const LATIN_PROLONGATION_RE = /([aeiouy])\1{2,}/iu;
 export function isTextualProlongation(rawText: string): boolean {
   const norm = normalizeFillerToken(rawText);
   if (!norm || PROTECTED_HINDI_WORDS.has(norm)) return false;
-  return (
-    DEVANAGARI_PROLONGATION_RE.test(norm) ||
-    LATIN_PROLONGATION_RE.test(norm)
-  );
+  return DEVANAGARI_PROLONGATION_RE.test(norm) || LATIN_PROLONGATION_RE.test(norm);
 }
 
 /**
@@ -53,10 +50,7 @@ function visualUnitCount(text: string): number {
   for (const ch of norm) {
     // Skip Devanagari dependent vowel signs, virama, anusvara, candrabindu, nukta
     const code = ch.codePointAt(0) ?? 0;
-    if (
-      (code >= 0x093c && code <= 0x094d) ||
-      (code >= 0x0901 && code <= 0x0903)
-    ) {
+    if ((code >= 0x093c && code <= 0x094d) || (code >= 0x0901 && code <= 0x0903)) {
       continue;
     }
     units++;

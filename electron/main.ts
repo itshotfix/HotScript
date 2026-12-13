@@ -17,17 +17,8 @@ import { initAutoUpdater } from "./updater";
 import { registerMediaIpc } from "./media";
 import { registerTranscriptionIpc } from "./transcription";
 import { registerVoiceIpc, shutdownVoiceEngine } from "./voice";
-import {
-  buildAppMenu,
-  setRecentProjects,
-  type MenuCommand,
-  type RecentProject,
-} from "./menu";
-import {
-  isDesktopLocale,
-  resolveDesktopLocale,
-  setDesktopLocale,
-} from "./locale";
+import { buildAppMenu, setRecentProjects, type MenuCommand, type RecentProject } from "./menu";
+import { isDesktopLocale, resolveDesktopLocale, setDesktopLocale } from "./locale";
 
 const isDev = !app.isPackaged;
 
@@ -354,8 +345,7 @@ function createWindow(): BrowserWindow {
   win.on("leave-full-screen", emitFullScreen);
 
   // Open external http(s) links in the OS browser; keep app:// / localhost in-app.
-  const isExternalLink = (url: string) =>
-    url.startsWith("http:") || url.startsWith("https:");
+  const isExternalLink = (url: string) => url.startsWith("http:") || url.startsWith("https:");
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (isExternalLink(url)) {
       void shell.openExternal(url);

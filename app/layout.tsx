@@ -91,9 +91,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: localeBootScript }}
         />
       </head>
-      <body className="min-h-full">
-        {children}
-      </body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

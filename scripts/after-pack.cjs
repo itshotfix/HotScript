@@ -33,7 +33,9 @@ module.exports = async function afterPack(context) {
   // Python install (scripts/fetch-uv.mjs). Missing = users need Python again.
   const uv = join(resources, "uv", electronPlatformName === "win32" ? "uv.exe" : "uv");
   if (!existsSync(uv)) {
-    throw new Error(`[after-pack] uv missing at ${uv} — run \`npm run fetch:uv\` before electron-builder`);
+    throw new Error(
+      `[after-pack] uv missing at ${uv} — run \`npm run fetch:uv\` before electron-builder`
+    );
   }
   if (electronPlatformName !== "win32") chmodSync(uv, 0o755);
   console.log(`[after-pack] bundled ${uv}`);

@@ -51,7 +51,7 @@ export interface SourceHint {
 const PCM_CHUNK_BYTES = 32 * 1024 * 1024;
 
 function bridge(): RescriptDesktopMedia | null {
-  return typeof window === "undefined" ? null : window.rescriptDesktop?.media ?? null;
+  return typeof window === "undefined" ? null : (window.rescriptDesktop?.media ?? null);
 }
 
 let availability: Promise<boolean> | null = null;
@@ -95,12 +95,10 @@ function requireBridge(): RescriptDesktopMedia {
 }
 
 /** Turn a failed result into the right error; `unavailable` → fall back. */
-function fail(
-  res: Extract<NativeMediaResult, { ok: false }>,
-  message: string
-): never {
+function fail(res: Extract<NativeMediaResult, { ok: false }>, message: string): never {
   if (res.code === "unavailable") throw new NativeUnavailableError(res.detail ?? "unavailable");
-  if (res.code === "no-space") throw new NativeMediaError(en["error.diskFull"], res.code, res.detail);
+  if (res.code === "no-space")
+    throw new NativeMediaError(en["error.diskFull"], res.code, res.detail);
   throw new NativeMediaError(message, res.code, res.detail);
 }
 

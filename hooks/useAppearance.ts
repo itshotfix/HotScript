@@ -1,12 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import {
-  applyAppearance,
-  loadAppearance,
-  saveAppearance,
-  type Appearance,
-} from "@/lib/theme";
+import { applyAppearance, loadAppearance, saveAppearance, type Appearance } from "@/lib/theme";
 
 /**
  * Appearance preference (default light). Applies the `dark` class on <html>

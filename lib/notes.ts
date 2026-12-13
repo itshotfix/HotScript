@@ -127,10 +127,7 @@ export function addGlobalNote(input: {
   return note;
 }
 
-export function updateGlobalNote(
-  id: string,
-  patch: { content: string }
-): ScriptNote | null {
+export function updateGlobalNote(id: string, patch: { content: string }): ScriptNote | null {
   const trimmed = patch.content.trim();
   if (!trimmed) return null;
   const existing = loadGlobalNotes();

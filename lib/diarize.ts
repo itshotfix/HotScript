@@ -155,9 +155,7 @@ function intervalsFor(
  * window, so every instant is described exactly once, by whichever window has
  * more context around it.
  */
-export function stitchDiarizationWindows(
-  windows: DiarizationWindow[]
-): DiarizationSegment[] {
+export function stitchDiarizationWindows(windows: DiarizationWindow[]): DiarizationSegment[] {
   const emitted: DiarizationSegment[] = [];
   let nextGlobalId = 1;
   let prevWindowEnd = -Infinity;
@@ -250,9 +248,7 @@ function mergeAdjacent(segments: DiarizationSegment[]): DiarizationSegment[] {
       const thisLen = s.end - s.start;
       const total = prevLen + thisLen;
       prev.confidence =
-        total > 0
-          ? (prev.confidence * prevLen + s.confidence * thisLen) / total
-          : prev.confidence;
+        total > 0 ? (prev.confidence * prevLen + s.confidence * thisLen) / total : prev.confidence;
       prev.end = Math.max(prev.end, s.end);
     } else {
       out.push({ ...s });

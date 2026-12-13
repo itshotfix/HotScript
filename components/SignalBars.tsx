@@ -23,11 +23,7 @@ const BASELINE = 19;
 const STROKE = 2.5;
 const INACTIVE_OPACITY = 0.25;
 
-function SignalBars({
-  level,
-  size = 24,
-  className,
-}: SignalBarsProps & { level: 1 | 2 | 3 }) {
+function SignalBars({ level, size = 24, className }: SignalBarsProps & { level: 1 | 2 | 3 }) {
   return (
     <svg
       width={size}

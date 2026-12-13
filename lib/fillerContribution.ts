@@ -100,9 +100,10 @@ export function resolveFillerRelayUrl(): string | null {
  * queue even when the person filing it cannot set labels. Items that would push
  * the URL past MAX_ISSUE_URL_LENGTH are left out; `count` says how many fit.
  */
-export function buildFillerContributionIssueUrl(
-  items: readonly FillerContributionItem[]
-): { url: string; count: number } {
+export function buildFillerContributionIssueUrl(items: readonly FillerContributionItem[]): {
+  url: string;
+  count: number;
+} {
   const build = (subset: readonly FillerContributionItem[]) => {
     const langs = Array.from(new Set(subset.map((i) => i.language))).join(", ");
     const lines = subset

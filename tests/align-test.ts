@@ -71,19 +71,18 @@ function word(id: number, start: number, end: number): Word {
     [16.4, 20],
   ];
   const frames = framesFor(speech, 22);
-  const truth = speech.flatMap(([a, b]) => {
-    const out: Word[] = [];
-    for (let t = a; t + 0.4 <= b; t += 0.4) out.push(word(out.length, t, t + 0.4));
-    return out;
-  }).map((w, i) => ({ ...w, id: i }));
+  const truth = speech
+    .flatMap(([a, b]) => {
+      const out: Word[] = [];
+      for (let t = a; t + 0.4 <= b; t += 0.4) out.push(word(out.length, t, t + 0.4));
+      return out;
+    })
+    .map((w, i) => ({ ...w, id: i }));
   const LATE = 0.25;
   const late = truth.map((w) => ({ ...w, start: w.start + LATE, end: w.end + LATE }));
 
   const lag = estimateSpeechLag(late, frames);
-  assert(
-    Math.abs(lag - LATE) <= FRAME_S,
-    `expected lag ~${LATE}, got ${lag}`
-  );
+  assert(Math.abs(lag - LATE) <= FRAME_S, `expected lag ~${LATE}, got ${lag}`);
 
   const fixed = alignWordsToSpeech(late, frames, { duration: 22 });
   const errBefore =
@@ -146,11 +145,7 @@ function word(id: number, start: number, end: number): Word {
     end: w.end + lagAt(w.end),
   }));
 
-  const anchors = buildSpeechAnchors(
-    drifted,
-    frames,
-    estimateSpeechLag(drifted, frames)
-  );
+  const anchors = buildSpeechAnchors(drifted, frames, estimateSpeechLag(drifted, frames));
   assert(anchors.length >= 2, `expected multiple anchors, got ${anchors.length}`);
   // The interpolated correction must track the decay, not average it.
   const early = correctionAt(anchors, 0, 2.3);
@@ -199,7 +194,10 @@ function word(id: number, start: number, end: number): Word {
     }
   }
   assert(out[0]!.start < out[1]!.start && out[1]!.start < out[2]!.start, "order preserved");
-  console.log("snapping preserves order: ok", out.map((w) => [w.start, w.end]));
+  console.log(
+    "snapping preserves order: ok",
+    out.map((w) => [w.start, w.end])
+  );
 }
 
 {
@@ -208,9 +206,15 @@ function word(id: number, start: number, end: number): Word {
   const words = [word(0, -0.3, 0.2), word(1, 1.9, 5)];
   const out = snapWordsToSpeech(words, frames, { duration: 2 });
   assert(out[0]!.start >= 0, `start clamped to 0, got ${out[0]!.start}`);
-  assert(out.every((w) => w.end > w.start), "every word keeps positive length");
+  assert(
+    out.every((w) => w.end > w.start),
+    "every word keeps positive length"
+  );
   assert(out[1]!.end <= 2 + 0.02, `end clamped to duration, got ${out[1]!.end}`);
-  console.log("clamping: ok", out.map((w) => [w.start, w.end]));
+  console.log(
+    "clamping: ok",
+    out.map((w) => [w.start, w.end])
+  );
 }
 
 {
@@ -238,10 +242,7 @@ function word(id: number, start: number, end: number): Word {
   for (const LAG of [0.1, 0.25, 0.34]) {
     const late = truth.map((w) => ({ ...w, start: w.start + LAG, end: w.end + LAG }));
     const fromEnv = estimateLagFromEnvelope(late, speechEnvelope(audio, SR));
-    assert(
-      Math.abs(fromEnv - LAG) <= 0.02,
-      `envelope should recover lag ${LAG}, got ${fromEnv}`
-    );
+    assert(Math.abs(fromEnv - LAG) <= 0.02, `envelope should recover lag ${LAG}, got ${fromEnv}`);
     // The VAD-only path is expected to miss this badly — that is why audio is passed.
     const vadOnly = alignWordsToSpeech(late, frames, { duration: TOTAL });
     const withAudio = alignWordsToSpeech(late, frames, {
@@ -280,7 +281,9 @@ function word(id: number, start: number, end: number): Word {
   const SR = VAD_SAMPLE_RATE;
   const TOTAL = 3;
   const audio = new Float32Array(Math.round(TOTAL * SR));
-  const FRIC_START = 1.0, VOWEL_START = 1.22, VOWEL_END = 1.6;
+  const FRIC_START = 1.0,
+    VOWEL_START = 1.22,
+    VOWEL_END = 1.6;
   // /S/: quiet, high frequency only.
   for (let i = Math.round(FRIC_START * SR); i < Math.round(VOWEL_START * SR); i++) {
     audio[i] = (Math.sin(i * 1.9) + Math.sin(i * 2.3)) * 0.03;
@@ -299,7 +302,6 @@ function word(id: number, start: number, end: number): Word {
     Math.abs(refined[0]! - FRIC_START) < 0.05,
     `onset should move back to the fricative at ${FRIC_START}, got ${refined[0]} (VAD said ${edges.onsets[0]})`
   );
-
 
   // Silero often splits a fricative-initial word into two runs (one for the /S/,
   // one for the vowel). Both refine to real onsets, and anchor matching would then
@@ -336,7 +338,13 @@ function word(id: number, start: number, end: number): Word {
   );
 
   // Results stay ordered whatever the input.
-  const twoRuns = framesFor([[0.3, 0.7], [VOWEL_START, VOWEL_END]], TOTAL);
+  const twoRuns = framesFor(
+    [
+      [0.3, 0.7],
+      [VOWEL_START, VOWEL_END],
+    ],
+    TOTAL
+  );
   const twoEdges = speechEdgesFromFrames(twoRuns);
   const bounded = refineOnsets(twoEdges.onsets, env);
   for (let i = 1; i < bounded.length; i++) {
@@ -352,9 +360,9 @@ function word(id: number, start: number, end: number): Word {
   // 0.06 s while "and" took 0.40 s and 0.34 s went to no word at all, with both
   // ends of the region correctly placed. Only re-splitting can fix that.
   const words = [
-    word(0, 20.0, 20.4),   // "and" - over-long
-    word(1, 20.4, 20.46),  // "evening" - collapsed to a sliver
-    word(2, 20.8, 21.2),   // "bell" - correctly placed, must not move
+    word(0, 20.0, 20.4), // "and" - over-long
+    word(1, 20.4, 20.46), // "evening" - collapsed to a sliver
+    word(2, 20.8, 21.2), // "bell" - correctly placed, must not move
   ];
   words[0]!.text = "and";
   words[1]!.text = "evening";
@@ -366,10 +374,7 @@ function word(id: number, start: number, end: number): Word {
   );
   assert(fixed[2]!.start === 20.8, `the next word must not move, got ${fixed[2]!.start}`);
   assert(fixed[0]!.start === 20.0, `the region start must not move, got ${fixed[0]!.start}`);
-  assert(
-    fixed[0]!.end < words[0]!.end,
-    "the over-long neighbour should give time back"
-  );
+  assert(fixed[0]!.end < words[0]!.end, "the over-long neighbour should give time back");
   for (let i = 1; i < fixed.length; i++) {
     assert(fixed[i]!.start >= fixed[i - 1]!.start, `order broken at ${i}`);
     assert(fixed[i]!.end > fixed[i]!.start, `zero-length word at ${i}`);
@@ -414,7 +419,7 @@ function word(id: number, start: number, end: number): Word {
     "ends move with starts, so durations are unchanged"
   );
   assert(
-    Math.abs((led[2]!.start - led[1]!.end) - (words[2]!.start - words[1]!.end)) < 1e-9,
+    Math.abs(led[2]!.start - led[1]!.end - (words[2]!.start - words[1]!.end)) < 1e-9,
     "the gap before 'two' is preserved"
   );
   assert(words[0]!.start === 1.0, "input is not mutated");
@@ -428,10 +433,7 @@ function word(id: number, start: number, end: number): Word {
   assert(atZero[0]!.start === 0, "clamped to 0 rather than going negative");
   assert(atZero[0]!.end > atZero[0]!.start, "clamping keeps the word non-empty");
 
-  assert(
-    applyAlignLead(words, 0, { duration: 10 })[0]!.start === 1.0,
-    "a zero lead is a no-op"
-  );
+  assert(applyAlignLead(words, 0, { duration: 10 })[0]!.start === 1.0, "a zero lead is a no-op");
   assert(applyAlignLead([], ALIGN_LEAD_S).length === 0, "empty input is fine");
   // Deliberately a range, not an equality: the lead is a perceptual setting and
   // gets tuned by ear. Anything past ~150 ms stops reading as "a hair early".

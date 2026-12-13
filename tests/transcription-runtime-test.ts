@@ -31,10 +31,7 @@ import {
   sanitizeDiagnosticText,
   type StageDiagnosticEntry,
 } from "../lib/transcription/diagnostics";
-import {
-  loadTranscriptionConfig,
-  saveTranscriptionConfig,
-} from "../lib/transcription/configStore";
+import { loadTranscriptionConfig, saveTranscriptionConfig } from "../lib/transcription/configStore";
 import {
   buildPlatformSetupGuidance,
   buildRuntimeCandidates,
@@ -59,9 +56,7 @@ function makeMockEnv(
   overrides: Partial<PlatformEnv> & { existingPaths?: string[]; dirMap?: Record<string, string[]> }
 ): PlatformEnv {
   const existing = new Set(
-    (overrides.existingPaths ?? []).map((p) =>
-      platform === "win32" ? p.toLowerCase() : p
-    )
+    (overrides.existingPaths ?? []).map((p) => (platform === "win32" ? p.toLowerCase() : p))
   );
   const dirMap = overrides.dirMap ?? {};
   return {
@@ -78,8 +73,7 @@ function makeMockEnv(
       overrides.cwd ??
       (platform === "win32" ? "D:\\Projects\\HotScripts" : "/workspace/HotScripts"),
     env: overrides.env ?? {},
-    existsSync: (p) =>
-      existing.has(platform === "win32" ? p.toLowerCase() : p),
+    existsSync: (p) => existing.has(platform === "win32" ? p.toLowerCase() : p),
     readDir: (d) => dirMap[d] ?? [],
   };
 }
@@ -112,8 +106,7 @@ function makeMockEnv(
   assert(
     candidates.some(
       (c) =>
-        c.path ===
-        "/Users/alice/Library/Application Support/HotScript/whisperx/.venv/bin/python3"
+        c.path === "/Users/alice/Library/Application Support/HotScript/whisperx/.venv/bin/python3"
     ),
     "macOS checks managed app-data venv python3"
   );
@@ -150,9 +143,7 @@ function makeMockEnv(
   );
   const candidates = buildRuntimeCandidates(linuxEnv);
   assert(
-    candidates.some(
-      (c) => c.path === "/home/alice/.xdg-data/hotscript/whisperx/.venv/bin/python3"
-    ),
+    candidates.some((c) => c.path === "/home/alice/.xdg-data/hotscript/whisperx/.venv/bin/python3"),
     "Linux checks XDG_DATA_HOME managed venv"
   );
   assert(
@@ -201,8 +192,7 @@ function makeMockEnv(
 
 // 4. Runtime resolver priority & engine fallback (macOS Apple Silicon)
 {
-  const macVenvPy =
-    "/Users/alice/Library/Application Support/HotScript/whisperx/.venv/bin/python3";
+  const macVenvPy = "/Users/alice/Library/Application Support/HotScript/whisperx/.venv/bin/python3";
   const brewWhisperCli = "/opt/homebrew/bin/whisper-cli";
   const ggmlModel = "/Users/alice/.cache/whisper/ggml-large-v3.bin";
 
@@ -402,8 +392,7 @@ function makeMockEnv(
 
 // 7. PyAV compatibility detection & auto-repair eligibility
 {
-  const macVenvPy =
-    "/Users/alice/Library/Application Support/HotScript/whisperx/.venv/bin/python3";
+  const macVenvPy = "/Users/alice/Library/Application Support/HotScript/whisperx/.venv/bin/python3";
   const macEnv = makeMockEnv("darwin", {
     existingPaths: [macVenvPy],
   });
@@ -511,10 +500,7 @@ function makeMockEnv(
     formatTranscriptionPercent(0.999, false) === 99,
     "busy percentage never displays 100% prematurely"
   );
-  assert(
-    formatTranscriptionPercent(0.95, true) === 100,
-    "completed percentage displays 100%"
-  );
+  assert(formatTranscriptionPercent(0.95, true) === 100, "completed percentage displays 100%");
   let cur = 0.15;
   for (let i = 0; i < 40; i++) {
     const next = nextInterpolatedProgress(cur, 0.99);
@@ -626,9 +612,9 @@ function makeMockEnv(
       "/Applications/HotScript.app/Contents/Resources/transcription",
     "packaged app resolves scripts from resources/transcription, not cwd"
   );
-  const pkg = JSON.parse(
-    readFileSync(path.join(process.cwd(), "package.json"), "utf8")
-  ) as { build: { extraResources: { from: string; to: string; filter?: string[] }[] } };
+  const pkg = JSON.parse(readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as {
+    build: { extraResources: { from: string; to: string; filter?: string[] }[] };
+  };
   const shipped = pkg.build.extraResources.find((r) => r.to === "transcription");
   assert(
     shipped?.from === "scripts" &&
@@ -656,11 +642,23 @@ function makeMockEnv(
 // Live preview: the runner's progress lines carry finished segments.
 {
   const line = (obj: unknown) => `HOTSCRIPT_PROGRESS:${JSON.stringify(obj)}`;
-  assert(parseRunnerProgressLine("some python warning", "hinglish") === null, "non-progress lines are ignored");
-  assert(parseRunnerProgressLine("HOTSCRIPT_PROGRESS:{oops", "hinglish") === null, "malformed lines are ignored");
+  assert(
+    parseRunnerProgressLine("some python warning", "hinglish") === null,
+    "non-progress lines are ignored"
+  );
+  assert(
+    parseRunnerProgressLine("HOTSCRIPT_PROGRESS:{oops", "hinglish") === null,
+    "malformed lines are ignored"
+  );
 
-  const plain = parseRunnerProgressLine(line({ stage: "transcribe", message: "x", value: 0.5 }), "hinglish");
-  assert(plain && plain.value === 0.5 && !plain.previewWords && !plain.previewReset, "plain progress has no preview");
+  const plain = parseRunnerProgressLine(
+    line({ stage: "transcribe", message: "x", value: 0.5 }),
+    "hinglish"
+  );
+  assert(
+    plain && plain.value === 0.5 && !plain.previewWords && !plain.previewReset,
+    "plain progress has no preview"
+  );
 
   const seg = parseRunnerProgressLine(
     line({
@@ -681,14 +679,25 @@ function makeMockEnv(
   );
   assert(seg?.previewWords?.length === 2, "a segment becomes two preview words");
   assert(
-    seg.previewWords[0].text === "नमस्ते" && seg.previewWords[1].start === 1.6 && seg.previewWords[1].end === 2.5,
+    seg.previewWords[0].text === "नमस्ते" &&
+      seg.previewWords[1].start === 1.6 &&
+      seg.previewWords[1].end === 2.5,
     "preview words keep text and timings"
   );
   const final = buildWordsFromWhisperX(
-    { segments: [{ start: 1, end: 2.5, text: "नमस्ते दोस्तों", words: [
-      { word: "नमस्ते", start: 1, end: 1.6 },
-      { word: "दोस्तों", start: 1.6, end: 2.5 },
-    ] }] },
+    {
+      segments: [
+        {
+          start: 1,
+          end: 2.5,
+          text: "नमस्ते दोस्तों",
+          words: [
+            { word: "नमस्ते", start: 1, end: 1.6 },
+            { word: "दोस्तों", start: 1.6, end: 2.5 },
+          ],
+        },
+      ],
+    },
     "hinglish"
   ).words;
   assert(
@@ -696,15 +705,25 @@ function makeMockEnv(
     "preview text matches the final conversion of the same segment"
   );
 
-  const bad = parseRunnerProgressLine(line({ stage: "transcribe", message: "x", segment: { words: "nope" } }), "hinglish");
+  const bad = parseRunnerProgressLine(
+    line({ stage: "transcribe", message: "x", segment: { words: "nope" } }),
+    "hinglish"
+  );
   assert(bad && !bad.previewWords, "a malformed segment drops only the preview");
 
-  const reset = parseRunnerProgressLine(line({ stage: "loading", message: "retry", reset_segments: true }), "hinglish");
+  const reset = parseRunnerProgressLine(
+    line({ stage: "loading", message: "retry", reset_segments: true }),
+    "hinglish"
+  );
   assert(reset?.previewReset === true, "reset_segments becomes previewReset");
 
-  const routeSrc = readFileSync(path.join(process.cwd(), "app", "api", "transcribe", "route.server.ts"), "utf8");
+  const routeSrc = readFileSync(
+    path.join(process.cwd(), "app", "api", "transcribe", "route.server.ts"),
+    "utf8"
+  );
   assert(
-    routeSrc.includes("previewWords: ev.previewWords") && routeSrc.includes("previewReset: ev.previewReset"),
+    routeSrc.includes("previewWords: ev.previewWords") &&
+      routeSrc.includes("previewReset: ev.previewReset"),
     "the HTTP stream forwards the live preview"
   );
 }

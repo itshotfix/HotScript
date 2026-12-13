@@ -17,9 +17,7 @@ export interface AlignModelInfo {
  * uses an XLS-R CTC model whose vocab includes Han characters. Languages with
  * no entry skip CTC and keep the VAD/envelope heuristic only.
  */
-export const ALIGN_MODELS: Partial<
-  Record<TranscriptLanguage, AlignModelInfo>
-> = {
+export const ALIGN_MODELS: Partial<Record<TranscriptLanguage, AlignModelInfo>> = {
   en: {
     id: "Xenova/wav2vec2-base-960h",
     normalize: "latin-upper",

@@ -30,7 +30,9 @@ export function describeEnvironment(userAgent: string): string {
     ua.match(/Edg\/(\d+)/)?.[0].replace("Edg/", "Edge ") ??
     ua.match(/Firefox\/(\d+)/)?.[0].replace("/", " ") ??
     ua.match(/Chrome\/(\d+)/)?.[0].replace("/", " ") ??
-    (/Safari\//.test(ua) ? `Safari ${ua.match(/Version\/(\d+)/)?.[1] ?? ""}`.trim() : "Unknown browser");
+    (/Safari\//.test(ua)
+      ? `Safari ${ua.match(/Version\/(\d+)/)?.[1] ?? ""}`.trim()
+      : "Unknown browser");
   return `${os} · ${browser}`;
 }
 

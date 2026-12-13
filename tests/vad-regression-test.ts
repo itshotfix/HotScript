@@ -9,16 +9,9 @@ import { spawnSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import {
-  energySpeechFrames,
-  speechSegmentsFromFrames,
-  VAD_SAMPLE_RATE,
-} from "../lib/vad";
+import { energySpeechFrames, speechSegmentsFromFrames, VAD_SAMPLE_RATE } from "../lib/vad";
 
-const wav = path.join(
-  process.cwd(),
-  "tests/fixtures/testaudio_44100_test01_20s.wav"
-);
+const wav = path.join(process.cwd(), "tests/fixtures/testaudio_44100_test01_20s.wav");
 
 function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);
@@ -60,10 +53,7 @@ console.log(`repetition_penalty ${penalty}: ok`);
 const leadMatch = workerSrc.match(/WHISPER_LEAD_PAD_S\s*=\s*([0-9.]+)/);
 if (!leadMatch) throw new Error("worker must define WHISPER_LEAD_PAD_S");
 const leadPad = Number(leadMatch[1]);
-assert(
-  leadPad >= 0.5,
-  `WHISPER_LEAD_PAD_S must be >= 0.5s (was ${leadPad})`
-);
+assert(leadPad >= 0.5, `WHISPER_LEAD_PAD_S must be >= 0.5s (was ${leadPad})`);
 console.log(`WHISPER_LEAD_PAD_S ${leadPad}s: ok`);
 
 if (!fs.existsSync(wav)) {
@@ -76,24 +66,10 @@ if (!ffmpegAvailable()) {
   process.exit(0);
 }
 
-const pcmPath = path.join(
-  os.tmpdir(),
-  `rescript-vad-regression-${process.pid}.pcm`
-);
+const pcmPath = path.join(os.tmpdir(), `rescript-vad-regression-${process.pid}.pcm`);
 const ff = spawnSync(
   "ffmpeg",
-  [
-    "-y",
-    "-i",
-    wav,
-    "-ac",
-    "1",
-    "-ar",
-    String(VAD_SAMPLE_RATE),
-    "-f",
-    "f32le",
-    pcmPath,
-  ],
+  ["-y", "-i", wav, "-ac", "1", "-ar", String(VAD_SAMPLE_RATE), "-f", "f32le", pcmPath],
   { encoding: "utf8" }
 );
 if (ff.status !== 0) {
@@ -103,11 +79,7 @@ if (ff.status !== 0) {
 }
 
 const buf = fs.readFileSync(pcmPath);
-const audio = new Float32Array(
-  buf.buffer,
-  buf.byteOffset,
-  buf.byteLength / 4
-);
+const audio = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
 fs.unlinkSync(pcmPath);
 
 const frames = energySpeechFrames(audio);
@@ -118,27 +90,16 @@ const segments = speechSegmentsFromFrames(frames, audio.length, {
 
 assert(segments.length >= 1, "expected at least one speech segment");
 
-const coverStart =
-  Math.min(...segments.map((s) => s.startSample)) / VAD_SAMPLE_RATE;
-const coverEnd =
-  Math.max(...segments.map((s) => s.endSample)) / VAD_SAMPLE_RATE;
+const coverStart = Math.min(...segments.map((s) => s.startSample)) / VAD_SAMPLE_RATE;
+const coverEnd = Math.max(...segments.map((s) => s.endSample)) / VAD_SAMPLE_RATE;
 
 // Woman starts ~2s; man continues past ~12s through ~21s.
 assert(coverStart <= 2.5, `speech should start by 2.5s, got ${coverStart}`);
-assert(
-  coverEnd >= 20,
-  `speech should cover past 20s (male voice), got ${coverEnd}`
-);
+assert(coverEnd >= 20, `speech should cover past 20s (male voice), got ${coverEnd}`);
 
-const covered = segments.reduce(
-  (n, s) => n + (s.endSample - s.startSample),
-  0
-);
+const covered = segments.reduce((n, s) => n + (s.endSample - s.startSample), 0);
 const coverage = covered / audio.length;
-assert(
-  coverage > 0.7,
-  `expected >70% speech coverage, got ${(coverage * 100).toFixed(1)}%`
-);
+assert(coverage > 0.7, `expected >70% speech coverage, got ${(coverage * 100).toFixed(1)}%`);
 
 console.log(
   `VAD coverage ${coverStart.toFixed(2)}s–${coverEnd.toFixed(2)}s ` +

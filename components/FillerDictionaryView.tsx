@@ -26,10 +26,7 @@ import {
   type CustomFillerLanguage,
   type FillerMatchScope,
 } from "@/lib/customFillers";
-import {
-  sanitizeFillerContributions,
-  submitFillerContributions,
-} from "@/lib/fillerContribution";
+import { sanitizeFillerContributions, submitFillerContributions } from "@/lib/fillerContribution";
 import { BUILTIN_LEXICON } from "@/lib/lexicon";
 import { useEditorStore } from "@/lib/store";
 
@@ -37,20 +34,12 @@ export default function FillerDictionaryView() {
   const transcriptLanguage = useEditorStore((s) => s.transcriptLanguage);
   const projectRules = useEditorStore((s) => s.projectFillerRules);
   const addProjectFillerRule = useEditorStore((s) => s.addProjectFillerRule);
-  const updateProjectFillerRule = useEditorStore(
-    (s) => s.updateProjectFillerRule
-  );
-  const removeProjectFillerRule = useEditorStore(
-    (s) => s.removeProjectFillerRule
-  );
-  const bumpFillerPrefsVersion = useEditorStore(
-    (s) => s.bumpFillerPrefsVersion
-  );
+  const updateProjectFillerRule = useEditorStore((s) => s.updateProjectFillerRule);
+  const removeProjectFillerRule = useEditorStore((s) => s.removeProjectFillerRule);
+  const bumpFillerPrefsVersion = useEditorStore((s) => s.bumpFillerPrefsVersion);
   const hasProject = useEditorStore((s) => s.words.length > 0);
 
-  const [personal, setPersonal] = useState<CustomFillerEntry[]>(() =>
-    loadCustomFillers()
-  );
+  const [personal, setPersonal] = useState<CustomFillerEntry[]>(() => loadCustomFillers());
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"personal" | "builtin">("personal");
 
@@ -85,14 +74,10 @@ export default function FillerDictionaryView() {
     setSharing(true);
     try {
       const appKind =
-        typeof window !== "undefined" &&
-        (window as { rescriptDesktop?: unknown }).rescriptDesktop
+        typeof window !== "undefined" && (window as { rescriptDesktop?: unknown }).rescriptDesktop
           ? "Desktop app"
           : "Web app";
-      const res = await submitFillerContributions(
-        [...personal, ...projectRules],
-        appKind
-      );
+      const res = await submitFillerContributions([...personal, ...projectRules], appKind);
       if (!res.ok) {
         notify("error", res.error);
         return;
@@ -184,9 +169,7 @@ export default function FillerDictionaryView() {
     } catch (err) {
       notify(
         "error",
-        err instanceof Error
-          ? err.message
-          : "Could not save filler entry (check word text)."
+        err instanceof Error ? err.message : "Could not save filler entry (check word text)."
       );
     }
   };
@@ -220,10 +203,7 @@ export default function FillerDictionaryView() {
     notify("success", `Updated "${updated.expression}".`);
   };
 
-  const allPersonal = useMemo(
-    () => [...projectRules, ...personal],
-    [projectRules, personal]
-  );
+  const allPersonal = useMemo(() => [...projectRules, ...personal], [projectRules, personal]);
 
   const filteredPersonal = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -301,9 +281,7 @@ export default function FillerDictionaryView() {
             </select>
             <select
               value={scopeInput}
-              onChange={(e) =>
-                setScopeInput(e.target.value as FillerMatchScope)
-              }
+              onChange={(e) => setScopeInput(e.target.value as FillerMatchScope)}
               aria-label="Matching scope"
               className="h-8 w-full rounded-lg border border-neutral-200 bg-white px-2 text-xs text-neutral-700 outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200"
             >
@@ -389,7 +367,8 @@ export default function FillerDictionaryView() {
         {tab === "personal" && shareableCount > 0 && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-2.5 py-2 dark:border-neutral-800 dark:bg-neutral-900/50">
             <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
-              Share {shareableCount} custom filler{shareableCount === 1 ? "" : "s"} (word + language only) for review to improve HotScript.
+              Share {shareableCount} custom filler{shareableCount === 1 ? "" : "s"} (word + language
+              only) for review to improve HotScript.
             </span>
             <button
               type="button"
@@ -446,11 +425,7 @@ export default function FillerDictionaryView() {
                         />
                         <select
                           value={editLang}
-                          onChange={(e) =>
-                            setEditLang(
-                              e.target.value as CustomFillerLanguage
-                            )
-                          }
+                          onChange={(e) => setEditLang(e.target.value as CustomFillerLanguage)}
                           aria-label="Edit language"
                           className="h-7 rounded-md border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-600 dark:bg-neutral-950"
                         >
@@ -463,9 +438,7 @@ export default function FillerDictionaryView() {
                         {!isProject && (
                           <select
                             value={editScope}
-                            onChange={(e) =>
-                              setEditScope(e.target.value as FillerMatchScope)
-                            }
+                            onChange={(e) => setEditScope(e.target.value as FillerMatchScope)}
                             aria-label="Edit scope"
                             className="h-7 rounded-md border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-600 dark:bg-neutral-950"
                           >

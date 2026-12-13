@@ -1,8 +1,4 @@
-import {
-  isUiLocale,
-  resolveUiLocale,
-  type UiLocale,
-} from "../../lib/i18n/locales";
+import { isUiLocale, resolveUiLocale, type UiLocale } from "../../lib/i18n/locales";
 import { desktopCatalogs } from "./catalogs";
 import type { DesktopMessageKey } from "./en";
 

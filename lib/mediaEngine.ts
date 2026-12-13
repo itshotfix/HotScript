@@ -33,8 +33,7 @@ import {
 export type MediaEngine = "native" | "wasm";
 
 export type MediaExportResult =
-  | { engine: "wasm"; blob: Blob }
-  | ({ engine: "native" } & NativeExport);
+  { engine: "wasm"; blob: Blob } | ({ engine: "native" } & NativeExport);
 
 export type MediaExportOptions =
   | {

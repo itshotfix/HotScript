@@ -11,10 +11,7 @@ import { isNetworkError } from "@/lib/network";
 import { isElectron } from "@/lib/platform";
 import { reportError } from "@/lib/sentry";
 import { startSessionReporting } from "@/lib/telemetry";
-import {
-  isMediaEngineReady,
-  useMediaEngineSupport,
-} from "@/hooks/useMediaEngineSupport";
+import { isMediaEngineReady, useMediaEngineSupport } from "@/hooks/useMediaEngineSupport";
 import { useDesktopMenu } from "@/hooks/useDesktopMenu";
 import { useIsDesktopLayout } from "@/hooks/useIsDesktopLayout";
 import { cancelTranscription, useTranscriber } from "@/hooks/useTranscriber";
@@ -30,11 +27,7 @@ import FeatureTour, { useFirstRunTour } from "./FeatureTour";
 import { Download, Redo2, Undo2 } from "lucide-react";
 import LogoLoader from "./LogoLoader";
 import SettingsMenu from "./SettingsMenu";
-import ModelSelector, {
-  LanguageSection,
-  ModelOption,
-  ModelOptionSeparator,
-} from "./ModelSelector";
+import ModelSelector, { LanguageSection, ModelOption, ModelOptionSeparator } from "./ModelSelector";
 import ImportTranscriptOption from "./ImportTranscriptOption";
 import { MODEL_ORDER } from "@/lib/models";
 import { isTypingTarget } from "@/lib/keyboard";
@@ -43,10 +36,7 @@ import {
   mapExtractionStageProgress,
   USER_TRANSCRIPTION_FAILED_TITLE,
 } from "@/lib/transcriptionProgress";
-import {
-  createErrorId,
-  sanitizeDiagnosticText,
-} from "@/lib/transcription/diagnostics";
+import { createErrorId, sanitizeDiagnosticText } from "@/lib/transcription/diagnostics";
 import { useI18n } from "./I18nProvider";
 
 /** How long the desktop mode-change overlay stays up. Matches the macOS
@@ -299,9 +289,7 @@ export default function Editor() {
           timestamp: new Date().toISOString(),
           failedStage: "audio_preparation",
           lastSuccessfulStage: null,
-          message: sanitizeDiagnosticText(
-            err instanceof Error ? err.message : String(err)
-          ),
+          message: sanitizeDiagnosticText(err instanceof Error ? err.message : String(err)),
           httpStatus: null,
           pythonExitCode: null,
           engine: "media-engine",
@@ -373,8 +361,7 @@ export default function Editor() {
           e.stopPropagation();
           const cuts = getCutRanges(s.words, s.duration, s.manualCuts);
           const selected = s.words.filter((w) => s.selectedWordIds.includes(w.id));
-          const allCutOut =
-            selected.length > 0 && selected.every((w) => isWordCutOut(w, cuts));
+          const allCutOut = selected.length > 0 && selected.every((w) => isWordCutOut(w, cuts));
           if (allCutOut) s.restoreWords(s.selectedWordIds);
           else s.deleteWords(s.selectedWordIds);
           s.setSelectedWords([]);
@@ -411,19 +398,21 @@ export default function Editor() {
     <div className="relative flex h-dvh flex-col overflow-hidden bg-neutral-50 text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
       {status === "idle" ? (
         <>
-          {isElectron && <TopBar>
-            <ModelSelector groupLabel={t("model.transcriptSource")}>
-              {MODEL_ORDER.map((id) => (
-                <ModelOption key={id} id={id} />
-              ))}
-              <ModelOptionSeparator />
-              <LanguageSection />
-              <ModelOptionSeparator />
-              <ImportTranscriptOption />
-            </ModelSelector>
-            <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
-            <SettingsMenu />
-          </TopBar>}
+          {isElectron && (
+            <TopBar>
+              <ModelSelector groupLabel={t("model.transcriptSource")}>
+                {MODEL_ORDER.map((id) => (
+                  <ModelOption key={id} id={id} />
+                ))}
+                <ModelOptionSeparator />
+                <LanguageSection />
+                <ModelOptionSeparator />
+                <ImportTranscriptOption />
+              </ModelSelector>
+              <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
+              <SettingsMenu />
+            </TopBar>
+          )}
           <UploadScreen onFile={loadVideo} />
         </>
       ) : (

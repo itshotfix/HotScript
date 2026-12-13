@@ -27,7 +27,8 @@ import {
   if (!isTranscriptLanguage("zh")) throw new Error("expected zh to be valid");
   for (const id of ["bn", "ta", "te", "kn", "ml", "gu", "pa", "as", "or"]) {
     if (!isTranscriptLanguage(id)) throw new Error(`expected ${id} to be valid`);
-    if (id !== "or" && resolveWhisperLanguage(id as never) !== id) throw new Error(`${id} must decode with Whisper language ${id}`);
+    if (id !== "or" && resolveWhisperLanguage(id as never) !== id)
+      throw new Error(`${id} must decode with Whisper language ${id}`);
   }
   // Odia decodes only with the Indic engine: Whisper has no Odia decoder.
   if (!requiresIndicEngine("or") || requiresIndicEngine("bn")) {
@@ -42,7 +43,10 @@ import {
 {
   // Indian languages lead; everything else is "International languages";
   // auto-detect comes last, on its own.
-  if (INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",") !== "hinglish,hi,marathish,mr,ur,telugish,te,tanglish,ta,kannadish,kn,manglish,ml,bengalish,bn,gujaratish,gu,punjabish,pa,as,odish,or") {
+  if (
+    INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",") !==
+    "hinglish,hi,marathish,mr,ur,telugish,te,tanglish,ta,kannadish,kn,manglish,ml,bengalish,bn,gujaratish,gu,punjabish,pa,as,odish,or"
+  ) {
     throw new Error(
       `unexpected Indian language order: ${INDIAN_TRANSCRIPT_LANGUAGE_ORDER.join(",")}`
     );
@@ -53,16 +57,15 @@ import {
     );
   }
   for (const id of INDIAN_TRANSCRIPT_LANGUAGE_ORDER) {
-    if (TRANSCRIPT_LANGUAGES[id].group !== "indian") throw new Error(`${id} must be grouped as Indian`);
+    if (TRANSCRIPT_LANGUAGES[id].group !== "indian")
+      throw new Error(`${id} must be grouped as Indian`);
   }
   for (const id of INTERNATIONAL_TRANSCRIPT_LANGUAGE_ORDER) {
     if (TRANSCRIPT_LANGUAGES[id].group !== "international") {
       throw new Error(`${id} must be grouped as international`);
     }
   }
-  const labels = TRANSCRIPT_LANGUAGE_ORDER.map(
-    (id) => TRANSCRIPT_LANGUAGES[id].nativeLabel
-  );
+  const labels = TRANSCRIPT_LANGUAGE_ORDER.map((id) => TRANSCRIPT_LANGUAGES[id].nativeLabel);
   if (
     labels.join(",") !==
     "Hinglish (हिन्दी + English),हिन्दी (Hindi),Marathish (मराठी + English),मराठी (Marathi),اردو (Urdu),Telugish (తెలుగు + English),తెలుగు (Telugu),Tanglish (தமிழ் + English),தமிழ் (Tamil),Kannadish (ಕನ್ನಡ + English),ಕನ್ನಡ (Kannada),Manglish (മലയാളം + English),മലയാളം (Malayalam),Bengalish (বাংলা + English),বাংলা (Bengali),Gujaratish (ગુજરાતી + English),ગુજરાતી (Gujarati),Punjabish (ਪੰਜਾਬੀ + English),ਪੰਜਾਬੀ (Punjabi),অসমীয়া (Assamese),Odish (ଓଡ଼ିଆ + English),ଓଡ଼ିଆ (Odia),English,Español,Français,Deutsch,Português,中文,Svenska,Auto Detect"

@@ -39,7 +39,8 @@ export const ja: Record<MessageKey, string> = {
   "upload.removeRecent": "最近の項目から削除",
   "upload.dropPrefix": "動画または音声ファイルをここにドロップ、または",
   "upload.browse": "参照",
-  "upload.chooseTranscriptFirst": "上のメニューで文字起こしを選んでから、メディアをドロップしてください",
+  "upload.chooseTranscriptFirst":
+    "上のメニューで文字起こしを選んでから、メディアをドロップしてください",
   "upload.willUseTranscript": "{name} を使用します · MP4、WebM、MOV、MP3、WAV など",
   "upload.mediaFormats": "MP4、WebM、MOV、MP3、WAV、M4A など",
   "upload.gettingReady": "準備中",
@@ -48,7 +49,8 @@ export const ja: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "編集には SharedArrayBuffer が必要で、ページがクロスオリジン分離されている必要があります。HTTPS で最新の Chrome、Edge、Safari、Firefox をお試しください。",
   "upload.unsupportedSimd": "このデバイスではエディターを実行できません",
-  "upload.unsupportedSimdHelp": "編集には WebAssembly SIMD が必要ですが、このプロセッサはサポートを報告していません。Windows on Arm の PC では HotScript を最新版に更新してください。現在のインストーラーにはエミュレーションで動作しないネイティブ Arm64 版が含まれています。",
+  "upload.unsupportedSimdHelp":
+    "編集には WebAssembly SIMD が必要ですが、このプロセッサはサポートを報告していません。Windows on Arm の PC では HotScript を最新版に更新してください。現在のインストーラーにはエミュレーションで動作しないネイティブ Arm64 版が含まれています。",
   "upload.compatibilityNotice":
     "互換モード：クロスオリジン分離（SharedArrayBuffer）が利用できないため、ブラウザでの音声抽出と文字起こしはシングルスレッドで動作し、通常より時間がかかる場合があります。",
   "upload.transcribeTitle": "文字起こし",
@@ -66,16 +68,20 @@ export const ja: Record<MessageKey, string> = {
   "regen.placeholder": "新しいセリフを入力",
   "regen.generate": "生成",
   "regen.generating": "この話者の声で生成中…",
-  "regen.firstRun": "最初の1行ではこのコンピューターに音声モデルを読み込むため、数分かかることがあります。",
+  "regen.firstRun":
+    "最初の1行ではこのコンピューターに音声モデルを読み込むため、数分かかることがあります。",
   "regen.fitOk": "この位置に収まります",
   "regen.fitRushed": "少し長めです:{ratio}倍速で再生されます",
   "regen.fitTooLong": "この位置には長すぎます。セリフを短くするか、単語をもっと選択してください。",
   "regen.restore": "元に戻す",
   "regen.consent": "自分の録音、または話者の同意がある場合にのみ使用してください。",
-  "regen.notInstalled": "音声エンジンがインストールされていません。HotScript フォルダーで {command} を実行してから再試行してください。",
+  "regen.notInstalled":
+    "音声エンジンがインストールされていません。HotScript フォルダーで {command} を実行してから再試行してください。",
   "regen.install": "音声エンジンをインストール",
-  "regen.installing": "音声エンジンをインストールしています。約 4 GB をダウンロードし、10〜30 分かかることがあります。編集は続けられます。",
-  "regen.installNote": "インストールでは約 4 GB を一度だけダウンロードし、このコンピューターに uv または Python 3.11 が必要です。",
+  "regen.installing":
+    "音声エンジンをインストールしています。約 4 GB をダウンロードし、10〜30 分かかることがあります。編集は続けられます。",
+  "regen.installNote":
+    "インストールでは約 4 GB を一度だけダウンロードし、このコンピューターに uv または Python 3.11 が必要です。",
   "regen.installFailed": "インストールに失敗しました:",
   "regen.problemDeleted": "カットされていない単語だけを選択してください。",
   "regen.problemSpeakers": "1人の話者の単語を選択してください。",
@@ -85,7 +91,8 @@ export const ja: Record<MessageKey, string> = {
   "regen.changed": "生成中に文字起こしが変更されました。もう一度お試しください。",
   "regen.failed": "このセリフを生成できませんでした。",
   "settings.followInstagram": "Instagramでフォロー",
-  "duplicates.betaNote": "重複テイクはベータ版です。言語によって結果が異なる場合があるため、書き出す前に各カットを確認してください。",
+  "duplicates.betaNote":
+    "重複テイクはベータ版です。言語によって結果が異なる場合があるため、書き出す前に各カットを確認してください。",
   "upload.heroText":
     "端末上で文字起こしし、フィラー・無音・撮り直しを取り消し線で消して、最終版を書き出します。",
   "editor.chooseTranscript": "まずソースメニューから文字起こしファイルを選択してください。",
@@ -100,7 +107,8 @@ export const ja: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} 語",
   "transcript.replaceConfirm": "現在の文字起こしをこのファイルで置き換えますか？",
   "transcript.invalidFile": "SRT、VTT、JSON の文字起こしファイルを選択してください。",
-  "transcript.noSpeech": "音声が検出されませんでした。ファイルに音声があるか確認するか、文字起こしをインポートしてください。",
+  "transcript.noSpeech":
+    "音声が検出されませんでした。ファイルに音声があるか確認するか、文字起こしをインポートしてください。",
   "transcript.cut": "カット",
   "transcript.follow": "再生位置に追従",
   "transcript.hideDeleted": "削除済みの単語を隠す",
@@ -111,7 +119,8 @@ export const ja: Record<MessageKey, string> = {
   "transcript.joinClips": "クリップを結合",
   "transcript.hesitation": "ためらい音を検出しました（文字起こしなし）— フィラー語を削除でカット",
   "transcript.textLabel": "文字起こしテキスト",
-  "transcript.textHint": "矢印キーで単語を移動し、再生位置も移動します。Shift＋矢印キーで選択。Backspace または Delete で単語をカット、Enter で修正、Space で再生／一時停止、取り消しでカットを戻せます。",
+  "transcript.textHint":
+    "矢印キーで単語を移動し、再生位置も移動します。Shift＋矢印キーで選択。Backspace または Delete で単語をカット、Enter で修正、Space で再生／一時停止、取り消しでカットを戻せます。",
   "transcript.textHesitation": "［ためらい］",
   "transcript.textCut": "カット：{text}",
   "transcript.textNothingToCut": "カットするものがありません",
@@ -119,7 +128,7 @@ export const ja: Record<MessageKey, string> = {
   "transcript.textRedo": "やり直し",
   "tools.bulk": "文字起こしの一括クリーンアップ",
   "tools.removeFillers": "フィラー語を削除",
-  "tools.removeFillersTitle": "動画からフィラー語（\"えー\"、\"あの\"、\"...\" など）をカット",
+  "tools.removeFillersTitle": '動画からフィラー語（"えー"、"あの"、"..." など）をカット',
   "tools.restoreFillers": "フィラー語を復元",
   "tools.restoreFillersTitle": "カットしたすべてのフィラー語を戻す",
   "tools.reviewFillers": "フィラー候補を確認",
@@ -140,7 +149,8 @@ export const ja: Record<MessageKey, string> = {
   "timeline.speedCustom": "カスタム速度",
   "timeline.speedApplyAll": "すべてのクリップに適用",
   "timeline.maintainPitch": "音声のピッチを維持",
-  "export.speedTimelineNote": "クリップ速度は動画・音声・字幕の書き出しに適用されます。タイムラインの書き出しは元の速度のままです。",
+  "export.speedTimelineNote":
+    "クリップ速度は動画・音声・字幕の書き出しに適用されます。タイムラインの書き出しは元の速度のままです。",
   "timeline.split": "分割",
   "timeline.splitTitle": "再生位置でクリップを分割 (S)",
   "timeline.splitDisabled": "分割するには、再生位置を残す範囲に移動してください",
@@ -156,7 +166,8 @@ export const ja: Record<MessageKey, string> = {
   "timeline.joinClips": "これらのクリップを結合（分割を削除）",
   "timeline.trimStart": "クリップの開始をトリム",
   "timeline.trimEnd": "クリップの終了をトリム",
-  "timeline.hesitationAdjust": "… ためらい音を検出 — 端をドラッグして調整するか、フィラー語を削除でカット",
+  "timeline.hesitationAdjust":
+    "… ためらい音を検出 — 端をドラッグして調整するか、フィラー語を削除でカット",
   "timeline.hesitationCut": "… ためらい音を検出 — フィラー語を削除でカット",
   "timeline.dragTiming": "{word} — 端をドラッグしてタイミングを調整",
   "timeline.scrollZoom": "スクロールして拡大 / 縮小",
@@ -221,7 +232,8 @@ export const ja: Record<MessageKey, string> = {
   "export.downloadFormat": ".{format} をダウンロード",
   "export.exportFormat": "{format} を書き出し",
   "export.timeline": "タイムライン",
-  "export.timelineTitle": "NLE / DAW シーケンスを書き出す（Resolve、Premiere、Final Cut、Pro Tools、Reaper、Blender）",
+  "export.timelineTitle":
+    "NLE / DAW シーケンスを書き出す（Resolve、Premiere、Final Cut、Pro Tools、Reaper、Blender）",
   "export.nle": "形式",
   "export.frameRate": "フレームレート",
   "export.timelineHelp":
@@ -231,8 +243,7 @@ export const ja: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML（xmeml）。",
   "export.timelineHelpResolve": "DaVinci Resolve XML（xmeml）。",
   "export.timelineHelpReaper": "Reaper プロジェクト（.rpp）。",
-  "export.timelineHelpSamplitude":
-    "Samplitude EDL（.edl）— Reaper でも直接開けます。",
+  "export.timelineHelpSamplitude": "Samplitude EDL（.edl）— Reaper でも直接開けます。",
   "export.timelineHelpBlender":
     "Blender の動画編集プロジェクト（.blend、Blender 5.2 以降）— 元のメディアと同じフォルダーに保存してください。",
   "export.aafOverCap":
@@ -272,17 +283,22 @@ export const ja: Record<MessageKey, string> = {
   "progress.speakers": "話者を識別中…",
   "error.selectModel": "文字起こしに使う音声モデルを選択してください。",
   "error.workerCrashed": "文字起こしワーカーがクラッシュしました。",
-  "error.mediaEngineNetwork": "メディアエンジンを読み込めませんでした — 接続が切れました。インターネット接続を確認して、もう一度お試しください。",
-  "error.mediaEngineStalled": "メディアエンジンが応答しなくなったため再起動しました。他のアプリやタブを閉じてメモリを空けてから、もう一度お試しください。",
-  "error.mediaEngineNotReady": "メディアエンジンの準備がまだできていません — ページを再読み込みして、もう一度お試しください。",
-  "error.simdUnsupported": "このプロセッサはメディアエンジンに必要な WebAssembly SIMD をサポートしていません。Windows on Arm の PC では HotScript を最新版に更新してください。現在のインストーラーにはエミュレーションで動作しないネイティブ Arm64 版が含まれています。",
+  "error.mediaEngineNetwork":
+    "メディアエンジンを読み込めませんでした — 接続が切れました。インターネット接続を確認して、もう一度お試しください。",
+  "error.mediaEngineStalled":
+    "メディアエンジンが応答しなくなったため再起動しました。他のアプリやタブを閉じてメモリを空けてから、もう一度お試しください。",
+  "error.mediaEngineNotReady":
+    "メディアエンジンの準備がまだできていません — ページを再読み込みして、もう一度お試しください。",
+  "error.simdUnsupported":
+    "このプロセッサはメディアエンジンに必要な WebAssembly SIMD をサポートしていません。Windows on Arm の PC では HotScript を最新版に更新してください。現在のインストーラーにはエミュレーションで動作しないネイティブ Arm64 版が含まれています。",
   "error.processFile": "このファイルを処理できませんでした。",
   "error.extractAudio": "このファイルから音声を抽出できませんでした。",
   "error.nothingToExport": "すべて削除されています — 書き出すものがありません。",
   "error.videoExport": "動画のレンダリング中に書き出しに失敗しました。",
   "error.audioExport": "音声のレンダリング中に書き出しに失敗しました。",
   "error.exportSave": "書き出したファイルを保存できませんでした。",
-  "error.diskFull": "ディスクの空き容量が足りません。空き容量を確保してからもう一度お試しください。",
+  "error.diskFull":
+    "ディスクの空き容量が足りません。空き容量を確保してからもう一度お試しください。",
   "error.export": "書き出しに失敗しました。",
   "error.timelineExport": "タイムラインの書き出しに失敗しました。",
   "error.timelineEmpty": "タイムラインに配置するものがありません。",
@@ -299,6 +315,7 @@ export const ja: Record<MessageKey, string> = {
   "error.clearRecent": "最近のプロジェクトを消去できませんでした。",
   "error.modelDownload":
     "音声モデルのダウンロードを完了できませんでした — 接続が切れました。インターネット接続を確認してもう一度お試しください。完了した部分は保持されます。",
-  "error.gpuReset": "GPU がリセットされたため文字起こしが中断されました（画面ロック後によく起きます）。もう一度お試しください。",
+  "error.gpuReset":
+    "GPU がリセットされたため文字起こしが中断されました（画面ロック後によく起きます）。もう一度お試しください。",
   "confirm.clearRecent": "最近のプロジェクトをすべて削除しますか？保存済みの編集も削除されます。",
 };

@@ -48,7 +48,8 @@ export const zhTW: Record<MessageKey, string> = {
   "upload.unsupportedHelp":
     "編輯需要 SharedArrayBuffer，因此頁面必須是跨來源隔離。請透過 HTTPS 使用較新的 Chrome、Edge、Safari 或 Firefox。",
   "upload.unsupportedSimd": "此裝置無法執行編輯器",
-  "upload.unsupportedSimdHelp": "編輯功能需要 WebAssembly SIMD，但此處理器未回報支援。在 Windows on Arm 電腦上，請更新至最新版 HotScript——目前的安裝程式包含無須模擬執行的原生 Arm64 版本。",
+  "upload.unsupportedSimdHelp":
+    "編輯功能需要 WebAssembly SIMD，但此處理器未回報支援。在 Windows on Arm 電腦上，請更新至最新版 HotScript——目前的安裝程式包含無須模擬執行的原生 Arm64 版本。",
   "upload.compatibilityNotice":
     "相容模式：目前無法使用跨來源隔離（SharedArrayBuffer），瀏覽器音訊擷取與轉錄將以單執行緒執行，處理時間可能較長。",
   "upload.transcribeTitle": "轉錄",
@@ -86,8 +87,7 @@ export const zhTW: Record<MessageKey, string> = {
   "regen.failed": "無法產生這句台詞。",
   "settings.followInstagram": "在 Instagram 追蹤",
   "duplicates.betaNote": "重複鏡頭功能仍為測試版。不同語言的結果可能不同，匯出前請檢查每處剪輯。",
-  "upload.heroText":
-    "在本機完成轉錄，刪去口頭禪、靜音和重錄片段，然後匯出成片。",
+  "upload.heroText": "在本機完成轉錄，刪去口頭禪、靜音和重錄片段，然後匯出成片。",
   "editor.chooseTranscript": "請先從來源選單選擇逐字稿檔案。",
   "editor.chooseMedia": "請選擇影片或音訊檔。",
   "editor.undo": "復原 (⌘Z)",
@@ -111,7 +111,8 @@ export const zhTW: Record<MessageKey, string> = {
   "transcript.joinClips": "合併片段",
   "transcript.hesitation": "偵測到猶豫聲（未轉錄）— 可用「移除填充詞」剪除",
   "transcript.textLabel": "轉錄文字",
-  "transcript.textHint": "方向鍵在字詞間移動並同步移動播放頭。按住 Shift 加方向鍵進行選取。Backspace 或 Delete 剪除字詞，Enter 更正，空白鍵播放或暫停，復原可找回剪除的內容。",
+  "transcript.textHint":
+    "方向鍵在字詞間移動並同步移動播放頭。按住 Shift 加方向鍵進行選取。Backspace 或 Delete 剪除字詞，Enter 更正，空白鍵播放或暫停，復原可找回剪除的內容。",
   "transcript.textHesitation": "［猶豫］",
   "transcript.textCut": "已剪除：{text}",
   "transcript.textNothingToCut": "沒有可剪除的內容",
@@ -119,7 +120,7 @@ export const zhTW: Record<MessageKey, string> = {
   "transcript.textRedo": "重做",
   "tools.bulk": "批次清理逐字稿",
   "tools.removeFillers": "移除填充詞",
-  "tools.removeFillersTitle": "從影片中剪除填充詞（\"嗯\"、\"呃\"、\"...\" 等）",
+  "tools.removeFillersTitle": '從影片中剪除填充詞（"嗯"、"呃"、"..." 等）',
   "tools.restoreFillers": "還原填充詞",
   "tools.restoreFillersTitle": "把所有已剪除的填充詞加回來",
   "tools.reviewFillers": "檢視可能的贅詞",
@@ -199,8 +200,7 @@ export const zhTW: Record<MessageKey, string> = {
   "export.transcriptHelp": "帶有說話人標籤的文字，已移除剪除內容。",
   "export.transcriptHelpTimestamps":
     "帶有說話人標籤的文字，已移除剪除內容。每段以編輯後時間軸上的時間開頭。",
-  "export.transcriptHelpPdf":
-    "PDF 使用標準拉丁字型 — 完整 Unicode（如中日韓）請優先選擇 DOCX。",
+  "export.transcriptHelpPdf": "PDF 使用標準拉丁字型 — 完整 Unicode（如中日韓）請優先選擇 DOCX。",
   "export.subtitlesHelp":
     "SRT 和 VTT 使用已套用剪除的編輯後時間軸。JSON 保留完整詞表以便重新匯入。",
   "export.subtitlesHelpShortCues":
@@ -221,7 +221,8 @@ export const zhTW: Record<MessageKey, string> = {
   "export.downloadFormat": "下載 .{format}",
   "export.exportFormat": "匯出 {format}",
   "export.timeline": "時間軸",
-  "export.timelineTitle": "匯出 NLE / DAW 序列（Resolve、Premiere、Final Cut、Pro Tools、Reaper、Blender）",
+  "export.timelineTitle":
+    "匯出 NLE / DAW 序列（Resolve、Premiere、Final Cut、Pro Tools、Reaper、Blender）",
   "export.nle": "格式",
   "export.frameRate": "幀率",
   "export.timelineHelp": "序列依檔名引用原始媒體 — 匯入後請在 NLE 中重新連結。",
@@ -230,8 +231,7 @@ export const zhTW: Record<MessageKey, string> = {
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML（xmeml）。",
   "export.timelineHelpResolve": "DaVinci Resolve XML（xmeml）。",
   "export.timelineHelpReaper": "Reaper 專案（.rpp）。",
-  "export.timelineHelpSamplitude":
-    "Samplitude EDL（.edl）— 也可在 Reaper 中直接開啟。",
+  "export.timelineHelpSamplitude": "Samplitude EDL（.edl）— 也可在 Reaper 中直接開啟。",
   "export.timelineHelpBlender":
     "Blender 影片剪輯專案（.blend，Blender 5.2 以上）— 請儲存在與原始媒體相同的資料夾中。",
   "export.aafOverCap":
@@ -253,8 +253,7 @@ export const zhTW: Record<MessageKey, string> = {
   "social.xProfile": "X 個人檔案",
   "globalError.title": "HotScript — 發生錯誤",
   "globalError.heading": "發生錯誤",
-  "globalError.body":
-    "編輯器遇到未預期的錯誤。你已儲存的專案仍在此裝置上，重新載入後應該會恢復。",
+  "globalError.body": "編輯器遇到未預期的錯誤。你已儲存的專案仍在此裝置上，重新載入後應該會恢復。",
   "progress.loadingMedia": "正在載入媒體…",
   "progress.loadingMediaEngine": "正在載入媒體引擎…",
   "progress.extractingAudio": "正在擷取音訊…",
@@ -272,9 +271,11 @@ export const zhTW: Record<MessageKey, string> = {
   "error.selectModel": "請選擇要用來轉錄的語音模型。",
   "error.workerCrashed": "轉錄 worker 已當機。",
   "error.mediaEngineNetwork": "無法載入媒體引擎 — 連線中斷。請檢查網路後再試一次。",
-  "error.mediaEngineStalled": "媒體引擎停止回應，已重新啟動。請關閉其他應用程式與分頁以釋放記憶體，然後再試一次。",
+  "error.mediaEngineStalled":
+    "媒體引擎停止回應，已重新啟動。請關閉其他應用程式與分頁以釋放記憶體，然後再試一次。",
   "error.mediaEngineNotReady": "媒體引擎尚未就緒，請重新整理頁面後再試一次。",
-  "error.simdUnsupported": "此處理器不支援媒體引擎所需的 WebAssembly SIMD。在 Windows on Arm 電腦上，請更新至最新版 HotScript——目前的安裝程式包含無須模擬執行的原生 Arm64 版本。",
+  "error.simdUnsupported":
+    "此處理器不支援媒體引擎所需的 WebAssembly SIMD。在 Windows on Arm 電腦上，請更新至最新版 HotScript——目前的安裝程式包含無須模擬執行的原生 Arm64 版本。",
   "error.processFile": "無法處理此檔案。",
   "error.extractAudio": "無法從此檔案擷取音訊。",
   "error.nothingToExport": "所有內容都已刪除 — 沒有可匯出的內容。",

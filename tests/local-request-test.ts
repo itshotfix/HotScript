@@ -13,12 +13,28 @@ function req(headers: Record<string, string>) {
 }
 
 const cases: Array<[string, Record<string, string>, boolean]> = [
-  ["same-origin page on localhost", { host: "localhost:3000", origin: "http://localhost:3000" }, true],
-  ["same-origin page on 127.0.0.1", { host: "127.0.0.1:3000", origin: "http://127.0.0.1:3000" }, true],
+  [
+    "same-origin page on localhost",
+    { host: "localhost:3000", origin: "http://localhost:3000" },
+    true,
+  ],
+  [
+    "same-origin page on 127.0.0.1",
+    { host: "127.0.0.1:3000", origin: "http://127.0.0.1:3000" },
+    true,
+  ],
   ["IPv6 loopback", { host: "[::1]:3000", origin: "http://[::1]:3000" }, true],
   ["local tool without Origin (curl)", { host: "localhost:3000" }, true],
-  ["another website calling localhost", { host: "localhost:3000", origin: "https://evil.example" }, false],
-  ["DNS-rebinding host name", { host: "evil.example:3000", origin: "http://evil.example:3000" }, false],
+  [
+    "another website calling localhost",
+    { host: "localhost:3000", origin: "https://evil.example" },
+    false,
+  ],
+  [
+    "DNS-rebinding host name",
+    { host: "evil.example:3000", origin: "http://evil.example:3000" },
+    false,
+  ],
   ["LAN address as host", { host: "192.168.1.20:3000" }, false],
   ["missing Host header", {}, false],
   ["malformed Origin", { host: "localhost:3000", origin: "not a url" }, false],

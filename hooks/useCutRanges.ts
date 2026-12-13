@@ -12,8 +12,5 @@ export function useCutRanges() {
   const words = useEditorStore((s) => s.words);
   const manualCuts = useEditorStore((s) => s.manualCuts);
   const duration = useEditorStore((s) => s.duration);
-  return useMemo(
-    () => sharedCutRanges(words, duration, manualCuts),
-    [words, duration, manualCuts]
-  );
+  return useMemo(() => sharedCutRanges(words, duration, manualCuts), [words, duration, manualCuts]);
 }

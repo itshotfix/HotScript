@@ -1,47 +1,25 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import {
-  BookOpen,
-  Compass,
-  Cpu,
-  ExternalLink,
-  Bug,
-  Moon,
-  Settings,
-  Sun,
-} from "lucide-react";
+import { BookOpen, Compass, Cpu, ExternalLink, Bug, Moon, Settings, Sun } from "lucide-react";
 import { GithubIcon, InstagramIcon } from "./BrandIcons";
 import Credits from "./Credits";
-import {
-  INSTAGRAM_URL,
-  LINKEDIN_URL,
-  REPOSITORY_URL,
-} from "@/lib/brand";
-import {
-  loadCustomFillers,
-  subscribeCustomFillers,
-} from "@/lib/customFillers";
+import { INSTAGRAM_URL, LINKEDIN_URL, REPOSITORY_URL } from "@/lib/brand";
+import { loadCustomFillers, subscribeCustomFillers } from "@/lib/customFillers";
 import { useEditorStore } from "@/lib/store";
 import { useTourStore } from "@/lib/tour";
 import { buildReportIssueUrl } from "@/lib/reportIssue";
 import { isElectron } from "@/lib/platform";
 import { TRANSCRIPT_LANGUAGES } from "@/lib/languages";
 import FillerDictionaryDialog from "./FillerDictionaryDialog";
-import TranscriptionRuntimeDialog, {
-  fetchLocalRuntimeStatus,
-} from "./TranscriptionRuntimeDialog";
+import TranscriptionRuntimeDialog, { fetchLocalRuntimeStatus } from "./TranscriptionRuntimeDialog";
 import type { RuntimeDiagnostics } from "@/lib/transcription/types";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useTelemetryPref } from "@/hooks/useTelemetryPref";
 import Popover, { PopoverContent, PopoverTrigger } from "./Popover";
 import type { Appearance } from "@/lib/theme";
 import { useI18n } from "./I18nProvider";
-import {
-  UI_LOCALES,
-  UI_LOCALE_META,
-  isUiLocalePreference,
-} from "@/lib/i18n";
+import { UI_LOCALES, UI_LOCALE_META, isUiLocalePreference } from "@/lib/i18n";
 import { INDIAN_UI_LOCALES } from "@/lib/i18n/locales";
 
 /**
@@ -93,12 +71,7 @@ export default function SettingsMenu() {
   }, [open]);
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      placement="bottom-end"
-      backdrop
-    >
+    <Popover open={open} onOpenChange={setOpen} placement="bottom-end" backdrop>
       <div className="relative z-30 shrink-0">
         <PopoverTrigger>
           <button
@@ -287,11 +260,7 @@ export default function SettingsMenu() {
                     : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
                 }`}
               >
-                {runtimeDiag
-                  ? runtimeDiag.ready
-                    ? runtimeDiag.activeEngine
-                    : "setup"
-                  : "check"}
+                {runtimeDiag ? (runtimeDiag.ready ? runtimeDiag.activeEngine : "setup") : "check"}
               </span>
             </button>
           </section>
@@ -315,12 +284,9 @@ export default function SettingsMenu() {
               </a>
             </div>
           </section>
-
         </PopoverContent>
       </div>
-      {dictOpen && (
-        <FillerDictionaryDialog onClose={() => setDictOpen(false)} />
-      )}
+      {dictOpen && <FillerDictionaryDialog onClose={() => setDictOpen(false)} />}
       {runtimeOpen && (
         <TranscriptionRuntimeDialog
           onClose={() => setRuntimeOpen(false)}

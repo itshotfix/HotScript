@@ -94,8 +94,7 @@ export async function PATCH(request: NextRequest) {
       "preferredDevice",
     ] as const) {
       if (key in body) {
-        patch[key] =
-          body[key] === "" || body[key] === null ? undefined : sanitized[key];
+        patch[key] = body[key] === "" || body[key] === null ? undefined : sanitized[key];
       }
     }
     const diagnostics = updateLocalTranscriptionConfig(patch);
@@ -145,17 +144,11 @@ export async function POST(request: NextRequest) {
       );
     }
     if (!file.name.toLowerCase().endsWith(".wav")) {
-      return NextResponse.json(
-        { error: "Only WAV audio is accepted." },
-        { status: 415 }
-      );
+      return NextResponse.json({ error: "Only WAV audio is accepted." }, { status: 415 });
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
-    if (
-      bytes.toString("ascii", 0, 4) !== "RIFF" ||
-      bytes.toString("ascii", 8, 12) !== "WAVE"
-    ) {
+    if (bytes.toString("ascii", 0, 4) !== "RIFF" || bytes.toString("ascii", 8, 12) !== "WAVE") {
       return NextResponse.json(
         { error: "The uploaded audio is not a valid WAV container." },
         { status: 400 }
@@ -189,8 +182,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const wantsStream =
-      request.headers.get("accept")?.includes("application/x-ndjson") ?? false;
+    const wantsStream = request.headers.get("accept")?.includes("application/x-ndjson") ?? false;
 
     if (wantsStream) {
       const encoder = new TextEncoder();

@@ -45,10 +45,13 @@ export const mr: Record<MessageKey, string> = {
   "upload.gettingReady": "तयारी सुरू आहे",
   "upload.gettingReadyHelp": "मीडिया इंजिन सेट होत आहे, हे फक्त एकदाच होते.",
   "upload.unsupported": "हा ब्राउझर एडिटर चालवू शकत नाही",
-  "upload.unsupportedHelp": "एडिटिंगसाठी SharedArrayBuffer लागतो, ज्यासाठी cross-origin-isolated पेज आवश्यक आहे. HTTPS वर नवीन Chrome, Edge, Safari किंवा Firefox वापरून पाहा.",
+  "upload.unsupportedHelp":
+    "एडिटिंगसाठी SharedArrayBuffer लागतो, ज्यासाठी cross-origin-isolated पेज आवश्यक आहे. HTTPS वर नवीन Chrome, Edge, Safari किंवा Firefox वापरून पाहा.",
   "upload.unsupportedSimd": "हे डिव्हाइस एडिटर चालवू शकत नाही",
-  "upload.unsupportedSimdHelp": "एडिटिंगसाठी WebAssembly SIMD लागतो, ज्याचा सपोर्ट हा प्रोसेसर दाखवत नाही. Windows on Arm PC वर नवीन HotScript इन्स्टॉल करा — नवीन इन्स्टॉलरमध्ये native Arm64 बिल्ड आहे जो emulation मध्ये चालत नाही.",
-  "upload.compatibilityNotice": "कंपॅटिबिलिटी मोड: HotScript सिंगल-थ्रेड प्रोसेसिंगवर चालत आहे. एडिटिंग चालेल, पण काही कामांना जास्त वेळ लागू शकतो.",
+  "upload.unsupportedSimdHelp":
+    "एडिटिंगसाठी WebAssembly SIMD लागतो, ज्याचा सपोर्ट हा प्रोसेसर दाखवत नाही. Windows on Arm PC वर नवीन HotScript इन्स्टॉल करा — नवीन इन्स्टॉलरमध्ये native Arm64 बिल्ड आहे जो emulation मध्ये चालत नाही.",
+  "upload.compatibilityNotice":
+    "कंपॅटिबिलिटी मोड: HotScript सिंगल-थ्रेड प्रोसेसिंगवर चालत आहे. एडिटिंग चालेल, पण काही कामांना जास्त वेळ लागू शकतो.",
   "upload.transcribeTitle": "ट्रान्सक्राइब",
   "upload.transcribeText": "Whisper ने तुमच्या डिव्हाइसवर, किंवा SRT / VTT इम्पोर्ट करा.",
   "upload.editTitle": "एडिट",
@@ -70,10 +73,13 @@ export const mr: Record<MessageKey, string> = {
   "regen.fitTooLong": "या जागेसाठी खूप लांब आहे. ओळ लहान करा किंवा अधिक शब्द निवडा.",
   "regen.restore": "मूळ परत आणा",
   "regen.consent": "फक्त तुमच्या स्वतःच्या रेकॉर्डिंगवर, किंवा वक्त्याच्या संमतीने वापरा.",
-  "regen.notInstalled": "व्हॉइस इंजिन इन्स्टॉल नाही. HotScript फोल्डरमध्ये {command} चालवा, मग पुन्हा प्रयत्न करा.",
+  "regen.notInstalled":
+    "व्हॉइस इंजिन इन्स्टॉल नाही. HotScript फोल्डरमध्ये {command} चालवा, मग पुन्हा प्रयत्न करा.",
   "regen.install": "व्हॉइस इंजिन इन्स्टॉल करा",
-  "regen.installing": "व्हॉइस इंजिन इन्स्टॉल होत आहे. यात सुमारे 4 GB डाउनलोड होते आणि 10 ते 30 मिनिटे लागू शकतात. तुम्ही एडिटिंग सुरू ठेवू शकता.",
-  "regen.installNote": "इन्स्टॉल करताना एकदाच सुमारे 4 GB डाउनलोड होते आणि या कॉम्प्युटरवर uv किंवा Python 3.11 लागते.",
+  "regen.installing":
+    "व्हॉइस इंजिन इन्स्टॉल होत आहे. यात सुमारे 4 GB डाउनलोड होते आणि 10 ते 30 मिनिटे लागू शकतात. तुम्ही एडिटिंग सुरू ठेवू शकता.",
+  "regen.installNote":
+    "इन्स्टॉल करताना एकदाच सुमारे 4 GB डाउनलोड होते आणि या कॉम्प्युटरवर uv किंवा Python 3.11 लागते.",
   "regen.installFailed": "इन्स्टॉल अयशस्वी:",
   "regen.problemDeleted": "फक्त न कापलेले शब्द निवडा.",
   "regen.problemSpeakers": "एकाच वक्त्याचे शब्द निवडा.",
@@ -83,8 +89,10 @@ export const mr: Record<MessageKey, string> = {
   "regen.changed": "तयार करताना ट्रान्सक्रिप्ट बदलली. पुन्हा प्रयत्न करा.",
   "regen.failed": "ही ओळ तयार करता आली नाही.",
   "settings.followInstagram": "Instagram वर फॉलो करा",
-  "duplicates.betaNote": "Duplicate Takes अजून बीटामध्ये आहे. भाषेनुसार निकाल बदलू शकतात, म्हणून एक्सपोर्टपूर्वी प्रत्येक कट तपासा.",
-  "upload.heroText": "तुमच्या डिव्हाइसवर ट्रान्सक्राइब करा, फिलर, शांतता आणि पुन्हा घेतलेले टेक कापा, मग फायनल कट एक्सपोर्ट करा.",
+  "duplicates.betaNote":
+    "Duplicate Takes अजून बीटामध्ये आहे. भाषेनुसार निकाल बदलू शकतात, म्हणून एक्सपोर्टपूर्वी प्रत्येक कट तपासा.",
+  "upload.heroText":
+    "तुमच्या डिव्हाइसवर ट्रान्सक्राइब करा, फिलर, शांतता आणि पुन्हा घेतलेले टेक कापा, मग फायनल कट एक्सपोर्ट करा.",
   "editor.chooseTranscript": "आधी सोर्स मेनूमधून ट्रान्सक्रिप्ट फाइल निवडा.",
   "editor.chooseMedia": "कृपया व्हिडिओ किंवा ऑडिओ फाइल निवडा.",
   "editor.undo": "पूर्ववत करा (⌘Z)",
@@ -97,7 +105,8 @@ export const mr: Record<MessageKey, string> = {
   "transcript.wordsDeleted": "{count} शब्द",
   "transcript.replaceConfirm": "सध्याचे ट्रान्सक्रिप्ट या फाइलने बदलायचे?",
   "transcript.invalidFile": "SRT, VTT किंवा JSON ट्रान्सक्रिप्ट फाइल निवडा.",
-  "transcript.noSpeech": "कोणताही आवाज सापडला नाही. फाइलमध्ये ऑडिओ आहे का ते पाहा, किंवा ट्रान्सक्रिप्ट इम्पोर्ट करा.",
+  "transcript.noSpeech":
+    "कोणताही आवाज सापडला नाही. फाइलमध्ये ऑडिओ आहे का ते पाहा, किंवा ट्रान्सक्रिप्ट इम्पोर्ट करा.",
   "transcript.cut": "कापा",
   "transcript.follow": "प्लेहेडसोबत चला",
   "transcript.hideDeleted": "हटवलेले शब्द लपवा",
@@ -108,7 +117,8 @@ export const mr: Record<MessageKey, string> = {
   "transcript.joinClips": "क्लिप जोडा",
   "transcript.hesitation": "अडखळ सापडली (ट्रान्सक्राइब झाली नाही) — 'फिलर शब्द काढा' ने कापा",
   "transcript.textLabel": "ट्रान्सक्रिप्ट मजकूर",
-  "transcript.textHint": "ॲरो कीजने शब्दांवर फिरा आणि प्लेहेड तिथे न्या. Shift सोबत ॲरोने निवडा. Backspace किंवा Delete ने शब्द कापले जातात, Enter ने दुरुस्ती, Space ने प्ले किंवा पॉज, आणि Undo ने कट परत येतात.",
+  "transcript.textHint":
+    "ॲरो कीजने शब्दांवर फिरा आणि प्लेहेड तिथे न्या. Shift सोबत ॲरोने निवडा. Backspace किंवा Delete ने शब्द कापले जातात, Enter ने दुरुस्ती, Space ने प्ले किंवा पॉज, आणि Undo ने कट परत येतात.",
   "transcript.textHesitation": "[अडखळ]",
   "transcript.textCut": "कट: {text}",
   "transcript.textNothingToCut": "कापण्यासारखे काही नाही",
@@ -116,7 +126,7 @@ export const mr: Record<MessageKey, string> = {
   "transcript.textRedo": "पुन्हा करा",
   "tools.bulk": "ट्रान्सक्रिप्टची एकत्र साफसफाई",
   "tools.removeFillers": "फिलर शब्द काढा",
-  "tools.removeFillersTitle": "व्हिडिओमधून फिलर शब्द (\"um\", \"uh\", \"...\", …) कापा",
+  "tools.removeFillersTitle": 'व्हिडिओमधून फिलर शब्द ("um", "uh", "...", …) कापा',
   "tools.restoreFillers": "फिलर शब्द परत आणा",
   "tools.restoreFillersTitle": "कापलेले सर्व फिलर शब्द परत आणा",
   "tools.reviewFillers": "संभाव्य फिलर तपासा",
@@ -146,7 +156,8 @@ export const mr: Record<MessageKey, string> = {
   "timeline.speedCustom": "कस्टम स्पीड",
   "timeline.speedApplyAll": "सर्व क्लिपवर लागू करा",
   "timeline.maintainPitch": "ऑडिओ पिच कायम ठेवा",
-  "export.speedTimelineNote": "क्लिप स्पीड व्हिडिओ, ऑडिओ आणि सबटायटल एक्सपोर्टवर लागू होतो. टाइमलाइन एक्सपोर्टमध्ये मूळ स्पीड राहतो.",
+  "export.speedTimelineNote":
+    "क्लिप स्पीड व्हिडिओ, ऑडिओ आणि सबटायटल एक्सपोर्टवर लागू होतो. टाइमलाइन एक्सपोर्टमध्ये मूळ स्पीड राहतो.",
   "timeline.zoomOut": "झूम आउट",
   "timeline.fit": "विंडोमध्ये बसवा",
   "timeline.zoomIn": "झूम इन — टायमिंग नीट करण्यासाठी शब्दांच्या कडा ओढा",
@@ -172,7 +183,7 @@ export const mr: Record<MessageKey, string> = {
   "speaker.button": "स्पीकर",
   "speaker.search": "शोधा किंवा तयार करा…",
   "speaker.defaultName": "स्पीकर {number}",
-  "speaker.create": "\"{name}\" तयार करा",
+  "speaker.create": '"{name}" तयार करा',
   "export.title": "एक्सपोर्ट",
   "export.type": "एक्सपोर्टचा प्रकार",
   "export.video": "व्हिडिओ",
@@ -194,10 +205,14 @@ export const mr: Record<MessageKey, string> = {
   "export.speakerLabels": "स्पीकरची नावे समाविष्ट करा",
   "export.shortCues": "छोटे क्यू (≤5s)",
   "export.transcriptHelp": "स्पीकर लेबलसह मजकूर, कट काढून.",
-  "export.transcriptHelpTimestamps": "स्पीकर लेबलसह मजकूर, कट काढून. प्रत्येक पाळी एडिट केलेल्या टाइमलाइनच्या वेळेपासून सुरू होते.",
-  "export.transcriptHelpPdf": "PDF मध्ये साधा Latin फॉन्ट आहे — मराठीसारख्या पूर्ण Unicode लिपीसाठी DOCX निवडा.",
-  "export.subtitlesHelp": "SRT आणि VTT एडिट केलेली टाइमलाइन (कट लागू) वापरतात. JSON मध्ये पुन्हा इम्पोर्टसाठी पूर्ण शब्द-यादी राहते.",
-  "export.subtitlesHelpShortCues": "SRT आणि VTT एडिट केलेली टाइमलाइन (कट लागू) वापरतात, छोट्या वाक्याएवढ्या क्यूमध्ये (≤5s) विभागून. JSON मध्ये पुन्हा इम्पोर्टसाठी पूर्ण शब्द-यादी राहते.",
+  "export.transcriptHelpTimestamps":
+    "स्पीकर लेबलसह मजकूर, कट काढून. प्रत्येक पाळी एडिट केलेल्या टाइमलाइनच्या वेळेपासून सुरू होते.",
+  "export.transcriptHelpPdf":
+    "PDF मध्ये साधा Latin फॉन्ट आहे — मराठीसारख्या पूर्ण Unicode लिपीसाठी DOCX निवडा.",
+  "export.subtitlesHelp":
+    "SRT आणि VTT एडिट केलेली टाइमलाइन (कट लागू) वापरतात. JSON मध्ये पुन्हा इम्पोर्टसाठी पूर्ण शब्द-यादी राहते.",
+  "export.subtitlesHelpShortCues":
+    "SRT आणि VTT एडिट केलेली टाइमलाइन (कट लागू) वापरतात, छोट्या वाक्याएवढ्या क्यूमध्ये (≤5s) विभागून. JSON मध्ये पुन्हा इम्पोर्टसाठी पूर्ण शब्द-यादी राहते.",
   "export.encodingHelp": "ffmpeg.wasm ने री-एन्कोड होत आहे — मोठ्या फाइलना वेळ लागतो.",
   "export.reexport": "नवीन एडिटसह पुन्हा एक्सपोर्ट करा",
   "export.rendering": "तुमच्या ब्राउझरमध्ये रेंडर होत आहे…",
@@ -214,18 +229,22 @@ export const mr: Record<MessageKey, string> = {
   "export.downloadFormat": ".{format} डाउनलोड करा",
   "export.exportFormat": "{format} एक्सपोर्ट करा",
   "export.timeline": "टाइमलाइन",
-  "export.timelineTitle": "NLE / DAW सीक्वेन्स एक्सपोर्ट करा (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
+  "export.timelineTitle":
+    "NLE / DAW सीक्वेन्स एक्सपोर्ट करा (Resolve, Premiere, Final Cut, Pro Tools, Reaper, Blender)",
   "export.nle": "फॉरमॅट",
   "export.frameRate": "फ्रेम रेट",
-  "export.timelineHelp": "सीक्वेन्स तुमच्या मूळ मीडियाला फाइल-नावाने जोडतो — इम्पोर्टनंतर NLE मध्ये relink करा.",
+  "export.timelineHelp":
+    "सीक्वेन्स तुमच्या मूळ मीडियाला फाइल-नावाने जोडतो — इम्पोर्टनंतर NLE मध्ये relink करा.",
   "export.timelineHelpAaf": "Pro Tools / Logic AAF (फक्त मेटाडेटा).",
   "export.timelineHelpFcpx": "Final Cut Pro FCPXML.",
   "export.timelineHelpPremiere": "Adobe Premiere Pro XML (xmeml).",
   "export.timelineHelpResolve": "DaVinci Resolve XML (xmeml).",
   "export.timelineHelpReaper": "Reaper प्रोजेक्ट (.rpp).",
   "export.timelineHelpSamplitude": "Samplitude EDL (.edl) — Reaper मध्येही थेट उघडतो.",
-  "export.timelineHelpBlender": "Blender व्हिडिओ एडिटिंग प्रोजेक्ट (.blend, Blender 5.2+) — तो मूळ मीडियाच्याच फोल्डरमध्ये सेव्ह करा.",
-  "export.aafOverCap": "या एडिटमध्ये {count} क्लिप आहेत; AAF मध्ये जास्तीत जास्त {max} चालतात. त्याऐवजी Resolve, Premiere, Final Cut, Reaper किंवा Samplitude EDL वापरा.",
+  "export.timelineHelpBlender":
+    "Blender व्हिडिओ एडिटिंग प्रोजेक्ट (.blend, Blender 5.2+) — तो मूळ मीडियाच्याच फोल्डरमध्ये सेव्ह करा.",
+  "export.aafOverCap":
+    "या एडिटमध्ये {count} क्लिप आहेत; AAF मध्ये जास्तीत जास्त {max} चालतात. त्याऐवजी Resolve, Premiere, Final Cut, Reaper किंवा Samplitude EDL वापरा.",
   "export.preparing": "तयारी सुरू आहे…",
   "import.reading": "ट्रान्सक्रिप्ट वाचत आहे…",
   "import.importing": "इम्पोर्ट…",
@@ -243,7 +262,8 @@ export const mr: Record<MessageKey, string> = {
   "social.xProfile": "X प्रोफाइल",
   "globalError.title": "HotScript — काहीतरी चुकले",
   "globalError.heading": "काहीतरी चुकले",
-  "globalError.body": "एडिटरमध्ये अनपेक्षित त्रुटी आली. तुमचे सेव्ह केलेले प्रोजेक्ट याच डिव्हाइसवर आहेत — पेज रीलोड केल्यावर ते परत यायला हवेत.",
+  "globalError.body":
+    "एडिटरमध्ये अनपेक्षित त्रुटी आली. तुमचे सेव्ह केलेले प्रोजेक्ट याच डिव्हाइसवर आहेत — पेज रीलोड केल्यावर ते परत यायला हवेत.",
   "progress.loadingMedia": "मीडिया लोड होत आहे…",
   "progress.loadingMediaEngine": "मीडिया इंजिन लोड होत आहे…",
   "progress.extractingAudio": "ऑडिओ काढत आहे…",
@@ -260,17 +280,21 @@ export const mr: Record<MessageKey, string> = {
   "progress.speakers": "स्पीकर ओळखत आहे…",
   "error.selectModel": "ट्रान्सक्राइब करण्यासाठी स्पीच मॉडेल निवडा.",
   "error.workerCrashed": "ट्रान्सक्रिप्शन वर्कर क्रॅश झाला.",
-  "error.mediaEngineNetwork": "मीडिया इंजिन लोड झाले नाही — कनेक्शन तुटले. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.",
-  "error.mediaEngineStalled": "मीडिया इंजिनने प्रतिसाद देणे थांबवले आणि ते पुन्हा सुरू झाले. मेमरी मोकळी करण्यासाठी इतर ॲप आणि टॅब बंद करा, मग पुन्हा प्रयत्न करा.",
+  "error.mediaEngineNetwork":
+    "मीडिया इंजिन लोड झाले नाही — कनेक्शन तुटले. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.",
+  "error.mediaEngineStalled":
+    "मीडिया इंजिनने प्रतिसाद देणे थांबवले आणि ते पुन्हा सुरू झाले. मेमरी मोकळी करण्यासाठी इतर ॲप आणि टॅब बंद करा, मग पुन्हा प्रयत्न करा.",
   "error.mediaEngineNotReady": "मीडिया इंजिन अजून तयार नाही — पेज रीलोड करून पुन्हा प्रयत्न करा.",
-  "error.simdUnsupported": "हा प्रोसेसर WebAssembly SIMD सपोर्ट करत नाही, जो मीडिया इंजिनला लागतो. Windows on Arm PC वर नवीन HotScript इन्स्टॉल करा — नवीन इन्स्टॉलरमध्ये native Arm64 बिल्ड आहे जो emulation मध्ये चालत नाही.",
+  "error.simdUnsupported":
+    "हा प्रोसेसर WebAssembly SIMD सपोर्ट करत नाही, जो मीडिया इंजिनला लागतो. Windows on Arm PC वर नवीन HotScript इन्स्टॉल करा — नवीन इन्स्टॉलरमध्ये native Arm64 बिल्ड आहे जो emulation मध्ये चालत नाही.",
   "error.processFile": "ही फाइल प्रोसेस होऊ शकली नाही.",
   "error.extractAudio": "या फाइलमधून ऑडिओ काढता आला नाही.",
   "error.nothingToExport": "सर्व काही हटवले आहे — एक्सपोर्ट करण्यासारखे काही नाही.",
   "error.videoExport": "व्हिडिओ रेंडर करताना एक्सपोर्ट अयशस्वी झाले.",
   "error.audioExport": "ऑडिओ रेंडर करताना एक्सपोर्ट अयशस्वी झाले.",
   "error.exportSave": "एक्सपोर्ट केलेली फाइल सेव्ह होऊ शकली नाही.",
-  "error.diskFull": "काम पूर्ण करण्यासाठी डिस्कवर पुरेशी जागा नाही. थोडी जागा मोकळी करा आणि पुन्हा प्रयत्न करा.",
+  "error.diskFull":
+    "काम पूर्ण करण्यासाठी डिस्कवर पुरेशी जागा नाही. थोडी जागा मोकळी करा आणि पुन्हा प्रयत्न करा.",
   "error.export": "एक्सपोर्ट अयशस्वी झाले.",
   "error.timelineExport": "टाइमलाइन एक्सपोर्ट अयशस्वी झाले.",
   "error.timelineEmpty": "टाइमलाइनवर ठेवण्यासारखे काही नाही.",
@@ -278,14 +302,16 @@ export const mr: Record<MessageKey, string> = {
   "error.emptyTranscript": "ती ट्रान्सक्रिप्ट फाइल रिकामी आहे.",
   "error.noTimedWords": "त्या ट्रान्सक्रिप्टमध्ये वेळ असलेले शब्द सापडले नाहीत.",
   "error.parseJson": "ते JSON ट्रान्सक्रिप्ट वाचता आले नाही.",
-  "error.jsonShape": "JSON शब्दांचा array किंवा { \"words\": [...] } असावा.",
+  "error.jsonShape": 'JSON शब्दांचा array किंवा { "words": [...] } असावा.',
   "error.noWords": "एक्सपोर्ट करण्यासाठी शब्द नाहीत.",
   "error.projectMissing": "तो प्रोजेक्ट आता सेव्ह केलेला नाही.",
   "error.openProject": "तो प्रोजेक्ट उघडता आला नाही.",
   "error.removeProject": "तो प्रोजेक्ट काढता आला नाही.",
   "error.readTranscript": "ते ट्रान्सक्रिप्ट वाचता आले नाही.",
   "error.clearRecent": "अलीकडील प्रोजेक्ट साफ करता आले नाहीत.",
-  "error.modelDownload": "स्पीच मॉडेल पूर्ण डाउनलोड झाले नाही — कनेक्शन तुटले. इंटरनेट तपासून पुन्हा प्रयत्न करा; डाउनलोड झालेले भाग ठेवले आहेत.",
-  "error.gpuReset": "GPU रीसेट झाल्याने ट्रान्सक्रिप्शन थांबले (बहुतेक स्क्रीन लॉक केल्यानंतर). कृपया पुन्हा प्रयत्न करा.",
+  "error.modelDownload":
+    "स्पीच मॉडेल पूर्ण डाउनलोड झाले नाही — कनेक्शन तुटले. इंटरनेट तपासून पुन्हा प्रयत्न करा; डाउनलोड झालेले भाग ठेवले आहेत.",
+  "error.gpuReset":
+    "GPU रीसेट झाल्याने ट्रान्सक्रिप्शन थांबले (बहुतेक स्क्रीन लॉक केल्यानंतर). कृपया पुन्हा प्रयत्न करा.",
   "confirm.clearRecent": "सर्व अलीकडील प्रोजेक्ट काढायचे? त्यांचे सेव्ह केलेले एडिट हटवले जातील.",
 };

@@ -90,7 +90,11 @@ async function fetchTarget(target) {
   const dir = join(root, "build", "uv", target);
   const bin = join(dir, binName(target));
   const stamp = join(dir, ".version");
-  if (existsSync(bin) && existsSync(stamp) && readFileSync(stamp, "utf8").trim() === `${UV_VERSION} ${sha256}`) {
+  if (
+    existsSync(bin) &&
+    existsSync(stamp) &&
+    readFileSync(stamp, "utf8").trim() === `${UV_VERSION} ${sha256}`
+  ) {
     console.log(`[fetch-uv] ${target}: up to date`);
     return;
   }
@@ -99,7 +103,8 @@ async function fetchTarget(target) {
   if (!res.ok) throw new Error(`GET ${archive} → ${res.status} ${res.statusText}`);
   const buf = Buffer.from(await res.arrayBuffer());
   const actual = createHash("sha256").update(buf).digest("hex");
-  if (actual !== sha256) throw new Error(`Checksum mismatch for ${archive}: expected ${sha256}, got ${actual}`);
+  if (actual !== sha256)
+    throw new Error(`Checksum mismatch for ${archive}: expected ${sha256}, got ${actual}`);
 
   const work = mkdtempSync(join(tmpdir(), "hotscript-uv-"));
   try {
@@ -129,7 +134,9 @@ async function main() {
     ? [`${os}-${process.arch}`].filter((t) => TARGETS[t])
     : Object.keys(TARGETS).filter((t) => os && t.startsWith(`${os}-`));
   if (targets.length === 0) {
-    console.warn(`[fetch-uv] no bundled uv for ${process.platform}-${process.arch}; setup will look for uv or Python on PATH.`);
+    console.warn(
+      `[fetch-uv] no bundled uv for ${process.platform}-${process.arch}; setup will look for uv or Python on PATH.`
+    );
     return;
   }
   for (const target of targets) await fetchTarget(target);

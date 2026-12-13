@@ -51,11 +51,7 @@ export type DuplicateMatchType = "type1" | "type2";
 
 export type TakeRecommendedAction = "keep" | "remove" | "needs-review";
 
-export type GroupReviewStatus =
-  | "recommended"
-  | "manual-review"
-  | "ignored"
-  | "resolved";
+export type GroupReviewStatus = "recommended" | "manual-review" | "ignored" | "resolved";
 
 export interface TakeScores {
   similarity: number;
@@ -219,7 +215,8 @@ function loanwordSkeleton(tok: string, isDeva: boolean): string {
 /** `a` and `b` differ by exactly one dropped consonant that isn't the first or last. */
 function oneInteriorDeletion(a: string, b: string): boolean {
   const [s, l] = a.length < b.length ? [a, b] : [b, a];
-  if (l.length - s.length !== 1 || s[0] !== l[0] || s[s.length - 1] !== l[l.length - 1]) return false;
+  if (l.length - s.length !== 1 || s[0] !== l[0] || s[s.length - 1] !== l[l.length - 1])
+    return false;
   for (let i = 1; i < l.length - 1; i++) {
     if (l.slice(0, i) + l.slice(i + 1) === s) return true;
   }
@@ -254,8 +251,7 @@ function buildSegmentFromRange(
 
   const lastPiece = pieces[pieces.length - 1];
   const lastToken = canonicalTokens[canonicalTokens.length - 1] ?? "";
-  const isDevaSentenceEnd =
-    isIndicPhoneticPiece(lastPiece) && lastPiece.hasSentenceEndPunct;
+  const isDevaSentenceEnd = isIndicPhoneticPiece(lastPiece) && lastPiece.hasSentenceEndPunct;
   const abruptEnding =
     lastPiece.hasIncompleteDash ||
     lastPiece.hasEllipsis ||
@@ -288,10 +284,7 @@ function buildSegmentFromRange(
  * (e.g., "I wanted to tell you I wanted to tell you something important" or
  * "... how to talk | इसमें से एक skill ... | इसमें से एक skill ...").
  */
-function findInlineRestartSplits(
-  sliceWords: Word[],
-  slicePieces: CanonicalWordPiece[]
-): number[] {
+function findInlineRestartSplits(sliceWords: Word[], slicePieces: CanonicalWordPiece[]): number[] {
   const splitSet = new Set<number>();
   const n = sliceWords.length;
   if (n < 5) return [];
@@ -299,9 +292,7 @@ function findInlineRestartSplits(
   const getBigram = (idx: number): [string, string] | null => {
     if (idx < 0 || idx + 1 >= n) return null;
     const t0 = slicePieces[idx].canonicalTokens[0];
-    const t1 =
-      slicePieces[idx].canonicalTokens[1] ??
-      slicePieces[idx + 1]?.canonicalTokens[0];
+    const t1 = slicePieces[idx].canonicalTokens[1] ?? slicePieces[idx + 1]?.canonicalTokens[0];
     if (!t0 || !t1) return null;
     return [t0, t1];
   };
@@ -317,11 +308,8 @@ function findInlineRestartSplits(
     if (!anchorBg || !candBg) continue;
 
     const bigramMatches =
-      tokensRoughlyEqual(anchorBg[0], candBg[0]) &&
-      tokensRoughlyEqual(anchorBg[1], candBg[1]);
-    const hasContentAnchor =
-      !isStopword(anchorBg[0]) ||
-      !isStopword(anchorBg[1]);
+      tokensRoughlyEqual(anchorBg[0], candBg[0]) && tokensRoughlyEqual(anchorBg[1], candBg[1]);
+    const hasContentAnchor = !isStopword(anchorBg[0]) || !isStopword(anchorBg[1]);
 
     if (
       bigramMatches &&
@@ -345,10 +333,7 @@ function findInlineRestartSplits(
     for (let i = j + 2; i <= limitI; i++) {
       const bgI = getBigram(i);
       if (!bgI) continue;
-      if (
-        !tokensRoughlyEqual(bgJ[0], bgI[0]) ||
-        !tokensRoughlyEqual(bgJ[1], bgI[1])
-      ) {
+      if (!tokensRoughlyEqual(bgJ[0], bgI[0]) || !tokensRoughlyEqual(bgJ[1], bgI[1])) {
         continue;
       }
       const t2I = slicePieces[i + 2]?.canonicalTokens[0];
@@ -374,8 +359,7 @@ function findInlineRestartSplits(
           }
           if (!isStopword(prevTok)) break;
         }
-        const gapBeforeSnap =
-          snapJ === 0 ? 0 : sliceWords[snapJ].start - sliceWords[snapJ - 1].end;
+        const gapBeforeSnap = snapJ === 0 ? 0 : sliceWords[snapJ].start - sliceWords[snapJ - 1].end;
         if (snapJ > 0 && (gapBeforeSnap >= 0.35 || i - snapJ >= 3)) {
           splitSet.add(snapJ);
         }
@@ -400,22 +384,17 @@ function segmentTranscriptForDuplicatesWithMeta(
   const activeWords = words.filter((w) => !w.deleted);
   if (activeWords.length === 0) return { segments: [] };
 
-  const pieces = activeWords.map((w, idx) =>
-    normalizeWordForComparison(w.text, idx, w.id)
-  );
+  const pieces = activeWords.map((w, idx) => normalizeWordForComparison(w.text, idx, w.id));
 
   // First split on strong boundaries (sentence punctuation, >=0.65s pauses, speaker change, ellipsis/dash pause)
-  const rawClauses: Array<{ start: number; end: number; pauseAfter: number }> =
-    [];
+  const rawClauses: Array<{ start: number; end: number; pauseAfter: number }> = [];
   let clauseStart = 0;
   for (let i = 0; i < activeWords.length; i++) {
     const isLast = i === activeWords.length - 1;
     const gapAfter = isLast ? 0 : activeWords[i + 1].start - activeWords[i].end;
     const speakerChanged = !isLast && activeWords[i + 1].speaker !== activeWords[i].speaker;
     const punctBreak =
-      pieces[i].hasSentenceEndPunct ||
-      pieces[i].hasIncompleteDash ||
-      pieces[i].hasEllipsis;
+      pieces[i].hasSentenceEndPunct || pieces[i].hasIncompleteDash || pieces[i].hasEllipsis;
 
     if (isLast || punctBreak || gapAfter >= PAUSE_SPLIT_S || speakerChanged) {
       rawClauses.push({ start: clauseStart, end: i + 1, pauseAfter: Math.max(0, gapAfter) });
@@ -444,15 +423,8 @@ function segmentTranscriptForDuplicatesWithMeta(
       const a = cuts[k];
       const b = cuts[k + 1];
       const subPause =
-        k === cuts.length - 2
-          ? clause.pauseAfter
-          : Math.max(0.25, cw[b].start - cw[b - 1].end);
-      const seg = buildSegmentFromRange(
-        cw.slice(a, b),
-        cp.slice(a, b),
-        subPause,
-        segments.length
-      );
+        k === cuts.length - 2 ? clause.pauseAfter : Math.max(0.25, cw[b].start - cw[b - 1].end);
+      const seg = buildSegmentFromRange(cw.slice(a, b), cp.slice(a, b), subPause, segments.length);
       if (seg && seg.canonicalTokens.length >= 2) segments.push(seg);
     }
   }
@@ -477,9 +449,7 @@ function segmentTranscriptForDuplicatesWithMeta(
   };
 }
 
-export function segmentTranscriptForDuplicates(
-  words: Word[]
-): CandidateSegment[] {
+export function segmentTranscriptForDuplicates(words: Word[]): CandidateSegment[] {
   return segmentTranscriptForDuplicatesWithMeta(words).segments;
 }
 
@@ -583,7 +553,12 @@ function isEitherOrPair(segA: CandidateSegment, segB: CandidateSegment): boolean
  * after two different numbers is two facts, not a retake.
  */
 function followsDifferentNumbers(segA: CandidateSegment, segB: CandidateSegment): boolean {
-  if (!segA.prevText || !segB.prevText || segA.prevKey === undefined || segB.prevKey === undefined) {
+  if (
+    !segA.prevText ||
+    !segB.prevText ||
+    segA.prevKey === undefined ||
+    segB.prevKey === undefined
+  ) {
     return false;
   }
   if (segA.prevKey === segB.prevKey) return false;
@@ -599,7 +574,12 @@ function tightestSubsequenceWindow(shorter: CandidateSegment, longer: CandidateS
   const b = longer.canonicalTokens;
   const need = Math.max(1, a.length - (a.length >= 4 ? 1 : 0));
   const eq = (x: number, y: number) =>
-    tokensMatchWithCrossScript(a[x], shorter.tokenIsDevanagari[x], b[y], longer.tokenIsDevanagari[y]);
+    tokensMatchWithCrossScript(
+      a[x],
+      shorter.tokenIsDevanagari[x],
+      b[y],
+      longer.tokenIsDevanagari[y]
+    );
   let best = Infinity;
   for (let skipFirst = 0; skipFirst <= a.length - need; skipFirst++) {
     for (let start = 0; start < b.length; start++) {
@@ -675,15 +655,11 @@ function scoreCandidatePair(
         sharedB++;
       }
     }
-    sharedContent =
-      segA.contentTokens.length <= segB.contentTokens.length ? sharedA : sharedB;
+    sharedContent = segA.contentTokens.length <= segB.contentTokens.length ? sharedA : sharedB;
   } else {
     const contentBSet = new Set(segB.contentTokens);
     for (const ct of segA.contentTokens) {
-      if (
-        contentBSet.has(ct) ||
-        segB.contentTokens.some((bTok) => tokensRoughlyEqual(ct, bTok))
-      ) {
+      if (contentBSet.has(ct) || segB.contentTokens.some((bTok) => tokensRoughlyEqual(ct, bTok))) {
         sharedContent++;
       }
     }
@@ -734,11 +710,7 @@ function scoreCandidatePair(
 
   // Classify TYPE 1 (exact / near-identical) vs TYPE 2 (partial / incomplete / restarted)
   let matchType: DuplicateMatchType | null = null;
-  if (
-    symmetricSim >= 0.75 &&
-    lengthRatio >= 0.7 &&
-    (sharedContent >= 2 || symmetricSim >= 0.85)
-  ) {
+  if (symmetricSim >= 0.75 && lengthRatio >= 0.7 && (sharedContent >= 2 || symmetricSim >= 0.85)) {
     matchType = "type1";
   } else if (
     (containmentShortInLong >= 0.75 || prefixRatio >= 0.65) &&
@@ -758,10 +730,7 @@ function scoreCandidatePair(
       tightestSubsequenceWindow(shorter, longer) > shorter.canonicalTokens.length + 2;
     const isGenuinePartialOrRestart =
       !scattered &&
-      (lengthRatio < 0.85 ||
-      shorter.abruptEnding ||
-      prefixRatio >= 0.75 ||
-      contentJaccard >= 0.55);
+      (lengthRatio < 0.85 || shorter.abruptEnding || prefixRatio >= 0.75 || contentJaccard >= 0.55);
     if (isGenuinePartialOrRestart) {
       matchType = "type2";
     }
@@ -882,8 +851,7 @@ function buildControlledGroups(
   for (const e of evidence) {
     edgeMap.set(`${Math.min(e.a, e.b)}:${Math.max(e.a, e.b)}`, e);
   }
-  const getEdge = (u: number, v: number) =>
-    edgeMap.get(`${Math.min(u, v)}:${Math.max(u, v)}`);
+  const getEdge = (u: number, v: number) => edgeMap.get(`${Math.min(u, v)}:${Math.max(u, v)}`);
 
   const sortedEdges = [...evidence].sort((x, y) => y.score - x.score);
   const assignedGroup = new Map<number, number>();
@@ -1009,8 +977,7 @@ function scoreAndRankGroup(
     // Duration & pacing coherence (avoids rewarding mangled ultra-short/run-on noise)
     const dur = Math.max(0.1, seg.end - seg.start);
     const secPerWord = dur / seg.words.length;
-    const coherenceScore =
-      secPerWord >= 0.12 && secPerWord <= 1.6 ? 0.9 : 0.55;
+    const coherenceScore = secPerWord >= 0.12 && secPerWord <= 1.6 ? 0.9 : 0.55;
 
     // Raw ASR quality check (absence of Unicode U+FFFD issues)
     const hasUnicodeIssue = seg.words.some((w) => w.unicodeIssue === "replacement-char");
@@ -1030,12 +997,11 @@ function scoreAndRankGroup(
     );
 
     const similarity = Number(
-      (
-        members.length <= 1
-          ? 1
-          : edges
-              .filter((e) => e.a === memberIndices[idx] || e.b === memberIndices[idx])
-              .reduce((max, e) => Math.max(max, e.score), 0)
+      (members.length <= 1
+        ? 1
+        : edges
+            .filter((e) => e.a === memberIndices[idx] || e.b === memberIndices[idx])
+            .reduce((max, e) => Math.max(max, e.score), 0)
       ).toFixed(3)
     );
 
@@ -1064,26 +1030,17 @@ function scoreAndRankGroup(
 
   // Determine overall group detection confidence
   const avgEdge =
-    edges.length > 0
-      ? edges.reduce((sum, e) => sum + e.score, 0) / edges.length
-      : 0.6;
-  const maxContentShared = edges.reduce(
-    (m, e) => Math.max(m, e.sharedContentCount),
-    0
-  );
+    edges.length > 0 ? edges.reduce((sum, e) => sum + e.score, 0) / edges.length : 0.6;
+  const maxContentShared = edges.reduce((m, e) => Math.max(m, e.sharedContentCount), 0);
   const overallConfidence = Number(
     Math.min(
       1,
-      avgEdge * 0.85 +
-        (maxContentShared >= 3 ? 0.12 : 0.04) -
-        (crossSpeaker ? 0.15 : 0)
+      avgEdge * 0.85 + (maxContentShared >= 3 ? 0.12 : 0.04) - (crossSpeaker ? 0.15 : 0)
     ).toFixed(3)
   );
 
   // Pick candidate benchmark keeper(s) before unique-token check
-  const completeIndices = rawTakes
-    .filter((t) => t.isComplete)
-    .map((t) => t.idx);
+  const completeIndices = rawTakes.filter((t) => t.isComplete).map((t) => t.idx);
 
   // Determine tentative keeper: highest completeness, breaking ties within 0.02 in favor of the later take
   let benchmarkIdx =
@@ -1094,9 +1051,7 @@ function scoreAndRankGroup(
           if (b !== a) return b - a;
           return rawTakes[b].seg.words.length - rawTakes[a].seg.words.length;
         })[0]
-      : rawTakes
-          .slice()
-          .sort((a, b) => b.completeness - a.completeness || b.idx - a.idx)[0].idx;
+      : rawTakes.slice().sort((a, b) => b.completeness - a.completeness || b.idx - a.idx)[0].idx;
 
   // A complete line said again straight away with only its last word changed
   // ("…का video बताया। | …का video दिखाया।") is a self-correction: the later
@@ -1132,10 +1087,7 @@ function scoreAndRankGroup(
           if (isStopword(b)) return false;
           return (
             tokensRoughlyEqual(tok, b) ||
-            (tok.length >= 4 &&
-              !/\d/.test(tok) &&
-              b.startsWith(tok) &&
-              b.length - tok.length <= 4)
+            (tok.length >= 4 && !/\d/.test(tok) && b.startsWith(tok) && b.length - tok.length <= 4)
           );
         });
       if (!inBenchmark) {
@@ -1165,9 +1117,7 @@ function scoreAndRankGroup(
 
   // Apply Recommendation Rules A–F cleanly
   const groupId = `dup-${takesWithUnique[0].seg.words[0].id}-${takesWithUnique[takesWithUnique.length - 1].seg.words[0].id}`;
-  let groupStatus: GroupReviewStatus = ignoredGroupIds.has(groupId)
-    ? "ignored"
-    : "recommended";
+  let groupStatus: GroupReviewStatus = ignoredGroupIds.has(groupId) ? "ignored" : "recommended";
   let recommendedKeeperId: string | null = null;
   const actions = new Map<number, { action: TakeRecommendedAction; reason: string }>();
 
@@ -1188,8 +1138,7 @@ function scoreAndRankGroup(
     for (const rt of takesWithUnique) {
       actions.set(rt.idx, {
         action: "needs-review",
-        reason:
-          "All takes appear incomplete or restarted — choose which take to keep manually.",
+        reason: "All takes appear incomplete or restarted — choose which take to keep manually.",
       });
     }
   } else if (completeIndices.length >= 2) {
@@ -1217,8 +1166,7 @@ function scoreAndRankGroup(
             keeperSeg.canonicalTokens,
             rt.seg.tokenIsDevanagari,
             keeperSeg.tokenIsDevanagari
-          ) /
-          Math.max(rt.seg.canonicalTokens.length, keeperSeg.canonicalTokens.length);
+          ) / Math.max(rt.seg.canonicalTokens.length, keeperSeg.canonicalTokens.length);
         // A shorter complete take whose every word is said again, in order,
         // by the keeper ("Welcome back to the channel." vs "Welcome back to
         // the channel everyone.") is covered too.
@@ -1231,7 +1179,8 @@ function scoreAndRankGroup(
             keeperSeg.canonicalTokens,
             rt.seg.tokenIsDevanagari,
             keeperSeg.tokenIsDevanagari
-          ) >= rtLen - (rtLen >= 10 ? 1 : 0);
+          ) >=
+            rtLen - (rtLen >= 10 ? 1 : 0);
         const essentiallyIdenticalDuplicate =
           rt.uniqueTokens.length === 0 && (simToKeeper >= 0.88 || containedInKeeper);
 
@@ -1354,8 +1303,7 @@ function scoreAndRankGroup(
     (t) => t.uniqueTokens.length > 0 && t.recommendedAction !== "keep"
   );
 
-  const keeperNum =
-    finalTakes.findIndex((t) => t.id === recommendedKeeperId) + 1;
+  const keeperNum = finalTakes.findIndex((t) => t.id === recommendedKeeperId) + 1;
   const summary =
     matchType === "type1"
       ? `${finalTakes.length} near-identical takes`
@@ -1487,10 +1435,7 @@ export function validateNoBrokenSentences(
 
 function isAllStopwords(wordText: string): boolean {
   const piece = normalizeWordForComparison(wordText, 0, 0);
-  return (
-    piece.canonicalTokens.length > 0 &&
-    piece.canonicalTokens.every((t) => isStopword(t))
-  );
+  return piece.canonicalTokens.length > 0 && piece.canonicalTokens.every((t) => isStopword(t));
 }
 
 /**
@@ -1517,9 +1462,7 @@ export function planSafeDuplicateCuts(
     };
   }
 
-  const rawSet = new Set(
-    candidateWordIds.filter((id) => !protectedWordIds.has(id))
-  );
+  const rawSet = new Set(candidateWordIds.filter((id) => !protectedWordIds.has(id)));
   const marked = active.map((w) => rawSet.has(w.id));
 
   // Build contiguous spans of marked indices
@@ -1718,10 +1661,7 @@ export interface DuplicateRemovalSelection {
  * or, when none are left, groups that need review. It matches the panel
  * headline ("17 duplicate takes found"), so all counts agree.
  */
-export function duplicateBadgeCount(
-  words: Word[],
-  analysis: DuplicateTakeAnalysis | null
-): number {
+export function duplicateBadgeCount(words: Word[], analysis: DuplicateTakeAnalysis | null): number {
   const { takesToRemove, reviewGroups } = selectDuplicateRemoval(words, analysis);
   return takesToRemove.length > 0 ? takesToRemove.length : reviewGroups.length;
 }
@@ -1739,9 +1679,7 @@ export function selectDuplicateRemoval(
     if (w.deleted) wordDeletedSet.add(w.id);
   }
 
-  const allGroups = (analysis?.groups ?? []).filter(
-    (g) => g.status !== "ignored"
-  );
+  const allGroups = (analysis?.groups ?? []).filter((g) => g.status !== "ignored");
   const confirmedGroups: ConfirmedDuplicateGroupEntry[] = [];
   const reviewGroups: DuplicateTakeGroup[] = [];
   const takesToRemove: DuplicateTake[] = [];
@@ -1753,12 +1691,9 @@ export function selectDuplicateRemoval(
       reviewGroups.push(group);
       continue;
     }
-    const bestTake =
-      group.takes.find((t) => t.id === group.recommendedKeeperId) ?? null;
+    const bestTake = group.takes.find((t) => t.id === group.recommendedKeeperId) ?? null;
     const activeDuplicates = group.takes.filter(
-      (t) =>
-        t.recommendedAction === "remove" &&
-        t.wordIds.some((id) => !wordDeletedSet.has(id))
+      (t) => t.recommendedAction === "remove" && t.wordIds.some((id) => !wordDeletedSet.has(id))
     );
     if (bestTake && activeDuplicates.length > 0) {
       confirmedGroups.push({ group, bestTake, duplicates: activeDuplicates });
@@ -1848,9 +1783,29 @@ const isClauseJoiner = (key: string): boolean => activeProfile.clauseJoiners.has
 
 /** Negations (canonical keys) in every supported language. */
 const NEGATION_KEYS: ReadonlySet<string> = new Set(
-  ["नहीं", "nahi", "nahin", "na", "ना", "नाही", "نہیں", "نا", "not", "no", "nicht", "kein", "pas", "non", "nao", "não", "inte", "ej", "不", "没", "没有"].flatMap(
-    (w) => normalizeWordForComparison(w, 0, 0).canonicalTokens.join("") || w
-  )
+  [
+    "नहीं",
+    "nahi",
+    "nahin",
+    "na",
+    "ना",
+    "नाही",
+    "نہیں",
+    "نا",
+    "not",
+    "no",
+    "nicht",
+    "kein",
+    "pas",
+    "non",
+    "nao",
+    "não",
+    "inte",
+    "ej",
+    "不",
+    "没",
+    "没有",
+  ].flatMap((w) => normalizeWordForComparison(w, 0, 0).canonicalTokens.join("") || w)
 );
 const isNegation = (key: string): boolean => NEGATION_KEYS.has(key);
 
@@ -1864,15 +1819,52 @@ const isNegation = (key: string): boolean => NEGATION_KEYS.has(key);
  * with common words.
  */
 const RAW_NUMBER_SCALE_WORDS = [
-  "hundred", "thousand", "million", "billion", "lakh", "lakhs", "crore", "crores",
-  "हज़ार", "हजार", "लाख", "करोड़", "करोड", "कोटी",
-  "হাজার", "লাখ", "কোটি", "হাজাৰ",
-  "நூறு", "நூற்று", "ஆயிரம்", "ஆயிரத்து", "லட்சம்", "கோடி",
-  "వంద", "వందల", "వేయి", "వేల", "లక్ష", "లక్షల", "కోటి", "కోట్ల",
-  "ನೂರು", "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ",
-  "നൂറ്", "ആയിരം", "ലക്ഷം", "കോടി",
-  "હજાર", "લાખ", "કરોડ",
-  "ਹਜ਼ਾਰ", "ਲੱਖ", "ਕਰੋੜ",
+  "hundred",
+  "thousand",
+  "million",
+  "billion",
+  "lakh",
+  "lakhs",
+  "crore",
+  "crores",
+  "हज़ार",
+  "हजार",
+  "लाख",
+  "करोड़",
+  "करोड",
+  "कोटी",
+  "হাজার",
+  "লাখ",
+  "কোটি",
+  "হাজাৰ",
+  "நூறு",
+  "நூற்று",
+  "ஆயிரம்",
+  "ஆயிரத்து",
+  "லட்சம்",
+  "கோடி",
+  "వంద",
+  "వందల",
+  "వేయి",
+  "వేల",
+  "లక్ష",
+  "లక్షల",
+  "కోటి",
+  "కోట్ల",
+  "ನೂರು",
+  "ಸಾವಿರ",
+  "ಲಕ್ಷ",
+  "ಕೋಟಿ",
+  "നൂറ്",
+  "ആയിരം",
+  "ലക്ഷം",
+  "കോടി",
+  "હજાર",
+  "લાખ",
+  "કરોડ",
+  "ਹਜ਼ਾਰ",
+  "ਲੱਖ",
+  "ਕਰੋੜ",
 ];
 /**
  * Ordinals ("fifth", "ninth") in each supported language, written in each
@@ -1880,22 +1872,143 @@ const RAW_NUMBER_SCALE_WORDS = [
  * double as common words (Hindi पहले "before", Tamil முதல் "from") are left out.
  */
 const RAW_ORDINAL_WORDS = [
-  "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
-  "पहला", "दूसरा", "दूसरे", "दूसरी", "तीसरा", "तीसरे", "तीसरी", "चौथा", "चौथे", "पाँचवाँ", "पांचवां", "पाँचवें", "पांचवें",
-  "छठा", "छठे", "सातवाँ", "सातवें", "आठवाँ", "आठवें", "नौवाँ", "नौवें", "दसवाँ", "दसवें",
-  "पहिला", "दुसरा", "तिसरा", "पाचवा", "सहावा", "सातवा", "आठवा", "नववा", "दहावा",
-  "प्रथम", "द्वितीय", "तृतीय", "चतुर्थ", "पञ्चम", "पंचम", "षष्ठ", "सप्तम", "अष्टम", "नवम", "दशम",
-  "প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম", "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম",
-  "ପ୍ରଥମ", "ଦ୍ୱିତୀୟ", "ତୃତୀୟ", "ଚତୁର୍ଥ", "ପଞ୍ଚମ", "ଷଷ୍ଠ", "ସପ୍ତମ", "ଅଷ୍ଟମ", "ନବମ", "ଦଶମ",
-  "இரண்டாவது", "மூன்றாவது", "நான்காவது", "ஐந்தாவது", "ஆறாவது", "ஏழாவது", "எட்டாவது", "ஒன்பதாவது", "பத்தாவது",
-  "మొదటి", "రెండవ", "మూడవ", "నాలుగవ", "ఐదవ", "ఆరవ", "ఏడవ", "ఎనిమిదవ", "తొమ్మిదవ", "పదవ",
-  "ಮೊದಲ", "ಎರಡನೇ", "ಮೂರನೇ", "ನಾಲ್ಕನೇ", "ಐದನೇ", "ಆರನೇ", "ಏಳನೇ", "ಎಂಟನೇ", "ಒಂಬತ್ತನೇ", "ಹತ್ತನೇ",
-  "ഒന്നാം", "രണ്ടാം", "മൂന്നാം", "നാലാം", "അഞ്ചാം", "ആറാം", "ഏഴാം", "എട്ടാം", "ഒമ്പതാം", "പത്താം",
-  "પહેલો", "બીજો", "ત્રીજો", "ચોથો", "પાંચમો", "છઠ્ઠો", "સાતમો", "આઠમો", "નવમો", "દસમો",
-  "ਪਹਿਲਾ", "ਦੂਜਾ", "ਤੀਜਾ", "ਚੌਥਾ", "ਪੰਜਵਾਂ", "ਛੇਵਾਂ", "ਸੱਤਵਾਂ", "ਅੱਠਵਾਂ", "ਨੌਵਾਂ", "ਦਸਵਾਂ",
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
+  "tenth",
+  "पहला",
+  "दूसरा",
+  "दूसरे",
+  "दूसरी",
+  "तीसरा",
+  "तीसरे",
+  "तीसरी",
+  "चौथा",
+  "चौथे",
+  "पाँचवाँ",
+  "पांचवां",
+  "पाँचवें",
+  "पांचवें",
+  "छठा",
+  "छठे",
+  "सातवाँ",
+  "सातवें",
+  "आठवाँ",
+  "आठवें",
+  "नौवाँ",
+  "नौवें",
+  "दसवाँ",
+  "दसवें",
+  "पहिला",
+  "दुसरा",
+  "तिसरा",
+  "पाचवा",
+  "सहावा",
+  "सातवा",
+  "आठवा",
+  "नववा",
+  "दहावा",
+  "प्रथम",
+  "द्वितीय",
+  "तृतीय",
+  "चतुर्थ",
+  "पञ्चम",
+  "पंचम",
+  "षष्ठ",
+  "सप्तम",
+  "अष्टम",
+  "नवम",
+  "दशम",
+  "প্রথম",
+  "দ্বিতীয়",
+  "তৃতীয়",
+  "চতুর্থ",
+  "পঞ্চম",
+  "ষষ্ঠ",
+  "সপ্তম",
+  "অষ্টম",
+  "নবম",
+  "দশম",
+  "ପ୍ରଥମ",
+  "ଦ୍ୱିତୀୟ",
+  "ତୃତୀୟ",
+  "ଚତୁର୍ଥ",
+  "ପଞ୍ଚମ",
+  "ଷଷ୍ଠ",
+  "ସପ୍ତମ",
+  "ଅଷ୍ଟମ",
+  "ନବମ",
+  "ଦଶମ",
+  "இரண்டாவது",
+  "மூன்றாவது",
+  "நான்காவது",
+  "ஐந்தாவது",
+  "ஆறாவது",
+  "ஏழாவது",
+  "எட்டாவது",
+  "ஒன்பதாவது",
+  "பத்தாவது",
+  "మొదటి",
+  "రెండవ",
+  "మూడవ",
+  "నాలుగవ",
+  "ఐదవ",
+  "ఆరవ",
+  "ఏడవ",
+  "ఎనిమిదవ",
+  "తొమ్మిదవ",
+  "పదవ",
+  "ಮೊದಲ",
+  "ಎರಡನೇ",
+  "ಮೂರನೇ",
+  "ನಾಲ್ಕನೇ",
+  "ಐದನೇ",
+  "ಆರನೇ",
+  "ಏಳನೇ",
+  "ಎಂಟನೇ",
+  "ಒಂಬತ್ತನೇ",
+  "ಹತ್ತನೇ",
+  "ഒന്നാം",
+  "രണ്ടാം",
+  "മൂന്നാം",
+  "നാലാം",
+  "അഞ്ചാം",
+  "ആറാം",
+  "ഏഴാം",
+  "എട്ടാം",
+  "ഒമ്പതാം",
+  "പത്താം",
+  "પહેલો",
+  "બીજો",
+  "ત્રીજો",
+  "ચોથો",
+  "પાંચમો",
+  "છઠ્ઠો",
+  "સાતમો",
+  "આઠમો",
+  "નવમો",
+  "દસમો",
+  "ਪਹਿਲਾ",
+  "ਦੂਜਾ",
+  "ਤੀਜਾ",
+  "ਚੌਥਾ",
+  "ਪੰਜਵਾਂ",
+  "ਛੇਵਾਂ",
+  "ਸੱਤਵਾਂ",
+  "ਅੱਠਵਾਂ",
+  "ਨੌਵਾਂ",
+  "ਦਸਵਾਂ",
 ];
 const NUMBER_SCALE_KEYS: readonly string[] = [
-  ...new Set(RAW_NUMBER_SCALE_WORDS.map((w) => canonicalizePhoneticToken(w)).filter((k) => k.length >= 3)),
+  ...new Set(
+    RAW_NUMBER_SCALE_WORDS.map((w) => canonicalizePhoneticToken(w)).filter((k) => k.length >= 3)
+  ),
 ];
 const ORDINAL_KEYS: ReadonlySet<string> = new Set(
   RAW_ORDINAL_WORDS.map((w) => canonicalizePhoneticToken(w)).filter((k) => k.length >= 3)
@@ -1976,10 +2089,7 @@ function restartWordsMatch(a: RestartWord, b: RestartWord): boolean {
 }
 
 /** LCS over words, returning the matched length and how many matches are content words. */
-function restartLcs(
-  a: RestartWord[],
-  b: RestartWord[]
-): { length: number; content: number } {
+function restartLcs(a: RestartWord[], b: RestartWord[]): { length: number; content: number } {
   const m = a.length;
   const n = b.length;
   if (m === 0 || n === 0) return { length: 0, content: 0 };
@@ -2011,9 +2121,23 @@ const HANGING_TAIL_MIN_RESAID = 5;
  * "because"). An attempt that stops on one was cut off mid-thought.
  */
 const HANGING_SUBORDINATORS: ReadonlySet<string> = new Set(
-  ["क्योंकि", "क्यूंकि", "कि", "की", "kyonki", "kyunki", "because", "that", "porque", "parce", "weil", "dass", "eftersom", "کیونکہ", "کہ"].map(
-    (w) => normalizeWordForComparison(w, 0, 0).canonicalTokens.join("") || w
-  )
+  [
+    "क्योंकि",
+    "क्यूंकि",
+    "कि",
+    "की",
+    "kyonki",
+    "kyunki",
+    "because",
+    "that",
+    "porque",
+    "parce",
+    "weil",
+    "dass",
+    "eftersom",
+    "کیونکہ",
+    "کہ",
+  ].map((w) => normalizeWordForComparison(w, 0, 0).canonicalTokens.join("") || w)
 );
 
 /**
@@ -2039,7 +2163,12 @@ const ECHO_LOOKBACK_WORDS = 60;
  * opening of an attempt already marked for removal shortly before, with at
  * least one content word among them.
  */
-function echoesRemovedAttempt(rw: RestartWord[], i: number, j: number, pairs: RestartPair[]): boolean {
+function echoesRemovedAttempt(
+  rw: RestartWord[],
+  i: number,
+  j: number,
+  pairs: RestartPair[]
+): boolean {
   const scrap = rw.slice(i, j);
   if (scrap.length < 2 || scrap.length > ECHO_MAX_WORDS) return false;
   if (!scrap.some((w) => w.isContent)) return false;
@@ -2088,7 +2217,11 @@ function removableRetakePrefix(
     // End the cut on the last re-said word: a trailing "और" / "and" that is
     // not said again belongs with the words that follow it.
     let end = q;
-    while (end > RETAKE_PREFIX_MIN_WORDS && !attempt[end - 1].isContent && !wordSaidAgain(attempt[end - 1], coverage)) {
+    while (
+      end > RETAKE_PREFIX_MIN_WORDS &&
+      !attempt[end - 1].isContent &&
+      !wordSaidAgain(attempt[end - 1], coverage)
+    ) {
       end--;
     }
     const prefix = attempt.slice(0, end);
@@ -2169,7 +2302,8 @@ function findShortFalseStarts(rw: RestartWord[]): RestartPair[] {
       const fragment = rw.slice(i, j);
       const last = fragment[len - 1];
       const speaker = fragment[0].word.speaker;
-      if (rw[j].word.speaker !== speaker || fragment.some((w) => w.word.speaker !== speaker)) continue;
+      if (rw[j].word.speaker !== speaker || fragment.some((w) => w.word.speaker !== speaker))
+        continue;
       // Started fresh: first word of the recording, after a sentence end or a pause.
       const prev = i > 0 ? rw[i - 1] : null;
       const freshStart =
@@ -2374,7 +2508,14 @@ function findRestartPairs(rw: RestartWord[]): RestartPair[] {
         // is the same false start once more, even when the words after it are
         // garbled differently.
         if (echoesRemovedAttempt(rw, i, j, pairs)) {
-          pairs.push({ i, j, similarity: lcs.length / attempt.length, remove: true, finished: false, swapped: [] });
+          pairs.push({
+            i,
+            j,
+            similarity: lcs.length / attempt.length,
+            remove: true,
+            finished: false,
+            swapped: [],
+          });
         }
         // The nearest matching opening isn't a restart; farther ones won't be either.
         break;
@@ -2440,11 +2581,27 @@ function findRestartPairs(rw: RestartWord[]): RestartPair[] {
         // removed automatically).
         const prefix = removableRetakePrefix(rw, attempt, j, coverage);
         if (prefix > 0) {
-          pairs.push({ i, j, similarity, remove: true, finished, swapped: [], attemptEnd: i + prefix });
+          pairs.push({
+            i,
+            j,
+            similarity,
+            remove: true,
+            finished,
+            swapped: [],
+            attemptEnd: i + prefix,
+          });
           // A short lead-in ("और आखिर में", "and finally") is simply kept; a
           // longer leftover fragment is offered for review.
           if (attempt.slice(prefix).filter((w) => w.isContent).length >= 2) {
-            pairs.push({ i: i + prefix, j, similarity, remove: false, finished, swapped, kind: "tail" });
+            pairs.push({
+              i: i + prefix,
+              j,
+              similarity,
+              remove: false,
+              finished,
+              swapped,
+              kind: "tail",
+            });
           }
           break;
         }
@@ -2715,7 +2872,9 @@ function mergeRestartChainsIntoLineGroups(
       .sort((a, b) => a.start - b.start)
       .map((t, idx) => ({ ...t, indexInGroup: idx }));
     host.takes = takes;
-    host.suggestedRemovalIds = takes.filter((t) => t.recommendedAction === "remove").map((t) => t.id);
+    host.suggestedRemovalIds = takes
+      .filter((t) => t.recommendedAction === "remove")
+      .map((t) => t.id);
   }
   return remaining;
 }
@@ -2755,8 +2914,8 @@ function buildRestartReviewGroups(
       p.kind === "tail"
         ? "Left over between a removed retake and the line said again — review before removing."
         : p.swapped.length > 0
-        ? `Mostly said again in the next take, but "${p.swapped.slice(0, 3).join(", ")}" isn't — review before removing.`
-        : "Mostly said again in the next take — review before removing.";
+          ? `Mostly said again in the next take, but "${p.swapped.slice(0, 3).join(", ")}" isn't — review before removing.`
+          : "Mostly said again in the next take — review before removing.";
     const takes = [
       restartTake(groupId, 0, attempt, "needs-review", p.similarity, reason, p.swapped),
       restartTake(groupId, 1, next, "needs-review", 1, "The take that follows.", []),
@@ -2813,7 +2972,9 @@ function protectRestartKeepers(
     // Nothing to cut automatically and the final take of a restart is in this
     // group: the review card suggests keeping that take (keep-later rule),
     // not an earlier attempt.
-    const finalTake = [...lg.takes].reverse().find((t) => t.wordIds.some((id) => keeperIds.has(id)));
+    const finalTake = [...lg.takes]
+      .reverse()
+      .find((t) => t.wordIds.some((id) => keeperIds.has(id)));
     if (!finalTake || finalTake.id === lg.recommendedKeeperId) continue;
     let anyRemoved = false;
     for (const t of lg.takes) {
@@ -2838,14 +2999,17 @@ function protectRestartKeepers(
           anyRemoved = true;
         } else {
           t.recommendedAction = "needs-review";
-          t.explanation = "Earlier take; it has words the final take doesn't — review before removing.";
+          t.explanation =
+            "Earlier take; it has words the final take doesn't — review before removing.";
         }
       }
     }
     const unresolved = lg.takes.some((t) => t.recommendedAction === "needs-review");
     lg.status = anyRemoved && !unresolved ? "recommended" : "manual-review";
     lg.recommendedKeeperId = finalTake.id;
-    lg.suggestedRemovalIds = lg.takes.filter((t) => t.recommendedAction === "remove").map((t) => t.id);
+    lg.suggestedRemovalIds = lg.takes
+      .filter((t) => t.recommendedAction === "remove")
+      .map((t) => t.id);
     if (anyRemoved) lg.hasUniqueContentWarning = lg.takes.some((t) => t.uniqueTokens.length > 0);
   }
 }
@@ -2859,7 +3023,8 @@ function protectRestartKeepers(
  * final take.
  */
 function mergeRepeatedRestartKeepers(groups: DuplicateTakeGroup[]): DuplicateTakeGroup[] {
-  const keeperOf = (g: DuplicateTakeGroup) => g.takes.find((t) => t.id === g.recommendedKeeperId) ?? null;
+  const keeperOf = (g: DuplicateTakeGroup) =>
+    g.takes.find((t) => t.id === g.recommendedKeeperId) ?? null;
   const merged = new Set<DuplicateTakeGroup>();
   const live = groups.filter((g) => g.status === "recommended" && !g.crossSpeaker);
   for (let a = 0; a < live.length; a++) {
@@ -2889,8 +3054,11 @@ function mergeRepeatedRestartKeepers(groups: DuplicateTakeGroup[]): DuplicateTak
       late.takes = [...moved, ...late.takes]
         .sort((x, y) => x.start - y.start)
         .map((t, idx) => ({ ...t, id: `${late.id}-t${idx + 1}`, indexInGroup: idx }));
-      late.recommendedKeeperId = late.takes.find((t) => t.recommendedAction === "keep" && t.start === k2.start)?.id ?? null;
-      late.suggestedRemovalIds = late.takes.filter((t) => t.recommendedAction === "remove").map((t) => t.id);
+      late.recommendedKeeperId =
+        late.takes.find((t) => t.recommendedAction === "keep" && t.start === k2.start)?.id ?? null;
+      late.suggestedRemovalIds = late.takes
+        .filter((t) => t.recommendedAction === "remove")
+        .map((t) => t.id);
       merged.add(early);
       break;
     }
@@ -2926,11 +3094,14 @@ function renumberKeeperReferences(g: DuplicateTakeGroup): DuplicateTake[] {
 
 function takeTokens(text: string): { tok: string; deva: boolean }[] {
   const out: { tok: string; deva: boolean }[] = [];
-  text.split(/\s+/).filter(Boolean).forEach((w, i) => {
-    const piece = normalizeWordForComparison(w, i, i);
-    const deva = isIndicPhoneticPiece(piece);
-    for (const tok of piece.canonicalTokens) out.push({ tok, deva });
-  });
+  text
+    .split(/\s+/)
+    .filter(Boolean)
+    .forEach((w, i) => {
+      const piece = normalizeWordForComparison(w, i, i);
+      const deva = isIndicPhoneticPiece(piece);
+      for (const tok of piece.canonicalTokens) out.push({ tok, deva });
+    });
   return out;
 }
 
@@ -3011,7 +3182,8 @@ function analyzeWithActiveProfile(
     0
   );
   const elapsedMs =
-    Math.round(((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0) * 100) / 100;
+    Math.round(((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0) * 100) /
+    100;
 
   return {
     groups,

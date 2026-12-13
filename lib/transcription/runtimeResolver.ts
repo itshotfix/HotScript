@@ -102,9 +102,7 @@ export const defaultCandidateProber: CandidateProber = {
     if (res.status !== 0) {
       return {
         ok: false,
-        reason: (res.stderr || res.stdout || `exit code ${res.status}`)
-          .trim()
-          .slice(0, 300),
+        reason: (res.stderr || res.stdout || `exit code ${res.status}`).trim().slice(0, 300),
       };
     }
     try {
@@ -216,19 +214,12 @@ export function resolveLocalTranscriptionRuntime(options?: {
     "logs",
     "transcription-diagnostics.log"
   );
-  const runnerScript = path.join(
-    getTranscriptionScriptsDir(pEnv),
-    "whisperx_transcribe.py"
-  );
+  const runnerScript = path.join(getTranscriptionScriptsDir(pEnv), "whisperx_transcribe.py");
 
   const model =
-    config.preferredModel?.trim() ||
-    pEnv.env.HOTSCRIPT_WHISPERX_MODEL?.trim() ||
-    "large-v3";
+    config.preferredModel?.trim() || pEnv.env.HOTSCRIPT_WHISPERX_MODEL?.trim() || "large-v3";
   const requestedDevice =
-    config.preferredDevice?.trim() ||
-    pEnv.env.HOTSCRIPT_WHISPERX_DEVICE?.trim() ||
-    "auto";
+    config.preferredDevice?.trim() || pEnv.env.HOTSCRIPT_WHISPERX_DEVICE?.trim() || "auto";
   const preferredEngine = config.preferredEngine ?? "auto";
 
   const candidateSpecs: CandidateSpec[] = buildRuntimeCandidates(pEnv, config);
@@ -285,8 +276,7 @@ export function resolveLocalTranscriptionRuntime(options?: {
       // which raises TypeError on PyAV 19.x. Require av==18.1.0 (or any PyAV
       // that supports metadata_errors).
       if (pkgs.fasterWhisper && pkgs.avMetadataErrorsSupported === false) {
-        const canAutoRepair =
-          spec.source === "app-data" || spec.source === "project-venv";
+        const canAutoRepair = spec.source === "app-data" || spec.source === "project-venv";
         checkedCandidates.push({
           path: spec.path,
           kind: "python",
