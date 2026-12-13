@@ -93,7 +93,9 @@ function main() {
   mkdirSync(path.dirname(venvDir), { recursive: true });
 
   const home = os.homedir();
+  // The desktop app ships its own uv (scripts/fetch-uv.mjs) and passes its path.
   const uv = findCommand([
+    ...(process.env.HOTSCRIPT_UV_PATH?.trim() ? [process.env.HOTSCRIPT_UV_PATH.trim()] : []),
     path.join(home, ".local", "bin", process.platform === "win32" ? "uv.exe" : "uv"),
     "/opt/homebrew/bin/uv",
     "/usr/local/bin/uv",

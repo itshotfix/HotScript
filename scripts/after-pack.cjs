@@ -1,6 +1,6 @@
 /**
- * electron-builder afterPack hook: make sure the native ffmpeg made it into the
- * package, and is executable.
+ * electron-builder afterPack hook: make sure the native ffmpeg and uv made it
+ * into the package, and are executable.
  *
  * extraResources silently copies nothing when `build/ffmpeg/${os}-${arch}` is
  * missing (fetch-ffmpeg not run, or a new arch added to the targets), and the
@@ -28,4 +28,13 @@ module.exports = async function afterPack(context) {
   }
   if (electronPlatformName !== "win32") chmodSync(bin, 0o755);
   console.log(`[after-pack] bundled ${bin}`);
+
+  // uv lets the transcription and voice engines set themselves up without a
+  // Python install (scripts/fetch-uv.mjs). Missing = users need Python again.
+  const uv = join(resources, "uv", electronPlatformName === "win32" ? "uv.exe" : "uv");
+  if (!existsSync(uv)) {
+    throw new Error(`[after-pack] uv missing at ${uv} — run \`npm run fetch:uv\` before electron-builder`);
+  }
+  if (electronPlatformName !== "win32") chmodSync(uv, 0o755);
+  console.log(`[after-pack] bundled ${uv}`);
 };

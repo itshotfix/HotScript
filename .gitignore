@@ -51,4 +51,5 @@ next-env.d.ts
 
 # native ffmpeg for the desktop app (scripts/fetch-ffmpeg.mjs)
 /build/ffmpeg/
+/build/uv/
 __pycache__/

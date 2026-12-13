@@ -38,6 +38,15 @@ const isDev = !app.isPackaged;
 if (app.isPackaged && !process.env.HOTSCRIPT_SCRIPTS_DIR) {
   process.env.HOTSCRIPT_SCRIPTS_DIR = join(process.resourcesPath, "transcription");
 }
+// The bundled uv (scripts/fetch-uv.mjs) lets those setup scripts fetch Python
+// themselves, so users don't need Python or uv installed first.
+if (app.isPackaged && !process.env.HOTSCRIPT_UV_PATH) {
+  process.env.HOTSCRIPT_UV_PATH = join(
+    process.resourcesPath,
+    "uv",
+    process.platform === "win32" ? "uv.exe" : "uv"
+  );
+}
 const DEV_SERVER_URL = process.env.ELECTRON_START_URL ?? "http://localhost:3000";
 const isMac = process.platform === "darwin";
 
