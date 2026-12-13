@@ -112,19 +112,14 @@ async function fetchTarget(target) {
     writeFileSync(archivePath, buf);
     const out = join(work, "x");
     mkdirSync(out);
-    // .zip on Windows through PowerShell: the `tar` first on a CI runner's PATH
-    // can be Git's GNU tar, which can't read zip files.
-    const extract = archive.endsWith(".zip")
-      ? spawnSync(
-          "powershell.exe",
-          [
-            "-NoProfile",
-            "-Command",
-            `Expand-Archive -LiteralPath '${archivePath}' -DestinationPath '${out}' -Force`,
-          ],
-          { stdio: "inherit" }
-        )
-      : spawnSync("tar", ["-xzf", archivePath, "-C", out], { stdio: "inherit" });
+    // Windows: call the OS's own bsdtar (reads .zip) by full path, because the
+    // `tar` first on a CI runner's PATH can be Git's GNU tar, which can't, and
+    // PowerShell's Expand-Archive breaks when PowerShell 5 and 7 are both present.
+    const tarBin =
+      process.platform === "win32"
+        ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
+        : "tar";
+    const extract = spawnSync(tarBin, ["-xf", archivePath, "-C", out], { stdio: "inherit" });
     if (extract.error || extract.status !== 0) throw new Error(`Could not extract ${archive}`);
     const extracted = findFile(out, binName(target));
     if (!extracted) throw new Error(`${binName(target)} not found in ${archive}`);
