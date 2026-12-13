@@ -26,6 +26,7 @@ import MediaPreview from "./MediaPreview";
 import Timeline from "./Timeline";
 import ExportDialog from "./ExportDialog";
 import EditorToolDrawer from "./EditorToolDrawer";
+import FeatureTour, { useFirstRunTour } from "./FeatureTour";
 import { Download, Redo2, Undo2 } from "lucide-react";
 import LogoLoader from "./LogoLoader";
 import SettingsMenu from "./SettingsMenu";
@@ -155,6 +156,7 @@ export default function Editor() {
   const setExportOpen = useEditorStore((s) => s.setExportOpen);
 
   const [modeTransitioning, setModeTransitioning] = useState(false);
+  useFirstRunTour();
   const wasIdle = useRef(status === "idle");
 
   // File › Open Project… reaches the same picker the upload screen uses, from
@@ -447,6 +449,7 @@ export default function Editor() {
             <SettingsMenu />
             {/* Primary action last and rightmost, as in macOS toolbars. */}
             <button
+              data-tour="export"
               onClick={() => setExportOpen(true)}
               disabled={status !== "ready" && status !== "exporting"}
               className="ml-1.5 flex h-8 items-center gap-1.5 rounded-full bg-neutral-950 px-4 text-[13px] font-medium text-white transition hover:bg-neutral-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
@@ -462,6 +465,7 @@ export default function Editor() {
             <EditorToolDrawer />
           </div>
           <Timeline />
+          <FeatureTour />
         </>
       )}
       {modeTransitioning && (

@@ -179,6 +179,7 @@ export default function TranscriptToolsMenu() {
                 aria-expanded={open}
                 aria-controls={panelId}
                 data-testid="transcript-tools-trigger"
+                data-tour="tools"
                 title={t("tools.bulk")}
                 onClick={() => setOpen((v) => !v)}
                 className="flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-neutral-500 transition hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
