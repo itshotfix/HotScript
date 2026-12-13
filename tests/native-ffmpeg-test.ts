@@ -36,6 +36,7 @@ import {
   wantsHardwareDecode,
 } from "../electron/ffmpegRunner";
 import * as fetchScript from "../scripts/fetch-ffmpeg.mjs";
+import * as fetchUv from "../scripts/fetch-uv.mjs";
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -75,16 +76,20 @@ function staticChecks() {
   // would ship without one (after-pack.cjs fails the build; this fails sooner).
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   const wanted: string[] = [];
-  for (const os of ["mac", "win", "linux"]) {
+  // Installers ship for macOS and Windows only; Linux must stay off the list.
+  assert(!pkg.build.linux, "no Linux installer target");
+  for (const os of ["mac", "win"]) {
     for (const target of pkg.build[os].target) {
       const arches: string[] = typeof target === "string" ? ["x64"] : target.arch ?? ["x64"];
       for (const arch of arches) wanted.push(`${os}-${arch}`);
     }
   }
+  const uv = fetchUv as unknown as { TARGETS: Record<string, { sha256: string }> };
   for (const target of new Set(wanted)) {
     const asset = script.TARGETS[target];
     assert(asset, `no ffmpeg target for ${target}`);
     assert(script.ASSETS[asset], `no pinned digests for ${asset}`);
+    assert(uv.TARGETS[target]?.sha256, `no bundled uv for ${target}`);
   }
 
   // Binary resolution.

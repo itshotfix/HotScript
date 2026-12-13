@@ -126,6 +126,17 @@ MP4. If a hardware attempt fails, the same job re-runs in software and the
 failure is reported as `stage=native-hw-fallback`. `RESCRIPT_MEDIA_HW=0`
 turns hardware off. Windows renders in software for now.
 
+## Installer size
+
+- `build.compression` is `maximum`: smaller installers, slower builds.
+- `build.files` leaves out `out/_next/static/media/ort-wasm-*.wasm`. The
+  bundler copies onnxruntime's WASM there, but the transcription worker always
+  sets `wasmPaths` to `/vendor/ort/` and `/vendor/ort-parakeet/`, so ONNX
+  Runtime only loads those copies. Remove the exclusion if that ever changes.
+- `scripts/fetch-uv.mjs` adds uv (about 30-40 MB per arch) to `resources/uv/`, so
+  the speech and voice engines can download Python themselves. `after-pack.cjs`
+  fails the build if it is missing.
+
 ## Testing the build locally
 
 ```bash
