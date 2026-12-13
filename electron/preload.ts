@@ -113,6 +113,7 @@ const transcription = {
   transcribeWav: async (
     wavBytes: Uint8Array,
     language: string,
+    // Also carries previewWords / previewReset (see TranscriptionProgressEvent).
     onProgress?: (ev: { message?: string; value?: number | null; partial?: string }) => void,
     onStart?: (jobId: string) => void
   ): Promise<unknown> => {

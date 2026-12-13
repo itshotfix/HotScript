@@ -78,7 +78,16 @@ def emit_progress(
     message: str,
     value: float | None = None,
     partial: str | None = None,
+    segment: dict[str, Any] | None = None,
+    reset_segments: bool = False,
 ) -> None:
+    """Write one progress line to stderr for the Node adapter.
+
+    `segment` carries one finished segment (same shape as the final JSON's
+    segments) so the editor can show the transcript while decoding goes on.
+    `reset_segments` tells it to drop the segments sent so far, as when a
+    failed Apple GPU run starts over on the CPU.
+    """
     if not PROGRESS_ENABLED:
         return
     payload: dict[str, Any] = {"stage": stage, "message": message}
@@ -86,6 +95,10 @@ def emit_progress(
         payload["value"] = max(0.0, min(1.0, float(value)))
     if partial:
         payload["partial"] = partial
+    if segment is not None:
+        payload["segment"] = segment
+    if reset_segments:
+        payload["reset_segments"] = True
     sys.stderr.write(f"HOTSCRIPT_PROGRESS:{json.dumps(payload, ensure_ascii=False)}\n")
     sys.stderr.flush()
 
@@ -975,15 +988,14 @@ def run_faster_whisper_pipeline(
                     entry["score"] = round(float(prob), 4)
                 words_list.append(entry)
 
-            segments_out.append(
-                {
-                    "start": seg_start,
-                    "end": max(seg_end, round(seg_start + 0.02, 3)),
-                    "text": seg_text,
-                    "language": reported_lang,
-                    "words": words_list,
-                }
-            )
+            seg_entry = {
+                "start": seg_start,
+                "end": max(seg_end, round(seg_start + 0.02, 3)),
+                "text": seg_text,
+                "language": reported_lang,
+                "words": words_list,
+            }
+            segments_out.append(seg_entry)
 
             if seg_text:
                 partial = f"{partial} {seg_text}".strip() if partial else seg_text
@@ -995,6 +1007,7 @@ def run_faster_whisper_pipeline(
                 f"Transcribing speech ({len(segments_out)} segments)…",
                 0.22 + 0.72 * frac,
                 partial or None,
+                segment=seg_entry,
             )
         return segments_out, speech_segments, reported_lang
 
@@ -1014,7 +1027,12 @@ def run_faster_whisper_pipeline(
         fw_model = None
         gc.collect()
         active_dev = "cpu"
-        emit_progress("loading", f"Retrying Faster-Whisper {model_name} on CPU…", 0.14)
+        emit_progress(
+            "loading",
+            f"Retrying Faster-Whisper {model_name} on CPU…",
+            0.14,
+            reset_segments=True,
+        )
         fw_model = load_fw("cpu")
         segments_out, speech_segments, reported_lang = run_pass(fw_model, "cpu")
 

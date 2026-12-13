@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildWordsFromWhisperX, type WhisperXJsonInput } from "../../hinglish";
+import type { TranscriptLanguage } from "../../languages";
 import { createStageTracker, type StageDiagnosticEntry } from "../diagnostics";
 import type {
   ComputeDeviceOption,
@@ -39,11 +40,57 @@ function mapDeviceForPython(device: ComputeDeviceOption): "auto" | "cuda" | "cpu
   return "auto";
 }
 
+const PROGRESS_PREFIX = "HOTSCRIPT_PROGRESS:";
+
+/**
+ * Parse one stderr line from scripts/whisperx_transcribe.py. Returns null for
+ * anything that is not a well-formed progress line.
+ *
+ * A line may carry one finished `segment`; it is turned into preview words
+ * with the same conversion the final JSON goes through, so the live text
+ * matches what the finished transcript shows (script normalization included).
+ * Preview word ids start at 0 in every event: they are display-only, and the
+ * final result replaces them.
+ */
+export function parseRunnerProgressLine(
+  line: string,
+  language: TranscriptLanguage
+): TranscriptionProgressEvent | null {
+  if (!line.startsWith(PROGRESS_PREFIX)) return null;
+  let parsed: Partial<TranscriptionProgressEvent> & {
+    segment?: unknown;
+    reset_segments?: unknown;
+  };
+  try {
+    parsed = JSON.parse(line.slice(PROGRESS_PREFIX.length));
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const event: TranscriptionProgressEvent = {
+    stage: parsed.stage,
+    message: parsed.message ?? "Transcribing locally…",
+    value: parsed.value ?? null,
+    partial: parsed.partial,
+  };
+  if (parsed.reset_segments === true) event.previewReset = true;
+  if (parsed.segment && typeof parsed.segment === "object") {
+    try {
+      const { words } = buildWordsFromWhisperX({ segments: [parsed.segment] }, language);
+      if (words.length > 0) event.previewWords = words;
+    } catch {
+      // A malformed segment only costs the live preview, never the job.
+    }
+  }
+  return event;
+}
+
 function runPythonProcess(
   pythonExe: string,
   args: string[],
-  options?: {
+  options: {
     signal?: AbortSignal;
+    language: TranscriptLanguage;
     onProgress?: (ev: TranscriptionProgressEvent) => void;
   }
 ): Promise<void> {
@@ -128,20 +175,8 @@ function runPythonProcess(
       const lines = errBuf.split(/\r?\n/);
       errBuf = lines.pop() ?? "";
       for (const line of lines) {
-        if (!line.startsWith("HOTSCRIPT_PROGRESS:")) continue;
-        try {
-          const parsed = JSON.parse(
-            line.slice("HOTSCRIPT_PROGRESS:".length)
-          ) as Partial<TranscriptionProgressEvent>;
-          options.onProgress({
-            stage: parsed.stage,
-            message: parsed.message ?? "Transcribing locally…",
-            value: parsed.value ?? null,
-            partial: parsed.partial,
-          });
-        } catch {
-          // ignore malformed progress lines
-        }
+        const event = parseRunnerProgressLine(line, options.language);
+        if (event) options.onProgress(event);
       }
     });
     child.on("error", (err) => {
@@ -213,7 +248,7 @@ export function createPythonWhisperAdapter(
 
       tracker.start("speech_recognition");
       try {
-        await runPythonProcess(executable, args, { signal, onProgress });
+        await runPythonProcess(executable, args, { signal, language, onProgress });
       } catch (err) {
         tracker.end("speech_recognition", "error", { error: err });
         throw err;

@@ -254,7 +254,26 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
     store.setTranscriptionFailure(null);
     store.setStatus("transcribing");
     store.setPartialText("");
+    store.clearPreviewWords();
     store.setProgress({ message: "", value: mapBackendTranscriptionProgress(0) });
+
+    // Live preview: each finished segment the engine reports is shown read-only
+    // until the full transcript replaces it. Normalized the same way as the
+    // final words below so the text doesn't change when the job completes.
+    const applyPreview = (ev: { previewWords?: unknown; previewReset?: unknown }) => {
+      if (controller.signal.aborted) return;
+      const editor = useEditorStore.getState();
+      if (editor.skipTranscription) return;
+      if (ev.previewReset === true) editor.clearPreviewWords();
+      if (Array.isArray(ev.previewWords) && ev.previewWords.length > 0) {
+        editor.appendPreviewWords(
+          normalizeHinglishWords(
+            ev.previewWords as Parameters<typeof normalizeHinglishWords>[0],
+            transcriptLanguage
+          ).words
+        );
+      }
+    };
 
     const stageHistory: Array<{
       stage: TranscriptionStageName;
@@ -309,6 +328,7 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
                 typeof ev.value === "number" ? ev.value : null
               ),
             });
+            applyPreview(ev);
           },
           (jobId) => {
             activeDesktopTranscriptionJobId = jobId;
@@ -373,6 +393,8 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
                 message?: string;
                 value?: number | null;
                 partial?: string;
+                previewWords?: unknown;
+                previewReset?: unknown;
                 words?: Parameters<typeof normalizeHinglishWords>[0];
                 speechSegments?: [number, number][];
                 failureReport?: TranscriptionFailureReport;
@@ -387,6 +409,7 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
                     typeof ev.value === "number" ? ev.value : null
                   ),
                 });
+                applyPreview(ev);
               } else if (ev.type === "error") {
                 if (ev.failureReport) backendFailureReport = ev.failureReport;
                 throw new Error(
@@ -524,6 +547,7 @@ export function useTranscriber(options?: { cancelOnUnmount?: boolean }) {
             stageHistory,
           };
       const st = useEditorStore.getState();
+      st.clearPreviewWords();
       st.setTranscriptionFailure(report);
       st.setError(USER_TRANSCRIPTION_FAILED_TITLE);
       reportError(err, "whisperx-transcription");

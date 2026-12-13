@@ -31,7 +31,7 @@
     "test:ffmpeg": "tsx tests/ffmpeg-watchdog-test.ts && tsx tests/ffmpeg-core-test.ts && tsx tests/sab-fallback-test.ts && tsx tests/export-args-test.ts && tsx tests/native-ffmpeg-test.ts",
     "test:isolation": "tsx tests/sab-fallback-test.ts && tsx tests/browser-isolation-e2e-test.ts",
     "test:transcription-runtime": "tsx tests/transcription-runtime-test.ts",
-    "test:rescue": "python3 tests/whisperx_rescue_test.py && python3 tests/indic_engine_test.py",
+    "test:rescue": "python3 tests/whisperx_rescue_test.py && python3 tests/indic_engine_test.py && python3 tests/whisper_live_preview_test.py",
     "setup:transcription": "node scripts/setup-transcription.mjs",
     "setup:voice": "node scripts/setup-voice.mjs",
     "postinstall": "patch-package && node scripts/copy-assets.mjs",
