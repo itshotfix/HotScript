@@ -1,0 +1,23 @@
+name: Filler word submission
+description: Suggest filler words for a language. A maintainer reviews every word before it is added.
+title: "[Filler submission] "
+labels: ["filler-submission", "needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        HotScript fills this in when you press Share in the filler dictionary.
+        Only the words are sent, never your video, audio or transcript.
+  - type: textarea
+    id: fillers
+    attributes:
+      label: Filler words
+      description: One per line, as `word | language | script | category`.
+      placeholder: "mhanje | marathish | Latin | hesitation-marker"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: How are these words used? (optional)
+      description: A short example sentence helps the review. Do not paste private text.

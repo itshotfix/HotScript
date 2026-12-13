@@ -1,0 +1,21 @@
+# Filler contribution relay (free Workers plan is enough).
+# Deploy:   npx wrangler deploy --config relay/wrangler.toml
+# Secret:   npx wrangler secret put GITHUB_FILLER_TOKEN --config relay/wrangler.toml
+name = "hotscript-filler-relay"
+main = "filler-relay.worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Add the hosted web app's origin here (no trailing slash), comma-separated.
+# The desktop app (app://localhost) and next dev are always allowed.
+FILLER_RELAY_ALLOWED_ORIGINS = ""
+
+# Optional: Cloudflare's rate-limit binding (5 shares per IP per minute).
+# Uncomment if your plan offers it; without it the Worker uses a per-isolate limiter.
+# [[ratelimits]]
+# name = "FILLER_RATE_LIMIT"
+# namespace_id = "1001"
+#   [ratelimits.simple]
+#   limit = 5
+#   period = 60

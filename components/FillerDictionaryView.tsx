@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Send,
   Trash2,
   X,
 } from "lucide-react";
@@ -25,6 +26,10 @@ import {
   type CustomFillerLanguage,
   type FillerMatchScope,
 } from "@/lib/customFillers";
+import {
+  sanitizeFillerContributions,
+  submitFillerContributions,
+} from "@/lib/fillerContribution";
 import { BUILTIN_LEXICON } from "@/lib/lexicon";
 import { useEditorStore } from "@/lib/store";
 
@@ -64,10 +69,50 @@ export default function FillerDictionaryView() {
   const [editScope, setEditScope] = useState<FillerMatchScope>("hinglish");
   const [editNote, setEditNote] = useState("");
 
+  const [sharing, setSharing] = useState(false);
   const [feedback, setFeedback] = useState<{
     kind: "success" | "error";
     text: string;
   } | null>(null);
+
+  const shareableCount = useMemo(
+    () => sanitizeFillerContributions([...personal, ...projectRules]).length,
+    [personal, projectRules]
+  );
+
+  const handleShareFillers = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      const appKind =
+        typeof window !== "undefined" &&
+        (window as { rescriptDesktop?: unknown }).rescriptDesktop
+          ? "Desktop app"
+          : "Web app";
+      const res = await submitFillerContributions(
+        [...personal, ...projectRules],
+        appKind
+      );
+      if (!res.ok) {
+        notify("error", res.error);
+        return;
+      }
+      if (res.mode === "github-url") {
+        window.open(res.issueUrl, "_blank", "noopener,noreferrer");
+        notify(
+          "success",
+          `Prepared ${res.count} filler${res.count === 1 ? "" : "s"} for GitHub review.`
+        );
+      } else {
+        notify(
+          "success",
+          `Sent ${res.count} filler${res.count === 1 ? "" : "s"} for review. Thank you!`
+        );
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
 
   const notify = (kind: "success" | "error", text: string) => {
     setFeedback({ kind, text });
@@ -341,6 +386,22 @@ export default function FillerDictionaryView() {
 
       {/* Entries list */}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3.5">
+        {tab === "personal" && shareableCount > 0 && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-2.5 py-2 dark:border-neutral-800 dark:bg-neutral-900/50">
+            <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
+              Share {shareableCount} custom filler{shareableCount === 1 ? "" : "s"} (word + language only) for review to improve HotScript.
+            </span>
+            <button
+              type="button"
+              onClick={handleShareFillers}
+              disabled={sharing}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-800 transition hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              <Send size={11} />
+              <span>{sharing ? "Sending…" : "Share"}</span>
+            </button>
+          </div>
+        )}
         {tab === "personal" ? (
           filteredPersonal.length === 0 ? (
             <div className="rounded-xl border border-dashed border-neutral-200 px-4 py-8 text-center dark:border-neutral-800">
