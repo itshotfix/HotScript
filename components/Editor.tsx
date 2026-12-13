@@ -234,6 +234,13 @@ export default function Editor() {
     const stillCurrent = () => useEditorStore.getState().videoFile === videoFile;
     (async () => {
       const s = useEditorStore.getState();
+      // A reopened project whose audio summary was saved has everything the
+      // waveform and silence tools need: no audio to decode.
+      if (restoreOnly && s.audioAnalyzed) {
+        s.setStatus("ready");
+        s.setProgress({ message: "", value: null });
+        return;
+      }
       try {
         // The desktop app extracts with native ffmpeg in the main process, so
         // there is no wasm core to load (or to release afterwards).

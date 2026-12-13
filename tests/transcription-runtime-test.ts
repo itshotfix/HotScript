@@ -251,6 +251,51 @@ function makeMockEnv(
     `expected Apple Silicon device label, got ${diagAuto.computeDevice}`
   );
 
+  assert(
+    diagAuto.computeDevice.includes("GPU"),
+    `faster-whisper on Apple Silicon runs on the GPU, got ${diagAuto.computeDevice}`
+  );
+
+  // A full WhisperX install on Apple Silicon still picks faster-whisper in auto
+  // mode: only faster-whisper decodes on the Apple GPU.
+  const proberWhisperX: CandidateProber = {
+    probePython(exe) {
+      if (exe !== macVenvPy) return { ok: false, reason: "not found" };
+      return {
+        ok: true,
+        version: "3.12.16",
+        packages: {
+          whisperx: true,
+          fasterWhisper: true,
+          torch: true,
+          ctranslate2: true,
+          cuda: false,
+          mps: true,
+        },
+      };
+    },
+    probeWhisperCpp: proberFasterOnly.probeWhisperCpp,
+  };
+  const diagWx = resolveLocalTranscriptionRuntime({
+    pEnv: macEnv,
+    config: {},
+    prober: proberWhisperX,
+    refresh: true,
+  });
+  assert(
+    diagWx.activeEngine === "faster-whisper",
+    `Apple Silicon auto mode prefers faster-whisper over WhisperX, got ${diagWx.activeEngine}`
+  );
+  const diagWxExplicit = resolveLocalTranscriptionRuntime({
+    pEnv: macEnv,
+    config: { preferredEngine: "whisperx" },
+    prober: proberWhisperX,
+    refresh: true,
+  });
+  assert(
+    diagWxExplicit.activeEngine === "whisperx",
+    `an explicit WhisperX choice is kept, got ${diagWxExplicit.activeEngine}`
+  );
   // Explicit user preference switches to whisper-cpp
   const diagCpp = resolveLocalTranscriptionRuntime({
     pEnv: macEnv,

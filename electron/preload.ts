@@ -69,6 +69,8 @@ const media = {
     ipcRenderer.invoke("media:read-pcm", pcmId, offset, length),
   releasePcm: (pcmId: string): Promise<MediaResult> =>
     ipcRenderer.invoke("media:release-pcm", pcmId),
+  extractClip: (mediaId: string, start: number, end: number): Promise<MediaResult> =>
+    ipcRenderer.invoke("media:extract-clip", mediaId, start, end),
   /**
    * Render an export to a temp file. `onStart` receives the job id (for
    * `cancelExport`); progress arrives as a 0–1 ratio.

@@ -75,11 +75,16 @@ const MAX_VOICE_STRETCH = 2;
  * trim the voice track, fit it with a pitch-kept speed-up, then pad/trim to
  * the exact length the video piece has, so A/V never drift across segments.
  */
-function audioBranch(r: TimeRange, i: number, maintainPitch: boolean): string {
+function audioBranch(
+  r: TimeRange,
+  i: number,
+  maintainPitch: boolean,
+  source = "[0:a]"
+): string {
   const s = r.start.toFixed(3);
   const e = r.end.toFixed(3);
   if (!r.voice) {
-    return `[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`;
+    return `${source}atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS${audioSpeedSuffix(r, maintainPitch)}[a${i}]`;
   }
   const speed = r.speed ?? 1;
   const { offset, stretch } = r.voice;
@@ -96,6 +101,47 @@ function audioBranch(r: TimeRange, i: number, maintainPitch: boolean): string {
     (tempo.length ? "," + tempo.join(",") : "") +
     `,apad,atrim=end=${out.toFixed(6)}[a${i}]`
   );
+}
+
+/**
+ * Below this many ranges every trim reads the input stream directly.
+ * Measured on a 10-minute 1080p clip: 10 ranges 57 s, 100 ranges 84 s, 300
+ * ranges 298 s, because every decoded frame visits every trim branch.
+ */
+export const DIRECT_TRIM_LIMIT = 32;
+
+/**
+ * Where each range's trim reads from. With many ranges, a first trim cuts the
+ * input into about √n coarse groups (timestamps untouched), each split once
+ * per range in it, so a frame visits about 2√n trims instead of n. The fine
+ * trims keep the exact bounds they would have had on the input.
+ *
+ * `indices` are the ranges that read `stream`; the rest map to nothing.
+ */
+function trimSources(
+  ranges: TimeRange[],
+  indices: number[],
+  stream: "v" | "a"
+): { parts: string[]; source: Map<number, string> } {
+  const input = `[0:${stream}]`;
+  const source = new Map<number, string>();
+  if (indices.length <= DIRECT_TRIM_LIMIT) {
+    for (const i of indices) source.set(i, input);
+    return { parts: [], source };
+  }
+  const trim = stream === "v" ? "trim" : "atrim";
+  const split = stream === "v" ? "split" : "asplit";
+  const size = Math.ceil(Math.sqrt(indices.length));
+  const parts: string[] = [];
+  for (let g = 0; g * size < indices.length; g++) {
+    const members = indices.slice(g * size, (g + 1) * size);
+    const from = Math.min(...members.map((i) => ranges[i].start)).toFixed(3);
+    const to = Math.max(...members.map((i) => ranges[i].end)).toFixed(3);
+    const outs = members.map((i) => `[${stream}g${g}_${i}]`);
+    parts.push(`${input}${trim}=start=${from}:end=${to},${split}=${members.length}${outs.join("")}`);
+    members.forEach((i, k) => source.set(i, outs[k]));
+  }
+  return { parts, source };
 }
 
 /** True when any range reads the voice track (the caller must pass it as input 1). */
@@ -234,15 +280,20 @@ export function buildVideoExport(
   { x264Preset = "ultrafast", h264Encoder = "libx264" }: EncoderTuning = {}
 ): ExportPlan {
   const scale = scaleFilter(resolution);
-  const parts: string[] = [];
+  const all = keepRanges.map((_, i) => i);
+  const video = trimSources(keepRanges, all, "v");
+  const audio = withAudio
+    ? trimSources(keepRanges, all.filter((i) => !keepRanges[i].voice), "a")
+    : { parts: [], source: new Map<number, string>() };
+  const parts: string[] = [...video.parts, ...audio.parts];
   const labels: string[] = [];
   keepRanges.forEach((r, i) => {
     const s = r.start.toFixed(3);
     const e = r.end.toFixed(3);
-    parts.push(`[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS${videoSpeedSuffix(r)}[v${i}]`);
+    parts.push(`${video.source.get(i)}trim=start=${s}:end=${e},setpts=PTS-STARTPTS${videoSpeedSuffix(r)}[v${i}]`);
     labels.push(`[v${i}]`);
     if (withAudio) {
-      parts.push(audioBranch(r, i, maintainPitch));
+      parts.push(audioBranch(r, i, maintainPitch, audio.source.get(i)));
       labels[labels.length - 1] += `[a${i}]`;
     }
   });
@@ -296,10 +347,15 @@ export function buildAudioExport(
   keepRanges: TimeRange[],
   { format = "m4a", maintainPitch = true }: AudioExportOptions = {}
 ): ExportPlan {
-  const parts: string[] = [];
+  const audio = trimSources(
+    keepRanges,
+    keepRanges.map((_, i) => i).filter((i) => !keepRanges[i].voice),
+    "a"
+  );
+  const parts: string[] = [...audio.parts];
   const labels: string[] = [];
   keepRanges.forEach((r, i) => {
-    parts.push(audioBranch(r, i, maintainPitch));
+    parts.push(audioBranch(r, i, maintainPitch, audio.source.get(i)));
     labels.push(`[a${i}]`);
   });
   const filter =

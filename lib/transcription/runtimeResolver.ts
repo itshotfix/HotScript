@@ -176,7 +176,9 @@ function selectComputeDeviceLabel(
   }
   if (packages?.cuda) return "cuda";
   if (platform === "darwin" && arch === "arm64") {
-    return packages?.mps ? "cpu (Apple Silicon + MPS available)" : "cpu (Apple Silicon)";
+    // faster-whisper decodes on CTranslate2's Metal backend and falls back to
+    // the CPU on any GPU error; the WhisperX path has no Metal loader.
+    return engine === "faster-whisper" ? "Apple Silicon GPU (CPU fallback)" : "cpu (Apple Silicon)";
   }
   return "cpu";
 }
@@ -329,7 +331,13 @@ export function resolveLocalTranscriptionRuntime(options?: {
           engine: "faster-whisper",
           executable: spec.path,
           source: spec.source,
-          device,
+          device: selectComputeDeviceLabel(
+            pEnv.platform,
+            pEnv.arch,
+            "faster-whisper",
+            requestedDevice,
+            pkgs
+          ),
           version: probe.version,
         });
       } else if (pkgs.fasterWhisper) {
@@ -423,16 +431,17 @@ export function resolveLocalTranscriptionRuntime(options?: {
   }
 
   // Pick the active engine respecting explicit preference, otherwise best priority:
-  // whisperx > faster-whisper > whisper-cpp
+  // whisperx > faster-whisper > whisper-cpp. On Apple Silicon faster-whisper
+  // leads: it runs on the Apple GPU (about 2x the CPU), while the WhisperX path
+  // decodes on the CPU only, in batched 30 s chunks that drop retakes.
+  const autoOrder: TranscriptionEngineKind[] =
+    pEnv.platform === "darwin" && pEnv.arch === "arm64"
+      ? ["faster-whisper", "whisperx", "whisper-cpp"]
+      : ["whisperx", "faster-whisper", "whisper-cpp"];
   const priorityOrder: TranscriptionEngineKind[] =
     preferredEngine !== "auto"
-      ? [
-          preferredEngine,
-          ...(["whisperx", "faster-whisper", "whisper-cpp"] as const).filter(
-            (e) => e !== preferredEngine
-          ),
-        ]
-      : ["whisperx", "faster-whisper", "whisper-cpp"];
+      ? [preferredEngine, ...autoOrder.filter((e) => e !== preferredEngine)]
+      : autoOrder;
 
   let selected: AvailableEngineSummary | null = null;
   for (const kind of priorityOrder) {

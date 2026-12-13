@@ -4,6 +4,12 @@
  * Stores the original media blob + transcript words so a refresh can restore
  * the editor without re-uploading or re-transcribing. Caps at MAX_PROJECTS
  * (oldest by updatedAt are pruned).
+ *
+ * The media lives in its own store, written once per project. Autosave runs
+ * after every edit, and IndexedDB copies a Blob's bytes on every put — even a
+ * Blob it handed out itself — so keeping the media on the project row rewrote
+ * the whole video each time (0.3–0.5 s per 300 MB). Rows saved before version
+ * 2 still carry `media`; their next save moves it across once.
  */
 
 import type { SpeedSettings } from "./speed";
@@ -19,6 +25,9 @@ import type { UntranscribedSpeechCandidate } from "./disfluencies";
 import type { CustomFillerEntry } from "./customFillers";
 import type { ScriptNote } from "./notes";
 import type { ProlongationCandidate } from "./prolongations";
+import type { WaveformPeaks } from "./waveform";
+import type { AudioFrames } from "./audioGaps";
+import type { FrameRate } from "./exportArgs";
 import type {
   ManualCut,
   RemovedFillerRecord,
@@ -28,8 +37,33 @@ import type {
 } from "./types";
 
 const DB_NAME = "rescript-projects";
-const DB_VERSION = 1;
+const DB_VERSION = 3;
 const STORE = "projects";
+/** `{ id, media }` keyed by project id; written once, when a project is first saved. */
+const MEDIA_STORE = "media";
+/** `{ id, analysis }` keyed by project id; written once, like the media. */
+const ANALYSIS_STORE = "analysis";
+
+/**
+ * Bump when buildWaveformPeaks or buildAudioFrames changes what it computes:
+ * a saved analysis from another version is ignored and the audio extracted
+ * again.
+ */
+export const ANALYSIS_VERSION = 1;
+
+/**
+ * What a project's audio was summarised into: everything a reopened project
+ * needs from its audio. With it, reopening skips extracting the audio again.
+ */
+export interface ProjectAnalysis {
+  version: number;
+  /** False when the media has no audio track (waveform and frames are null). */
+  hasAudio: boolean;
+  waveform: WaveformPeaks | null;
+  audioFrames: AudioFrames | null;
+  /** The video's frame rate, which ffmpeg reports while extracting audio. */
+  frameRate: FrameRate | null;
+}
 export const MAX_PROJECTS = 10;
 
 export interface ProjectMeta {
@@ -83,6 +117,8 @@ export interface ProjectRecord extends ProjectMeta {
   regenerations?: Regeneration[];
   /** Original media bytes. */
   media: Blob;
+  /** The saved audio summary, when one of this ANALYSIS_VERSION exists. */
+  analysis?: ProjectAnalysis;
   /** MIME type used when reconstructing a File. */
   mediaType: string;
   /**
@@ -95,7 +131,25 @@ export interface ProjectRecord extends ProjectMeta {
   sourceMtime?: number;
 }
 
-export type ProjectWrite = Omit<ProjectRecord, "id" | "createdAt" | "updatedAt"> & {
+/** A row of the projects store: `media` only on rows saved before version 2. */
+type StoredProject = Omit<ProjectRecord, "media" | "analysis"> & {
+  media?: Blob;
+  model?: unknown;
+};
+
+interface StoredMedia {
+  id: string;
+  media: Blob;
+}
+
+interface StoredAnalysis {
+  id: string;
+  analysis: ProjectAnalysis;
+}
+
+export type ProjectWrite = Omit<ProjectRecord, "id" | "createdAt" | "updatedAt" | "analysis"> & {
+  /** Saved once per project; later saves leave the stored one as it is. */
+  analysis?: ProjectAnalysis | null;
   id?: string;
   createdAt?: number;
 };
@@ -126,6 +180,12 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE)) {
         const store = db.createObjectStore(STORE, { keyPath: "id" });
         store.createIndex("updatedAt", "updatedAt", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(MEDIA_STORE)) {
+        db.createObjectStore(MEDIA_STORE, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(ANALYSIS_STORE)) {
+        db.createObjectStore(ANALYSIS_STORE, { keyPath: "id" });
       }
     };
     req.onsuccess = () => {
@@ -168,7 +228,7 @@ export async function listProjects(): Promise<ProjectMeta[]> {
   const db = await openDb();
   const tx = db.transaction(STORE, "readonly");
   const store = tx.objectStore(STORE);
-  const rows = await idbReq(store.getAll() as IDBRequest<ProjectRecord[]>);
+  const rows = await idbReq(store.getAll() as IDBRequest<StoredProject[]>);
   await txDone(tx);
   return rows
     .map((r) => ({
@@ -188,15 +248,31 @@ export async function listProjects(): Promise<ProjectMeta[]> {
 
 export async function getProject(id: string): Promise<ProjectRecord | null> {
   const db = await openDb();
-  const tx = db.transaction(STORE, "readonly");
+  const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readonly");
   const row = await idbReq(
-    tx.objectStore(STORE).get(id) as IDBRequest<
-      (ProjectRecord & { model?: unknown }) | undefined
-    >
+    tx.objectStore(STORE).get(id) as IDBRequest<StoredProject | undefined>
   );
+  const stored = row?.media
+    ? undefined
+    : await idbReq(
+        tx.objectStore(MEDIA_STORE).get(id) as IDBRequest<StoredMedia | undefined>
+      );
+  const saved = row
+    ? await idbReq(
+        tx.objectStore(ANALYSIS_STORE).get(id) as IDBRequest<StoredAnalysis | undefined>
+      )
+    : undefined;
   await txDone(tx);
-  if (!row) return null;
-  return { ...row, source: projectSource(row) };
+  const media = row?.media ?? stored?.media;
+  if (!row || !media) return null;
+  const analysis =
+    saved?.analysis.version === ANALYSIS_VERSION ? saved.analysis : undefined;
+  return {
+    ...row,
+    media,
+    ...(analysis ? { analysis } : {}),
+    source: projectSource(row),
+  };
 }
 
 /** Insert or replace a project, then prune to MAX_PROJECTS. Returns the id. */
@@ -204,18 +280,37 @@ export async function putProject(input: ProjectWrite): Promise<string> {
   const now = Date.now();
   const id = input.id ?? crypto.randomUUID();
   const db = await openDb();
-  const tx = db.transaction(STORE, "readwrite");
+  const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readwrite");
   const store = tx.objectStore(STORE);
+  const mediaStore = tx.objectStore(MEDIA_STORE);
+  const analysisStore = tx.objectStore(ANALYSIS_STORE);
+
+  // A project's media never changes under its id (a new file starts a new
+  // project), so it is written only when this id has none yet — the first
+  // save, or the first save of a row from before the media store existed.
+  const mediaSaved =
+    (await idbReq(mediaStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) !==
+    undefined;
+  if (!mediaSaved) mediaStore.put({ id, media: input.media } satisfies StoredMedia);
+  // Same for the audio summary (a few MB for an hour of audio): written once,
+  // not on every edit.
+  if (
+    input.analysis &&
+    (await idbReq(analysisStore.getKey(id) as IDBRequest<IDBValidKey | undefined>)) ===
+      undefined
+  ) {
+    analysisStore.put({ id, analysis: input.analysis } satisfies StoredAnalysis);
+  }
 
   // Read createdAt back in the same transaction as the write, so overlapping
   // saves can't interleave and lose it (and so a save is a single transaction).
   let createdAt = input.createdAt;
   if (createdAt === undefined && input.id !== undefined) {
-    const existing = await idbReq(store.get(id) as IDBRequest<ProjectRecord | undefined>);
+    const existing = await idbReq(store.get(id) as IDBRequest<StoredProject | undefined>);
     createdAt = existing?.createdAt;
   }
 
-  const record: ProjectRecord = {
+  const record: StoredProject = {
     id,
     name: input.name,
     mediaKind: input.mediaKind,
@@ -239,7 +334,6 @@ export async function putProject(input: ProjectWrite): Promise<string> {
     removedDuplicateWordIds: input.removedDuplicateWordIds ?? [],
     ...(input.speed ? { speed: input.speed } : {}),
     ...(input.regenerations?.length ? { regenerations: input.regenerations } : {}),
-    media: input.media,
     mediaType: input.mediaType,
     ...(input.sourcePath
       ? {
@@ -265,6 +359,8 @@ export async function putProject(input: ProjectWrite): Promise<string> {
     if (excess <= 0) break;
     if (key === id) continue;
     store.delete(key);
+    mediaStore.delete(key);
+    analysisStore.delete(key);
     excess--;
   }
 
@@ -274,8 +370,10 @@ export async function putProject(input: ProjectWrite): Promise<string> {
 
 export async function deleteProject(id: string): Promise<void> {
   const db = await openDb();
-  const tx = db.transaction(STORE, "readwrite");
+  const tx = db.transaction([STORE, MEDIA_STORE, ANALYSIS_STORE], "readwrite");
   tx.objectStore(STORE).delete(id);
+  tx.objectStore(MEDIA_STORE).delete(id);
+  tx.objectStore(ANALYSIS_STORE).delete(id);
   await txDone(tx);
 }
 

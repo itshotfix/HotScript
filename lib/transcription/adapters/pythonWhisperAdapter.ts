@@ -33,7 +33,9 @@ function resolveStallTimeoutMs(): number {
 
 function mapDeviceForPython(device: ComputeDeviceOption): "auto" | "cuda" | "cpu" | "mps" {
   if (device === "cuda" || device === "cpu" || device === "mps") return device;
-  if (device === "metal") return "cpu";
+  // "metal" names whisper.cpp's GPU backend; for Python the Apple GPU is "auto"
+  // (faster-whisper tries CTranslate2's Metal backend, then the CPU).
+  if (device === "metal") return "auto";
   return "auto";
 }
 
