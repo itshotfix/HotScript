@@ -105,7 +105,14 @@ export async function runLocalAiFillerAnalysis(
       })),
     }),
   });
-  const data = await res.json().catch(() => null);
+  // Under the Electron tsconfig (Node fetch types) res.json() is `unknown`, so name the shape.
+  const data = (await res.json().catch(() => null)) as {
+    available?: boolean;
+    model?: string;
+    availableModels?: string[];
+    proposals?: unknown;
+    error?: string;
+  } | null;
   if (!res.ok || !data) {
     return {
       available: false,
