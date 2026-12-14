@@ -114,7 +114,7 @@ _BANKS = None
 
 
 def fbank(samples: np.ndarray) -> np.ndarray:
-    """80-dim Kaldi fbank (25 ms / 10 ms, povey window, no dither), mean-normalised."""
+    """80-dim Kaldi fbank (25 ms / 10 ms, Hamming window, no dither), mean-normalised."""
     global _BANKS
     if _BANKS is None:
         _BANKS = _mel_banks()
@@ -127,7 +127,8 @@ def fbank(samples: np.ndarray) -> np.ndarray:
     frames = x[idx]
     frames = frames - frames.mean(axis=1, keepdims=True)
     frames = np.concatenate([frames[:, :1] * (1 - 0.97), frames[:, 1:] - 0.97 * frames[:, :-1]], axis=1)
-    window = np.power(0.5 - 0.5 * np.cos(2 * np.pi * np.arange(flen) / (flen - 1)), 0.85)
+    # WeSpeaker computes its training features with a Hamming window.
+    window = 0.54 - 0.46 * np.cos(2 * np.pi * np.arange(flen) / (flen - 1))
     spec = np.abs(np.fft.rfft(frames * window, n=n_fft)) ** 2
     feats = np.log(np.maximum(spec @ _BANKS.T.astype(np.float64), np.finfo(np.float32).eps))
     feats -= feats.mean(axis=0, keepdims=True)

@@ -49,8 +49,12 @@ import { ALIGN_LEAD_S, alignWordsToSpeech, applyAlignLead, speechEnvelope } from
 import { ALIGN_MODELS, alignModelFor, type AlignModelInfo } from "@/lib/alignModels";
 import { insertDisfluencyPlaceholders } from "@/lib/disfluencies";
 import {
+  MIN_EMBED_S,
   assignSpeakers,
+  clusterSpeakerEmbeddings,
+  clusteredDiarizationSegments,
   diarizationWindows,
+  localSpeakerTurns,
   stitchDiarizationWindows,
   type DiarizationSegment,
   type DiarizationWindow,
@@ -141,6 +145,10 @@ if (/apple/i.test(navigator.vendor)) {
 }
 
 const DIARIZATION_MODEL = "onnx-community/pyannote-segmentation-3.0";
+/** Voice fingerprints, so one person keeps one speaker number (see lib/diarize.ts). */
+const SPEAKER_EMBEDDING_MODEL = "onnx-community/wespeaker-voxceleb-resnet34-LM";
+/** Clean speech used per fingerprint; more adds time, not accuracy. */
+const MAX_EMBED_S = 20;
 const VAD_MODEL = "onnx-community/silero-vad";
 /** Viterbi needs a frames x tokens lattice, so alignment runs in bounded batches. */
 const ALIGN_BATCH_MAX_S = 20;
@@ -781,6 +789,25 @@ function getDiarizer(): Promise<Diarizer> {
   return diarizerPromise;
 }
 
+type SpeakerEmbedder = {
+  processor: Awaited<ReturnType<typeof AutoProcessor.from_pretrained>>;
+  model: Awaited<ReturnType<typeof AutoModel.from_pretrained>>;
+};
+let embedderPromise: Promise<SpeakerEmbedder> | null = null;
+function getSpeakerEmbedder(): Promise<SpeakerEmbedder> {
+  if (!embedderPromise) {
+    embedderPromise = (async () => {
+      const processor = await AutoProcessor.from_pretrained(SPEAKER_EMBEDDING_MODEL, {});
+      const model = await AutoModel.from_pretrained(SPEAKER_EMBEDDING_MODEL, { dtype: "fp32" });
+      return { processor, model };
+    })();
+    embedderPromise.catch(() => {
+      embedderPromise = null;
+    });
+  }
+  return embedderPromise;
+}
+
 /**
  * The CTC acoustic model that places word boundaries, as a weightlift
  * definition so its bytes are tracked like the ASR models rather than
@@ -1002,7 +1029,54 @@ async function diarize(audio: Float32Array): Promise<DiarizationSegment[]> {
       value: (i + 1) / spans.length,
     });
   }
-  return stitchDiarizationWindows(windows);
+  try {
+    return await clusterSpeakers(audio, windows);
+  } catch (err) {
+    console.warn("Speaker fingerprints failed; matching speakers by window overlap.", err);
+    return stitchDiarizationWindows(windows);
+  }
+}
+
+/** Give every window's local speakers a voice fingerprint and cluster them. */
+async function clusterSpeakers(
+  audio: Float32Array,
+  windows: DiarizationWindow[]
+): Promise<DiarizationSegment[]> {
+  const { processor, model } = await getSpeakerEmbedder();
+  const turns = localSpeakerTurns(windows).filter((t) => t.exclusiveS >= MIN_EMBED_S);
+  if (turns.length === 0) return [];
+  const embeddings: Float32Array[] = [];
+  for (const turn of turns) {
+    const parts: Float32Array[] = [];
+    let taken = 0;
+    for (const [start, end] of turn.exclusive) {
+      if (taken >= MAX_EMBED_S) break;
+      const a = Math.max(0, Math.round(start * VAD_SAMPLE_RATE));
+      const b = Math.min(
+        audio.length,
+        Math.round(Math.min(end, start + MAX_EMBED_S - taken) * VAD_SAMPLE_RATE)
+      );
+      if (b > a) {
+        parts.push(audio.slice(a, b));
+        taken += (b - a) / VAD_SAMPLE_RATE;
+      }
+    }
+    const clip = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) {
+      clip.set(p, at);
+      at += p.length;
+    }
+    const output = (await model(await processor(clip))) as Record<string, Tensor>;
+    const tensor = output.embeddings ?? Object.values(output)[0];
+    embeddings.push(Float32Array.from(tensor.data as Float32Array));
+  }
+  const labels = clusterSpeakerEmbeddings(
+    embeddings,
+    turns.map((t) => t.exclusiveS)
+  );
+  const globalIds = new Map(turns.map((t, i) => [`${t.window}:${t.local}`, labels[i]]));
+  return clusteredDiarizationSegments(windows, turns, globalIds);
 }
 
 /** Map Parakeet word timestamps onto the original media timeline. */
@@ -1066,6 +1140,7 @@ async function runParakeet(
 ): Promise<Word[]> {
   // Overlap diarizer (+ language-matched aligner) with Parakeet load.
   getDiarizer().catch(() => {});
+  getSpeakerEmbedder().catch(() => {});
   if (alignModelFor(transcriptLanguage)) {
     getAligner(transcriptLanguage).catch(() => {});
   }
@@ -1143,6 +1218,7 @@ async function runWhisper(
   // Overlap Whisper + Silero downloads; diarizer and language-matched aligner
   // warm in the background so both are cached by the time the transcript lands.
   getDiarizer().catch(() => {});
+  getSpeakerEmbedder().catch(() => {});
   if (alignModelFor(transcriptLanguage)) {
     getAligner(transcriptLanguage).catch(() => {});
   }

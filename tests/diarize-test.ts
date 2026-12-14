@@ -1,4 +1,7 @@
 import {
+  clusterSpeakerEmbeddings,
+  clusteredDiarizationSegments,
+  localSpeakerTurns,
   diarizationWindows,
   stitchDiarizationWindows,
   DIARIZE_WINDOW_S,
@@ -146,6 +149,63 @@ function speakerAt(segments: DiarizationSegment[], t: number): number {
   if (DIARIZE_OVERLAP_S >= DIARIZE_WINDOW_S) {
     throw new Error("overlap must be shorter than the window or windows cannot advance");
   }
+}
+
+// ---- Clustered speakers (voice fingerprints) ----
+{
+  // Two clearly different voices, each fingerprint a noisy copy.
+  const voiceA = Array.from({ length: 16 }, (_, i) => (i % 2 ? 1 : 0));
+  const voiceB = Array.from({ length: 16 }, (_, i) => (i % 2 ? 0 : 1));
+  const noisy = (v: number[], k: number) => v.map((x, i) => x + 0.05 * Math.sin(k * 7 + i));
+
+  // Window 0: A (class 1) then B (class 2) then both at once (class 4).
+  // Window 1: only B talks; its local class 1 is B.
+  // Window 2: A is back after a whole window of silence, as local class 2.
+  const windows: DiarizationWindow[] = [
+    {
+      offsetS: 0,
+      durationS: 30,
+      segments: [seg(1, 0, 10), seg(2, 10, 20), seg(4, 20, 21), seg(2, 21, 29)],
+    },
+    { offsetS: 25, durationS: 30, segments: [seg(1, 0, 30)] },
+    { offsetS: 50, durationS: 30, segments: [seg(2, 5, 25)] },
+  ];
+  const turns = localSpeakerTurns(windows);
+  const w0a = turns.find((t) => t.window === 0 && t.local === 0)!;
+  if (w0a.exclusiveS !== 10 || w0a.speechS !== 11)
+    throw new Error("overlap counted as clean speech");
+  const voices: Record<string, number[]> = {
+    "0:0": voiceA,
+    "0:1": voiceB,
+    "1:0": voiceB,
+    "2:1": voiceA,
+  };
+  const embs = turns.map((t, k) => noisy(voices[`${t.window}:${t.local}`], k));
+  const labels = clusterSpeakerEmbeddings(
+    embs,
+    turns.map((t) => t.exclusiveS)
+  );
+  if (new Set(labels).size !== 2) throw new Error(`expected 2 voices, got ${labels.join(",")}`);
+  const ids = new Map(turns.map((t, i) => [`${t.window}:${t.local}`, labels[i]]));
+  const out = clusteredDiarizationSegments(windows, turns, ids);
+  const idAt = (t: number) => out.find((s) => s.start <= t && t < s.end)?.id;
+  if (new Set(out.map((s) => s.id)).size !== 2)
+    throw new Error("overlap or silence created a third speaker");
+  if (idAt(5) !== idAt(70)) throw new Error("A after a silent window got a new id");
+  if (idAt(15) !== idAt(40)) throw new Error("B across windows got a new id");
+  if (idAt(5) === idAt(15)) throw new Error("A and B merged");
+}
+
+{
+  // A tiny third "voice" (2 s) is folded into the nearest real speaker.
+  const embs = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0.2, 0.1, 1],
+  ];
+  const labels = clusterSpeakerEmbeddings(embs, [30, 30, 2]);
+  if (new Set(labels).size !== 2) throw new Error("short stray voice kept as its own speaker");
+  if (clusterSpeakerEmbeddings([], []).length !== 0) throw new Error("empty input");
 }
 
 console.log("ALL DIARIZE TESTS PASSED");

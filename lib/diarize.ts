@@ -303,3 +303,196 @@ export function assignSpeakers(
     w.speaker = raw >= 0 ? (idMap.get(raw) as number) : 0;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Recording-wide speakers from voice fingerprints.
+//
+// Stitching by overlap (above) invents a new speaker whenever someone is quiet
+// across a window boundary, and it treats overlapped speech (powerset classes
+// 4-6) as a person of its own, so two people often came out as three. The
+// clustered path instead gives every (window, local speaker) a WeSpeaker
+// embedding and clusters them over the whole recording, like pyannote 3.1 and
+// scripts/diarize_speakers.py (the desktop engine) do.
+// ---------------------------------------------------------------------------
+
+/** pyannote segmentation 3.0 powerset class -> active local speakers. */
+export const POWERSET_SPEAKERS: ReadonlyArray<readonly number[]> = [
+  [],
+  [0],
+  [1],
+  [2],
+  [0, 1],
+  [0, 2],
+  [1, 2],
+];
+
+/** Same as CLUSTER_THRESHOLD in scripts/diarize_speakers.py (pyannote 3.1). */
+export const SPEAKER_CLUSTER_THRESHOLD = 0.7045654963945799;
+/** Clean speech one local speaker needs for a fingerprint. */
+export const MIN_EMBED_S = 1.0;
+const MIN_CLUSTER_S = 6.0;
+const MIN_CLUSTER_SHARE = 0.03;
+
+/** One window's local speaker, with absolute times. */
+export interface LocalSpeakerTurn {
+  window: number;
+  local: number;
+  /** Times only this speaker is talking: the clean audio for a fingerprint. */
+  exclusive: Array<[number, number]>;
+  exclusiveS: number;
+  /** All times this speaker is talking, overlaps included. */
+  speechS: number;
+}
+
+export function localSpeakerTurns(windows: DiarizationWindow[]): LocalSpeakerTurn[] {
+  const out: LocalSpeakerTurn[] = [];
+  windows.forEach((w, window) => {
+    for (let local = 0; local < 3; local++) {
+      const exclusive: Array<[number, number]> = [];
+      let exclusiveS = 0;
+      let speechS = 0;
+      for (const s of w.segments) {
+        const speakers = POWERSET_SPEAKERS[s.id] ?? [];
+        if (!speakers.includes(local) || s.end <= s.start) continue;
+        speechS += s.end - s.start;
+        if (speakers.length === 1) {
+          exclusive.push([w.offsetS + s.start, w.offsetS + s.end]);
+          exclusiveS += s.end - s.start;
+        }
+      }
+      if (speechS > 0) out.push({ window, local, exclusive, exclusiveS, speechS });
+    }
+  });
+  return out;
+}
+
+function normalize(v: ArrayLike<number>): Float64Array<ArrayBuffer> {
+  let n = 0;
+  for (let i = 0; i < v.length; i++) n += v[i] * v[i];
+  n = Math.sqrt(n) || 1e-9;
+  const out = new Float64Array(v.length);
+  for (let i = 0; i < v.length; i++) out[i] = v[i] / n;
+  return out;
+}
+
+function dot(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  return s;
+}
+
+/**
+ * Centroid-linkage agglomerative clustering on cosine distance, then clusters
+ * with too little speech folded into the nearest big one. Returns labels 1..K
+ * in order of first appearance.
+ */
+export function clusterSpeakerEmbeddings(
+  embeddings: ArrayLike<number>[],
+  weights: number[],
+  threshold = SPEAKER_CLUSTER_THRESHOLD
+): number[] {
+  const n = embeddings.length;
+  if (n === 0) return [];
+  const unit = embeddings.map(normalize);
+  const dim = unit[0].length;
+  const sums = unit.map((u) => Float64Array.from(u));
+  const counts = new Array<number>(n).fill(1);
+  const alive = new Array<boolean>(n).fill(true);
+  const labels = Array.from({ length: n }, (_, i) => i);
+  const cent: Float64Array<ArrayBuffer>[] = unit.map((u) => Float64Array.from(u));
+
+  // Pairwise centroid distances, updated in place as clusters merge.
+  const dist = new Float64Array(n * n).fill(Infinity);
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) dist[i * n + j] = dist[j * n + i] = 1 - dot(cent[i], cent[j]);
+
+  for (;;) {
+    let bi = -1;
+    let bj = -1;
+    let best = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!alive[i]) continue;
+      for (let j = i + 1; j < n; j++) {
+        const d = dist[i * n + j];
+        if (d < best) {
+          best = d;
+          bi = i;
+          bj = j;
+        }
+      }
+    }
+    if (bi < 0 || best > threshold) break;
+    for (let k = 0; k < dim; k++) sums[bi][k] += sums[bj][k];
+    counts[bi] += counts[bj];
+    alive[bj] = false;
+    for (let k = 0; k < n; k++) if (labels[k] === bj) labels[k] = bi;
+    cent[bi] = normalize(sums[bi].map((x) => x / counts[bi]));
+    for (let k = 0; k < n; k++) {
+      dist[bj * n + k] = dist[k * n + bj] = Infinity;
+      if (k === bi || !alive[k]) continue;
+      dist[bi * n + k] = dist[k * n + bi] = 1 - dot(cent[bi], cent[k]);
+    }
+  }
+
+  const centroidOf = (label: number) => {
+    const acc = new Float64Array(dim);
+    labels.forEach((l, k) => {
+      if (l === label) for (let d = 0; d < dim; d++) acc[d] += unit[k][d];
+    });
+    return normalize(acc);
+  };
+  const total = weights.reduce((a, b) => a + b, 0);
+  const minSpeech = Math.max(MIN_CLUSTER_S, MIN_CLUSTER_SHARE * total);
+  for (;;) {
+    const speech = new Map<number, number>();
+    labels.forEach((l, k) => speech.set(l, (speech.get(l) ?? 0) + weights[k]));
+    if (speech.size <= 1) break;
+    const small = [...speech.keys()].filter((l) => speech.get(l)! < minSpeech);
+    const big = [...speech.keys()].filter((l) => speech.get(l)! >= minSpeech);
+    if (small.length === 0 || big.length === 0) break;
+    const k = small.reduce((a, b) => (speech.get(a)! <= speech.get(b)! ? a : b));
+    const ck = centroidOf(k);
+    const target = big.reduce((a, b) => (dot(ck, centroidOf(a)) >= dot(ck, centroidOf(b)) ? a : b));
+    for (let i = 0; i < n; i++) if (labels[i] === k) labels[i] = target;
+  }
+
+  const order = new Map<number, number>();
+  return labels.map((l) => {
+    if (!order.has(l)) order.set(l, order.size + 1);
+    return order.get(l)!;
+  });
+}
+
+/**
+ * One timeline with recording-wide ids. Each instant comes from the window
+ * whose centre is nearest; overlapped speech goes to whichever of the
+ * overlapping people talks most in that window; local speakers without a
+ * fingerprint are left out (their words take the nearest labelled speaker).
+ */
+export function clusteredDiarizationSegments(
+  windows: DiarizationWindow[],
+  turns: LocalSpeakerTurn[],
+  globalIds: Map<string, number>
+): DiarizationSegment[] {
+  const key = (w: number, l: number) => `${w}:${l}`;
+  const speechOf = new Map(turns.map((t) => [key(t.window, t.local), t.speechS]));
+  const centres = windows.map((w) => w.offsetS + w.durationS / 2);
+  const out: DiarizationSegment[] = [];
+  windows.forEach((w, wi) => {
+    const lo = wi === 0 ? -Infinity : (centres[wi - 1] + centres[wi]) / 2;
+    const hi = wi === windows.length - 1 ? Infinity : (centres[wi] + centres[wi + 1]) / 2;
+    for (const s of w.segments) {
+      const active = (POWERSET_SPEAKERS[s.id] ?? []).filter((l) => globalIds.has(key(wi, l)));
+      if (active.length === 0) continue;
+      const local = active.reduce((a, b) =>
+        (speechOf.get(key(wi, a)) ?? 0) >= (speechOf.get(key(wi, b)) ?? 0) ? a : b
+      );
+      const start = Math.max(w.offsetS + s.start, lo);
+      const end = Math.min(w.offsetS + s.end, hi);
+      if (end <= start) continue;
+      out.push({ id: globalIds.get(key(wi, local))!, start, end, confidence: s.confidence });
+    }
+  });
+  out.sort((a, b) => a.start - b.start || a.end - b.end);
+  return mergeAdjacent(out);
+}
