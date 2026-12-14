@@ -2,10 +2,11 @@
  * Speaker detection for the desktop (Python) engine.
  *
  * faster-whisper / WhisperX return no speakers, so every word used to land on
- * speaker 0. This runs scripts/diarize_speakers.py (pyannote segmentation 3.0
- * on onnxruntime, the same model the browser engine uses) with the managed
- * venv's Python, then reuses the browser engine's stitching and word
- * labelling from lib/diarize.ts. Any failure leaves the words as they were.
+ * speaker 0. This runs scripts/diarize_speakers.py with the managed venv's
+ * Python: pyannote segmentation 3.0 plus WeSpeaker voice fingerprints,
+ * clustered over the whole recording, so one person keeps one speaker number.
+ * Older script output (per-window segments) is still accepted and stitched
+ * like the browser engine does. Any failure leaves the words as they were.
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -44,15 +45,38 @@ export function parseSpeakerWindows(json: unknown): DiarizationWindow[] {
   return out;
 }
 
+function parseSegments(list: unknown): DiarizationSegment[] {
+  if (!Array.isArray(list)) return [];
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const out: DiarizationSegment[] = [];
+  for (const s of list) {
+    const id = num(s?.id);
+    const start = num(s?.start);
+    const end = num(s?.end);
+    if (id === null || start === null || end === null || end <= start) continue;
+    out.push({ id, start, end, confidence: num(s?.confidence) ?? 0 });
+  }
+  return out;
+}
+
 /**
- * Label `words` (in place) from stitched speaker segments. Returns how many
- * distinct speakers were assigned.
+ * Speaker segments with recording-wide ids from the script's JSON: the
+ * clustered output as is, or older per-window output stitched.
+ */
+export function parseSpeakerOutput(json: unknown): DiarizationSegment[] {
+  const clustered = json as { clustered?: unknown; segments?: unknown };
+  if (clustered?.clustered === true) return parseSegments(clustered.segments);
+  return stitchDiarizationWindows(parseSpeakerWindows(json));
+}
+
+/**
+ * Label `words` (in place) from recording-wide speaker segments. Returns how
+ * many distinct speakers were assigned.
  */
 export function labelSpeakers(
   words: Array<{ start: number; end: number; speaker: number }>,
-  windows: DiarizationWindow[]
+  segments: DiarizationSegment[]
 ): number {
-  const segments = stitchDiarizationWindows(windows);
   assignSpeakers(words, segments);
   return new Set(words.map((w) => w.speaker)).size;
 }
@@ -64,7 +88,7 @@ export async function detectSpeakers(params: {
   outputJsonPath: string;
   timeoutMs?: number;
   signal?: AbortSignal;
-}): Promise<DiarizationWindow[]> {
+}): Promise<DiarizationSegment[]> {
   const script = path.join(params.scriptsDir, SPEAKER_SCRIPT);
   if (!existsSync(script)) throw new Error(`${SPEAKER_SCRIPT} not found in ${params.scriptsDir}`);
   await new Promise<void>((resolve, reject) => {
@@ -78,7 +102,7 @@ export async function detectSpeakers(params: {
     child.stderr?.on("data", (c: string) => {
       stderr = (stderr + c).slice(-8000);
     });
-    const timer = setTimeout(() => child.kill(), params.timeoutMs ?? 10 * 60_000);
+    const timer = setTimeout(() => child.kill(), params.timeoutMs ?? 20 * 60_000);
     const onAbort = () => child.kill();
     params.signal?.addEventListener("abort", onAbort, { once: true });
     child.on("error", (err) => {
@@ -93,5 +117,5 @@ export async function detectSpeakers(params: {
       else reject(new Error(stderr.trim() || `${SPEAKER_SCRIPT} exited with ${code}`));
     });
   });
-  return parseSpeakerWindows(JSON.parse(await readFile(params.outputJsonPath, "utf8")));
+  return parseSpeakerOutput(JSON.parse(await readFile(params.outputJsonPath, "utf8")));
 }

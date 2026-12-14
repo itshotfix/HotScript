@@ -407,16 +407,16 @@ export async function transcribeWavLocally(params: {
       if (speakersBefore <= 1) {
         params.onProgress?.({ stage: "speakers", message: en["progress.speakers"], value: null });
         try {
-          const windows = await detectSpeakers({
+          const segments = await detectSpeakers({
             pythonExe: diagnostics.activeExecutable,
             scriptsDir: path.dirname(diagnostics.runnerScript),
             inputWavPath,
             outputJsonPath: path.join(tempDir, "speakers.json"),
             signal: params.signal,
           });
-          if (windows.length > 0) {
-            labelSpeakers(result.words, windows);
-            labelSpeakers(result.rawWords, windows);
+          if (segments.length > 0) {
+            labelSpeakers(result.words, segments);
+            labelSpeakers(result.rawWords, segments);
           }
         } catch (err) {
           if (params.signal?.aborted) throw err;
